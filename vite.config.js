@@ -12,7 +12,7 @@ export default defineConfig({
       scss: {
         // Bootstrap 5.3 still uses Sass features Dart Sass has deprecated.
         quietDeps: true,
-        silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'mixed-decls'],
+        silenceDeprecations: ['import', 'global-builtin', 'color-functions'],
       },
     },
   },

@@ -1,0 +1,188 @@
+// =====================================================================
+// CourseMind AI — Application Shell & Navigation Layout
+// =====================================================================
+
+.app-shell {
+    background-color: $cm-canvas;
+}
+
+// ---------------------------------------------------------------------
+// Sidebar
+// ---------------------------------------------------------------------
+.app-sidebar {
+    width: var(--cm-sidebar-width);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    background-color: #ffffff;
+    border-right: 1px solid $cm-border;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1020;
+
+    &--collapsed {
+        width: 76px;
+
+        .app-sidebar__group-title {
+            display: none;
+        }
+
+        .app-sidebar__label {
+            display: none;
+        }
+
+        .app-sidebar__icon {
+            font-size: 1.125rem !important;
+        }
+    }
+
+    &__header {
+        height: var(--cm-header-height);
+    }
+
+    &__nav {
+        scrollbar-width: thin;
+        scrollbar-color: rgba($cm-ink, 0.1) transparent;
+
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background-color: rgba($cm-ink, 0.1);
+            border-radius: 4px;
+        }
+    }
+
+    &__group-title {
+        font-size: 0.6875rem;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+    }
+
+    &__link {
+        color: $cm-ink-2;
+        padding: 0.55rem 0.75rem;
+        transition: all 0.18s ease;
+
+        &:hover {
+            color: $cm-blue;
+            background-color: rgba($cm-blue, 0.05);
+
+            .app-sidebar__icon {
+                color: $cm-blue !important;
+            }
+        }
+
+        &--active {
+            color: $cm-blue !important;
+            background-color: rgba($cm-blue, 0.08);
+            font-weight: 600;
+            box-shadow: inset 3px 0 0 $cm-blue;
+
+            .app-sidebar__icon {
+                color: $cm-blue !important;
+            }
+        }
+
+        &--disabled {
+            opacity: 0.6;
+            cursor: default;
+
+            &:hover {
+                color: $cm-ink-2 !important;
+                background-color: transparent !important;
+            }
+        }
+    }
+
+    &__footer {
+        border-top: 1px solid $cm-border;
+    }
+}
+
+// ---------------------------------------------------------------------
+// Top Navbar
+// ---------------------------------------------------------------------
+.app-navbar {
+    height: var(--cm-header-height);
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid $cm-border;
+    z-index: 1010;
+}
+
+// ---------------------------------------------------------------------
+// Main Content Area
+// ---------------------------------------------------------------------
+.app-main {
+    min-width: 0;
+}
+
+.app-content {
+    min-height: calc(100vh - var(--cm-header-height));
+}
+
+// ---------------------------------------------------------------------
+// Mobile Off-canvas Drawer & Backdrop
+// ---------------------------------------------------------------------
+.sidebar-drawer {
+    width: 280px;
+    height: 100vh;
+    z-index: 1050;
+    animation: drawerSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+    .app-sidebar {
+        width: 100%;
+        height: 100%;
+        border-right: none;
+    }
+}
+
+.sidebar-backdrop {
+    inset: 0;
+    background-color: rgba(17, 21, 45, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1040;
+    animation: backdropFadeIn 0.2s ease;
+}
+
+// ---------------------------------------------------------------------
+// Page Header Component
+// ---------------------------------------------------------------------
+.page-header {
+    .breadcrumb-item + .breadcrumb-item::before {
+        color: $cm-muted;
+    }
+}
+
+// ---------------------------------------------------------------------
+// Keyframe Animations
+// ---------------------------------------------------------------------
+@keyframes drawerSlideIn {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes backdropFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-drawer,
+    .sidebar-backdrop,
+    .app-sidebar {
+        transition: none !important;
+        animation: none !important;
+    }
+}

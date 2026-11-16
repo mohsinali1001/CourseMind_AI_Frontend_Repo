@@ -1,0 +1,243 @@
+// ---------- Buttons ----------
+.btn-gradient {
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-active-bg: transparent;
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-focus-shadow-rgb: 99, 102, 241;
+
+    background-image: var(--cm-gradient);
+    background-origin: border-box;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+        background-image: var(--cm-gradient-hover);
+        box-shadow: var(--cm-glow);
+    }
+
+    &:active {
+        transform: translateY(1px);
+    }
+
+    &:disabled,
+    &.disabled {
+        box-shadow: none;
+        opacity: 0.55;
+    }
+}
+
+.btn-white {
+    --bs-btn-color: var(--cm-ink);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--cm-border);
+    --bs-btn-hover-color: var(--cm-ink);
+    --bs-btn-hover-bg: var(--cm-canvas);
+    --bs-btn-hover-border-color: #d7dbe7;
+    --bs-btn-active-color: var(--cm-ink);
+    --bs-btn-active-bg: #eef0f8;
+    --bs-btn-active-border-color: #d7dbe7;
+    --bs-btn-disabled-color: var(--cm-ink-2);
+    --bs-btn-disabled-bg: #fff;
+    --bs-btn-disabled-border-color: var(--cm-border);
+    --bs-btn-focus-shadow-rgb: 0, 119, 254;
+}
+
+.btn-ghost {
+    --bs-btn-color: var(--cm-ink-2);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--cm-ink);
+    --bs-btn-hover-bg: var(--cm-canvas);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: var(--cm-ink);
+    --bs-btn-active-bg: #eef0f8;
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-color: var(--cm-muted);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-focus-shadow-rgb: 0, 119, 254;
+}
+
+// ---------- Text ----------
+.text-gradient {
+    background-image: var(--cm-gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.label-sm {
+    color: #727786;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+// ---------- Cards ----------
+.card {
+    box-shadow: var(--cm-shadow-1);
+}
+
+.card-interactive {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        border-color: #d7dbe7;
+        box-shadow: var(--cm-shadow-2);
+    }
+}
+
+// ---------- Soft badges ----------
+.badge-soft-primary {
+    background-color: #eef4ff;
+    color: #0058be;
+}
+
+.badge-soft-success {
+    background-color: #e7f8ef;
+    color: #067647;
+}
+
+.badge-soft-warning {
+    background-color: #fff4e0;
+    color: #b54708;
+}
+
+.badge-soft-danger {
+    background-color: #fdecea;
+    color: #b42318;
+}
+
+.badge-soft-violet {
+    background-color: #f3ecff;
+    color: #6d28d9;
+}
+
+.badge-soft-pink {
+    background-color: #fde8f3;
+    color: #be0e7a;
+}
+
+.badge-soft-neutral {
+    background-color: #eef0f6;
+    color: #626a80;
+}
+
+// ---------- Icon tiles and avatars ----------
+.icon-tile {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    font-size: 1.375rem;
+
+    &--primary {
+        background: #d8e2ff;
+        color: #0058be;
+    }
+
+    &--violet {
+        background: #eaddff;
+        color: #712ae2;
+    }
+
+    &--blue {
+        background: #e5e6ff;
+        color: #006fee;
+    }
+
+    &--pink {
+        background: #ffd8e7;
+        color: #b10077;
+    }
+}
+
+.avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: $primary;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    &--lg {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 0.875rem;
+    }
+}
+
+// ---------- Loading and error states ----------
+.fullpage-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+
+    &__animated {
+        width: 10rem;
+        height: 10rem;
+    }
+
+    &__static {
+        display: none;
+        width: 7.5rem;
+        height: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fullpage-loader__animated {
+        display: none;
+    }
+
+    .fullpage-loader__static {
+        display: block;
+    }
+}
+
+.error-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 16rem;
+    padding: 3rem 1rem;
+
+    &--fullpage {
+        min-height: 100vh;
+        background: var(--cm-canvas);
+    }
+
+    &__icon {
+        display: grid;
+        place-items: center;
+        width: 3.5rem;
+        height: 3.5rem;
+        margin: 0 auto 1rem;
+        border-radius: 50%;
+        background: #ffdad6;
+        color: #ba1a1a;
+        font-size: 1.5rem;
+    }
+}

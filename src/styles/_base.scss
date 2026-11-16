@@ -1,0 +1,67 @@
+:root {
+    --cm-blue: #{$cm-blue};
+    --cm-ink: #{$cm-ink};
+    --cm-ink-2: #{$cm-ink-2};
+    --cm-muted: #{$cm-muted};
+    --cm-border: #{$cm-border};
+    --cm-canvas: #{$cm-canvas};
+    --cm-canvas-admin: #fbf8ff;
+
+    --cm-gradient: linear-gradient(135deg, #0077fe 0%, #6366f1 38%, #9333ea 72%, #e11499 100%);
+    --cm-gradient-hover: linear-gradient(135deg, #006ce6 0%, #585be6 38%, #852ed6 72%, #cd1089 100%);
+    --cm-gradient-accent: linear-gradient(135deg, #7c3aed 0%, #ec4899 60%, #fb923c 100%);
+
+    --cm-shadow-1: 0 1px 3px rgba(17, 21, 45, 0.04), 0 1px 2px rgba(17, 21, 45, 0.02);
+    --cm-shadow-2: 0 8px 24px rgba(17, 21, 45, 0.06), 0 2px 6px rgba(17, 21, 45, 0.04);
+    --cm-shadow-3: 0 20px 48px -8px rgba(17, 21, 45, 0.12), 0 8px 16px -4px rgba(17, 21, 45, 0.04);
+    --cm-glow: 0 0 20px rgba(99, 102, 241, 0.25);
+
+    --cm-sidebar-width: 256px;
+    --cm-header-height: 64px;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.005em;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+    letter-spacing: -0.02em;
+}
+
+::selection {
+    background: rgba(0, 119, 254, 0.18);
+}
+
+// Visible keyboard focus for links and custom interactive elements.
+// Bootstrap already styles focus on buttons and form controls.
+a:focus-visible,
+[role='button']:focus-visible,
+[tabindex]:not([tabindex='-1']):focus-visible {
+    outline: 2px solid var(--cm-blue);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -1,30 +1,73 @@
+import { useState } from 'react';
 import PageHeader from '@/components/shared/PageHeader';
+import ErrorState from '@/components/shared/ErrorState';
+import UsersTable from '../components/UsersTable';
+import { useAdminUsers } from '../hooks/useAdminUsers';
+import { useDebounce } from '@/hooks/useDebounce';
 import { ROUTES } from '@/constants/routes';
 
+/**
+ * AdminUsersPage - Full user directory with pagination, search, and role verification.
+ * Powered by GET /admin/users.
+ */
 export default function AdminUsersPage() {
+    const [searchInput, setSearchInput] = useState('');
+    const debouncedSearch = useDebounce(searchInput, 350);
+    const [page, setPage] = useState(1);
+    const limit = 10;
+
+    const {
+        users,
+        meta,
+        isLoading,
+        isError,
+        error,
+        refetch,
+    } = useAdminUsers({
+        page,
+        limit,
+        search: debouncedSearch,
+    });
+
+    const handleSearchChange = (value) => {
+        setSearchInput(value);
+        setPage(1);
+    };
+
+    const handleSearchClear = () => {
+        setSearchInput('');
+        setPage(1);
+    };
+
     return (
         <div className="admin-users-page">
             <PageHeader
                 title="User Directory"
-                description="View registered student and administrator accounts."
+                description="View and audit registered student and administrator profiles."
                 breadcrumbs={[
                     { label: 'Admin', to: ROUTES.ADMIN },
-                    { label: 'Users' },
+                    { label: 'User Directory' },
                 ]}
             />
 
-            <div className="card border-0 shadow-sm rounded-4 p-5 bg-white text-center">
-                <div
-                    className="badge-soft-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
-                    style={{ width: 56, height: 56 }}
-                >
-                    <i className="bi bi-people fs-3 text-primary" aria-hidden="true" />
-                </div>
-                <h2 className="h5 fw-bold text-dark mb-1">User Management</h2>
-                <p className="text-secondary text-sm mx-auto mb-0" style={{ maxWidth: '28rem' }}>
-                    User auditing table will be implemented in subsequent admin phases.
-                </p>
-            </div>
+            {isError ? (
+                <ErrorState
+                    title="Could not load users"
+                    message={error?.message || 'Unable to retrieve user profiles. Please verify network connection.'}
+                    onRetry={refetch}
+                    retryLabel="Retry"
+                />
+            ) : (
+                <UsersTable
+                    users={users}
+                    meta={meta}
+                    isLoading={isLoading}
+                    search={searchInput}
+                    onSearchChange={handleSearchChange}
+                    onSearchClear={handleSearchClear}
+                    onPageChange={(newPage) => setPage(newPage)}
+                />
+            )}
         </div>
     );
 }

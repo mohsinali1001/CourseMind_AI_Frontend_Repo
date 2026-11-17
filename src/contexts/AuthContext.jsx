@@ -95,6 +95,13 @@ export function AuthProvider({ children }) {
         }
     }, []);
 
+    const updateUser = useCallback((updatedUser) => {
+        setState((current) => ({
+            ...current,
+            user: current.user ? { ...current.user, ...updatedUser } : updatedUser,
+        }));
+    }, []);
+
     const value = useMemo(
         () => ({
             status: state.status,
@@ -104,9 +111,10 @@ export function AuthProvider({ children }) {
             isAdmin: state.user?.role === ROLES.ADMIN,
             signIn,
             signOut,
+            updateUser,
             retry: loadCurrentUser,
         }),
-        [state, signIn, signOut, loadCurrentUser]
+        [state, signIn, signOut, updateUser, loadCurrentUser]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

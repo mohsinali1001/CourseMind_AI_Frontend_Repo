@@ -1,0 +1,260 @@
+// =====================================================================
+// CourseMind AI — Public Landing Page Styles
+// Designed with Plus Jakarta Sans & Academic Intelligence Tokens
+// =====================================================================
+
+.landing-page {
+    background-color: #fbf8ff;
+    color: #161a32;
+    overflow-x: hidden;
+    position: relative;
+}
+
+// ---------- Sticky Navbar ----------
+.landing-navbar {
+    height: 4.5rem;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #e8eaf2;
+    z-index: 1040;
+    transition: all 0.2s ease;
+
+    .nav-link {
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #414755;
+        padding: 0.5rem 0.875rem;
+        transition: color 0.15s ease;
+
+        &:hover,
+        &:focus {
+            color: #0058be;
+        }
+
+        &.active {
+            color: #0058be;
+        }
+    }
+}
+
+// ---------- Hero Atmosphere & Floating Composition ----------
+.hero-glow-primary {
+    position: absolute;
+    width: 32rem;
+    height: 32rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, rgba(225, 20, 153, 0.05) 45%, transparent 70%);
+    filter: blur(48px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-glow-secondary {
+    position: absolute;
+    width: 28rem;
+    height: 28rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 119, 254, 0.12) 0%, rgba(147, 51, 234, 0.07) 40%, transparent 70%);
+    filter: blur(48px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.floating-glass-card {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(193, 198, 215, 0.65);
+    box-shadow: 0 12px 28px -6px rgba(22, 26, 50, 0.12), 0 4px 10px rgba(22, 26, 50, 0.04);
+    border-radius: 1rem;
+    padding: 0.875rem 1rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 36px -8px rgba(22, 26, 50, 0.18);
+    }
+}
+
+@keyframes floatSlow {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes floatReverse {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(6px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .animate-float-1 {
+        animation: floatSlow 6s ease-in-out infinite;
+    }
+    .animate-float-2 {
+        animation: floatReverse 7s ease-in-out infinite;
+    }
+    .animate-float-3 {
+        animation: floatSlow 8s ease-in-out infinite;
+    }
+}
+
+// ---------- Section Headers ----------
+.landing-section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.35rem 0.85rem;
+    border-radius: 50rem;
+    margin-bottom: 1rem;
+    background-color: rgba(99, 102, 241, 0.08);
+    color: #0058be;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.pulse-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: #0058be;
+    display: inline-block;
+    animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(0, 88, 190, 0.6);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(0, 88, 190, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(0, 88, 190, 0);
+    }
+}
+
+// ---------- Problem / Solution Cards ----------
+.problem-solution-card {
+    background: #ffffff;
+    border: 1px solid rgba(193, 198, 215, 0.6);
+    border-radius: 1.25rem;
+    padding: 1.75rem;
+    box-shadow: 0 4px 16px rgba(22, 26, 50, 0.03);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px -6px rgba(22, 26, 50, 0.08);
+        border-color: rgba(99, 102, 241, 0.4);
+    }
+}
+
+// ---------- Step Cards ----------
+.step-number-badge {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+}
+
+// ---------- Photorealistic App Preview Window ----------
+.app-window-frame {
+    border-radius: 1.25rem;
+    background: #ffffff;
+    border: 1px solid rgba(193, 198, 215, 0.75);
+    box-shadow: 0 24px 64px -12px rgba(22, 26, 50, 0.16), 0 8px 24px rgba(22, 26, 50, 0.06);
+    overflow: hidden;
+}
+
+.app-window-topbar {
+    height: 2.75rem;
+    background: #f1f3f9;
+    border-bottom: 1px solid rgba(193, 198, 215, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem;
+    user-select: none;
+}
+
+.window-traffic-lights {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+
+    .dot {
+        width: 0.6875rem;
+        height: 0.6875rem;
+        border-radius: 50%;
+
+        &.red { background-color: #f87171; }
+        &.yellow { background-color: #fbbf24; }
+        &.green { background-color: #34d399; }
+    }
+}
+
+.window-url-pill {
+    background: #ffffff;
+    border: 1px solid #e2e5ec;
+    border-radius: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #626a80;
+    padding: 0.2rem 1rem;
+}
+
+// ---------- Dark CTA Banner ----------
+.cta-dark-banner {
+    position: relative;
+    border-radius: 1.75rem;
+    background: linear-gradient(135deg, #0f142d 0%, #1a1f45 50%, #25103e 100%);
+    border: 1px solid rgba(113, 42, 226, 0.3);
+    box-shadow: 0 24px 60px -12px rgba(15, 20, 45, 0.45);
+    overflow: hidden;
+    color: #ffffff;
+}
+
+.cta-glow-flare-1 {
+    position: absolute;
+    top: -5rem;
+    right: -5rem;
+    width: 20rem;
+    height: 20rem;
+    border-radius: 50%;
+    background: rgba(177, 0, 119, 0.28);
+    filter: blur(54px);
+    pointer-events: none;
+}
+
+.cta-glow-flare-2 {
+    position: absolute;
+    bottom: -4rem;
+    left: -4rem;
+    width: 20rem;
+    height: 20rem;
+    border-radius: 50%;
+    background: rgba(0, 88, 190, 0.28);
+    filter: blur(54px);
+    pointer-events: none;
+}

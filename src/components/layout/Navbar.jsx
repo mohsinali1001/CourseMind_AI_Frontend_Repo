@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useLogout';
+import UserProfileModal from '@/features/auth/components/UserProfileModal';
 import { getInitials } from '@/utils/getInitials';
 import { ROLES } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
@@ -11,6 +12,7 @@ export default function Navbar({ onOpenMobileDrawer }) {
     const { logout, isPending: isLoggingOut } = useLogout();
     const location = useLocation();
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
     const dropdownRef = useRef(null);
 
     // Close dropdown on click outside
@@ -124,6 +126,19 @@ export default function Navbar({ onOpenMobileDrawer }) {
                             </div>
 
                             {/* Nav Options */}
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setDropdownOpen(false);
+                                    setIsProfileModalOpen(true);
+                                }}
+                                className="dropdown-item rounded-2 text-xs py-2 d-flex align-items-center gap-2 text-secondary"
+                                role="menuitem"
+                            >
+                                <i className="bi bi-person-gear text-muted" aria-hidden="true" />
+                                <span>Profile & Settings</span>
+                            </button>
+
                             <Link
                                 to={ROUTES.DASHBOARD}
                                 onClick={() => setDropdownOpen(false)}
@@ -179,6 +194,12 @@ export default function Navbar({ onOpenMobileDrawer }) {
                     )}
                 </div>
             </div>
+
+            {/* Profile & Settings Modal */}
+            <UserProfileModal
+                show={isProfileModalOpen}
+                onHide={() => setIsProfileModalOpen(false)}
+            />
         </header>
     );
 }

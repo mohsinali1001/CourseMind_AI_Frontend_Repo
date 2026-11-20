@@ -96,6 +96,13 @@ Format: `[Stage N] file: problem / what the frontend needs / workaround in use`.
   regardless of real HTTP status (400, 404, 429 etc). Confirms G2.
   Frontend must check preconditions (exam_date set, documents ready, topic exists) before calling AI endpoints.
 
+[Stage 2] documents list: GET /courses/:courseId/documents returns only meta.total, no per-status counts.
+  Frontend needs the counts for the stats strip. Workaround: four requests with limit=1 and a status filter each.
+
+[Stage 2] documents retry on scanned PDFs: the worker fails them permanently ("OCR is not implemented yet"),
+  but POST /documents/:id/retry still accepts them (any failed document). Retrying a scanned PDF fails again.
+  Frontend still shows Retry (spec) and adds the hint to upload a text-based PDF.
+
 ## Known gaps from the specification (workarounds apply)
 
 These are limits of the current backends. The frontend should work around them as shown; none requires changes to proceed except the first.

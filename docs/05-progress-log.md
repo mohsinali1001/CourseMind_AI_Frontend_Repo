@@ -52,3 +52,48 @@ Differences from the spec or backend (also copied to 06-backend-issues.md):
   - ai.client.js maps ALL non-OK AI responses to 503 — G2 confirmed.
 Lint and build result:
   Lint: 0 errors, 3 warnings (pre-existing). Build: ✓ 644 modules, 5.01 s.
+
+## Stage 1: Course workspace shell, nested routes, exam date   date: 2026-11-20
+Status: done
+Files created: see Stage_01_files.zip (courseTabs.js, examDate.js, topicTree.js, polling.js, CoursePicker, TopicSelect, workspace layout, header, tabs, overview page, placeholder page, _workspace.scss and related).
+Files changed: router.jsx, routes.js, navigation.js, Sidebar.jsx, Navbar.jsx, ErrorState.jsx, courses/schemas.js, CourseFormModal.jsx, CourseOverview.jsx, getErrorMessage.js, main.scss.
+What works (tested how): vite build passed and oxlint showed 0 errors when the stage was produced. Not run against the live backend.
+What was not finished and why: refetchIntervalInBackground and the longer AI timeout (G7) are left for Stages 6 and 7.
+Decisions and API for later stages: COURSE_TAB, coursePath(id, tab), COURSE_TABS (src/constants/courseTabs.js), useCourseWorkspace() returns { course, openEdit }, pollWhile() in services/polling.js, CoursePicker, TopicSelect (takes topics as a prop).
+Differences from the spec or backend: the course API does not return days_to_exam, so it is computed from exam_date.
+Lint and build result: build passed, lint 0 errors.
+Known defect found in Stage 2: the Stage 1 main.scss left out `@import 'status'` (Stage 0 had added it), so .cm-skeleton and .badge-soft-info did not load. Fixed in Stage 2.
+
+## Stage 2: Documents   date: 2026-11-20
+Status: done (code complete, not built or linted, see below)
+Files created:
+  src/utils/formatFileSize.js
+  src/styles/_documents.scss
+  src/features/documents/constants.js
+  src/features/documents/schemas.js
+  src/features/documents/services/document.service.js
+  src/features/documents/hooks/documentKeys.js
+  src/features/documents/hooks/useDocuments.js
+  src/features/documents/hooks/useDocumentStats.js
+  src/features/documents/hooks/useDocumentCount.js
+  src/features/documents/hooks/useReadyDocuments.js
+  src/features/documents/hooks/useDocumentMutations.js
+  src/features/documents/components/DocumentStatusBadge.jsx, DocumentStatsStrip.jsx, DocumentFilters.jsx, DocumentRow.jsx, DocumentTable.jsx, DocumentsSkeleton.jsx, DocumentUploadModal.jsx
+  src/features/documents/pages/DocumentsPage.jsx
+Files changed:
+  src/app/router.jsx (Documents is a real route and is in SHIPPED_TABS)
+  src/styles/main.scss (re-added `@import 'status'`, added `@import 'documents'`)
+  src/features/courses/components/CourseWorkspaceTabs.jsx (document count on the tab)
+  src/features/courses/components/CourseModuleGrid.jsx (document count on the Documents card)
+What works (tested how): the sandbox had no network, so npm install failed and vite build and oxlint were NOT run. A script checked that every import resolves, every named import exists and brackets balance in all 21 touched files. Nothing was exercised in a browser or against the backend.
+What was not finished and why: nothing left out. The design's fake data was skipped (72% progress, "Index Synced", Replace File, the three explainer cards, the honor-code footer).
+Decisions and API for later stages:
+  - useReadyDocuments(courseId, type?, { status: 'ready' | 'any', enabled? }) returns { documents, total, hasReady, isLoading, isError, error, refetch }
+  - documentKeys (hooks/documentKeys.js): all, course(courseId), list, stats, count, ready. Every key has the courseId second, so invalidate documentKeys.course(courseId) after any change.
+  - useDocumentCount(courseId) gives the total for badges. useDocumentStats(courseId) gives { queued, processing, ready, failed, total }.
+  - Constants: DOCUMENT_TYPES, DOCUMENT_STATUS, isActiveStatus, MAX_UPLOAD_BYTES in features/documents/constants.js.
+Differences from the spec or backend:
+  - The list endpoint has no counts. Stats use four requests with limit=1 and read meta.total.
+  - The upload request uses a 5 minute timeout because the shared client's 20 s would cut off large files.
+  - processing_error for scanned PDFs reads "No readable text found. This may be a scanned PDF. OCR is not implemented yet." (processing_service.py). The hint is shown when the text matches /no readable text|scanned|ocr/i.
+Lint and build result: not run (no network in the sandbox). Run `npm run lint` and `npm run build` locally first.

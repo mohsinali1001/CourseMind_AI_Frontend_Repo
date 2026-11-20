@@ -2,13 +2,15 @@ import { Link } from 'react-router-dom';
 import Badge from '@/components/ui/Badge';
 import { COURSE_TABS } from '@/constants/courseTabs';
 import { COURSE_TAB, coursePath } from '@/constants/routes';
+import { useDocumentCount } from '@/features/documents/hooks/useDocumentCount';
 
 /**
  * CourseModuleGrid - One card per study tool, each linking to its tab.
- * Cards describe the tool only; no counts are shown until a tool has real data to show.
+ * Cards describe the tool. A count is shown only for tools that have real data (documents, from Stage 2).
  */
 export default function CourseModuleGrid({ courseId, hasExamDate }) {
     const modules = COURSE_TABS.filter((tab) => tab.id !== COURSE_TAB.OVERVIEW);
+    const { count: documentCount } = useDocumentCount(courseId);
 
     return (
         <div className="row g-4">
@@ -26,6 +28,11 @@ export default function CourseModuleGrid({ courseId, hasExamDate }) {
                                     <span className={`icon-tile icon-tile--${tab.iconVariant}`}>
                                         <i className={`bi ${tab.icon}`} aria-hidden="true" />
                                     </span>
+                                    {tab.id === COURSE_TAB.DOCUMENTS && documentCount !== null && (
+                                        <Badge variant="neutral" soft className="text-xs">
+                                            {documentCount} {documentCount === 1 ? 'document' : 'documents'}
+                                        </Badge>
+                                    )}
                                     {needsExamDate && (
                                         <Badge variant="warning" soft className="text-xs">
                                             Needs exam date

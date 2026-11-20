@@ -22,7 +22,7 @@ const page = (importer) => async () => {
  *   { path: COURSE_TAB.DOCUMENTS, lazy: page(() => import('@/features/documents/pages/DocumentsPage')) }
  * and add the tab id to SHIPPED_TABS so it is no longer given a placeholder.
  */
-const SHIPPED_TABS = [COURSE_TAB.OVERVIEW];
+const SHIPPED_TABS = [COURSE_TAB.OVERVIEW, COURSE_TAB.DOCUMENTS];
 
 const placeholderTabRoutes = COURSE_TABS.filter((tab) => !SHIPPED_TABS.includes(tab.id)).map(
     (tab) => ({
@@ -68,6 +68,11 @@ export const router = createBrowserRouter([
                                     {
                                         path: COURSE_TAB.OVERVIEW,
                                         lazy: page(() => import('@/features/courses/pages/CourseOverviewPage')),
+                                    },
+                                    {
+                                        path: COURSE_TAB.DOCUMENTS,
+                                        handle: { tab: COURSE_TAB.DOCUMENTS },
+                                        lazy: page(() => import('@/features/documents/pages/DocumentsPage')),
                                     },
                                     ...placeholderTabRoutes,
                                 ],

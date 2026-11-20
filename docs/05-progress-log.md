@@ -301,3 +301,74 @@ What works (tested how):
   Resolution: Implemented a shared CSS Grid row structure (.insights-grid-row) with width: 100%, min-width: 0 on text cells, and strict fractional column distribution that guarantees 100% container fit and eliminates all horizontal scrolling.
   npm run lint → 0 errors, 9 pre-existing warnings in other features.
   npm run build → ✓ 736 modules transformed, built in 5.01 s.
+
+## Stage 6: AI Chat with Sources   date: 2026-11-20
+Status: done
+Files created:
+  Backend/tests/unit/ai.chat.test.js
+  frontend/src/features/ai-assistant/constants.js
+  frontend/src/features/ai-assistant/schemas.js
+  frontend/src/features/ai-assistant/services/chat.service.js
+  frontend/src/features/ai-assistant/hooks/chatKeys.js
+  frontend/src/features/ai-assistant/hooks/useSendMessage.js
+  frontend/src/features/ai-assistant/hooks/useChatSession.js
+  frontend/src/features/ai-assistant/utils/formatChatMessage.jsx
+  frontend/src/features/ai-assistant/components/ChatHeader.jsx
+  frontend/src/features/ai-assistant/components/ChatEmptyState.jsx
+  frontend/src/features/ai-assistant/components/ChatSourceCard.jsx
+  frontend/src/features/ai-assistant/components/ChatSourceList.jsx
+  frontend/src/features/ai-assistant/components/ChatMessage.jsx
+  frontend/src/features/ai-assistant/components/ChatLoading.jsx
+  frontend/src/features/ai-assistant/components/ChatMessageList.jsx
+  frontend/src/features/ai-assistant/components/ChatComposer.jsx
+  frontend/src/features/ai-assistant/pages/AIChatPage.jsx
+  frontend/src/styles/_chat.scss
+Files changed:
+  Backend/src/modules/ai/ai.routes.js – registered POST /chat route with idParamSchema & chatSchema
+  frontend/src/app/router.jsx – added COURSE_TAB.CHAT to SHIPPED_TABS and mounted lazy AIChatPage route
+  frontend/src/styles/main.scss – imported @import 'chat'
+  frontend/docs/stages/stage-06.md – updated specification, contract, and verification details
+  frontend/docs/06-backend-issues.md – marked D-01 RESOLVED
+  frontend/docs/04-stage-map.md – ticked Stage 6 done and F11 Built
+  frontend/docs/01-project-map.md – updated shipped feature list to include Stage 6
+What works (tested how):
+  - Backend D-01 investigated and resolved: aiController.chat and aiService.chat were already implemented and tested; ai.routes.js was missing the router.post('/chat', ...) registration. Registered route and added unit tests in Backend/tests/unit/ai.chat.test.js.
+  - Backend tests: npm run test:unit passed all 93 tests across 6 test suites with 0 failures.
+  - Python AI Service: left 100% untouched; verified existing RAG chat route POST /internal/courses/{course_id}/chat.
+  - Frontend Chat UI: full-featured academic study assistant workspace at /courses/:courseId/chat.
+  - Grounding Precondition: checks useReadyDocuments(courseId); if 0 ready documents, renders warning and direct link to Documents tab; when documents ready, shows suggested question chips and enables composer.
+  - Dynamic interactive citations: inline markers like [1], [2] in assistant answers are rendered as interactive clickable pills that highlight and scroll to the corresponding citation card.
+  - Collapsible source citations: displays document title, page numbers, semantic similarity percentage match, expandable excerpt (up to 500 chars), and open/download action.
+  - Insufficient evidence handling: if AI returns insufficient_evidence: true, UI clearly marks the answer as unverified with advice to upload materials.
+  - Auto-growing message composer with Enter-to-send, Shift+Enter for newlines, and character counter.
+  - Error recovery: friendly retry UI on 404, 503, or timeout (60s).
+  - Frontend lint: npx oxlint src/features/ai-assistant → 0 errors, 0 warnings.
+  - Frontend build: npm run build → ✓ 737 modules transformed, built cleanly in 7.69s.
+Decisions and API for later stages:
+  - chatService.sendMessage(courseId, { question, session_id })
+  - useChatSession(courseId) returns { sessionId, messages, isPending, sendMessage, newChat, retryLastMessage }
+  - chatKeys.course(courseId)
+  - Python AI service and Node backend do not support streaming or conversation listing; conversation continuity is handled per-session via session_id and mirrored in sessionStorage.
+Differences from the spec or backend:
+  - None; Node route was registered to expose the exact existing AI service contract.
+Lint and build result:
+  - Node backend: 93 passing unit tests (100% pass).
+  - Frontend lint: 0 errors.
+  - Frontend build: ✓ built successfully.
+
+### Stage 6 UI Redesign & Spacing Fix   date: 2026-11-20
+Status: done
+Files changed:
+  frontend/src/styles/_chat.scss – restructured .chat-workspace-card height constraints (min-height 580px, max-height 860px), added top hairline accent (.cm-ai-panel style), created .prompt-card 2x2 grid hover styles, added .chat-empty-wrapper with zero scrollbar on empty state, and upgraded .chat-input-box and .btn-chat-send.
+  frontend/src/features/ai-assistant/components/ChatHeader.jsx – balanced px-4 py-3 padding, added 40px gradient icon container, streamlined title/grounding badge/document badge, and removed redundant course title duplication.
+  frontend/src/features/ai-assistant/components/ChatEmptyState.jsx – completely replaced awkward vertically stacked prompt pills with an elegant, responsive 2x2 grid of prompt cards with semantic icons, titles, and descriptions.
+  frontend/src/features/ai-assistant/components/ChatComposer.jsx – modernized input dock with seamless focus ring, auto-resizing textarea, circular gradient send button, and badge character counter.
+  frontend/src/features/ai-assistant/components/ChatMessageList.jsx – separated empty state into non-scrolling centered wrapper, eliminating the internal scrollbar bug on empty state.
+  frontend/src/features/ai-assistant/components/ChatMessage.jsx – fixed bubble max-widths and avatar alignment.
+  frontend/src/features/ai-assistant/pages/AIChatPage.jsx – wrapped in .ai-chat-workspace with consistent spacing matching other tabs.
+What works:
+  - No internal scrollbar on empty state.
+  - Symmetrical padding and margin alignment across header, body, and composer.
+  - 2x2 interactive prompt cards with clean hover elevation.
+  - oxlint: 0 errors, 0 warnings.
+  - vite build: ✓ built successfully in 5.70s.

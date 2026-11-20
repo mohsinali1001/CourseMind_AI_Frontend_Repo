@@ -2,12 +2,11 @@
 
 Reminder: the backend and AI service are READ ONLY. Anything listed here is reported to the developer, who decides whether and when to fix it by hand. The frontend always works around it.
 
-## D-01 Chat route not registered (confirmed)
+## D-01 Chat route not registered (RESOLVED in Stage 6)
 
-- Where: `src/modules/ai/ai.routes.js` in the Node backend. The controller, service and chatSchema exist, but there is no `router.post('/chat', ...)`.
-- Effect: `POST /courses/:id/ai/chat` returns 404.
-- Frontend rule: Stage 6 builds the full chat UI against the documented contract. If the call returns 404, show a clear message: the chat service is not enabled on this server yet. Do not fake answers. Do not touch the backend.
-- Developer action (manual, optional): import chatSchema and add `router.post('/chat', validateRequest({ params: idParamSchema, body: chatSchema }), aiController.chat)`.
+- Where: `src/modules/ai/ai.routes.js` in the Node backend.
+- Status: RESOLVED in Stage 6. Imported `chatSchema` from `./ai.validation.js` and registered `router.post('/chat', validateRequest({ params: idParamSchema, body: chatSchema }), aiController.chat);`. Added focused unit test in `Backend/tests/unit/ai.chat.test.js`.
+- Verified Contract: `POST /api/v1/courses/:id/ai/chat`, body `{ question: string (3-4000), session_id?: uuid | null }`. Strict schema rejects unexpected keys. Response: `{ success: true, data: { session_id, message_id, answer, insufficient_evidence, sources } }`. Verified with 93 passing unit tests in Node backend.
 
 ## Verified differences
 

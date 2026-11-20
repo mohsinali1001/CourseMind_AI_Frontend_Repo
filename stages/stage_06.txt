@@ -1,0 +1,856 @@
+
+# COURSE MIND AI — STAGE 6: AI CHAT WITH SOURCES
+# FRONTEND + LIMITED NODE BACKEND IMPLEMENTATION
+
+Before building: read docs/README.md and follow its required documentation order.
+
+IMPORTANT:
+Stage 6 is the AI Chat feature.
+
+Unlike previous stages, Node backend modifications ARE ALLOWED for this stage because the chat endpoint is currently not routed.
+
+However, backend changes must be limited to what is necessary to expose and support the existing AI chat functionality.
+
+Build ONLY Stage 6. Do not implement Stage 7, 8, 9, or 10.
+
+==================================================
+1. PROJECT CONTEXT
+==================================================
+
+CourseMind AI is an AI-powered exam preparation platform for university students.
+
+Students can:
+- Create courses.
+- Upload syllabus, lecture notes, and past papers.
+- Build syllabus topic trees.
+- Map past-paper questions to topics.
+- View topic insights.
+- Ask questions about their uploaded academic materials.
+- Receive answers grounded in their own course documents.
+
+The application has three codebases:
+
+1. Node backend:
+   Express, Zod, Supabase.
+   Responsible for authentication, courses, documents, topics, past questions, and proxying AI requests.
+
+2. AI service:
+   FastAPI, Gemini, pgvector.
+   Responsible for document processing, RAG chat, MCQ generation, practice scoring, agents, and other AI functionality.
+
+3. Frontend:
+   React 19, Vite 8.
+
+Frontend stack:
+- React 19
+- Vite 8
+- React Router 7
+- TanStack Query 5
+- Axios
+- React Hook Form
+- Zod
+- Bootstrap 5
+- react-bootstrap
+- react-hot-toast
+- SCSS
+- Bootstrap Icons
+- Plus Jakarta Sans
+
+Follow the existing architecture and conventions.
+
+==================================================
+2. PERMISSIONS AND STRICT RESTRICTIONS
+==================================================
+
+ALLOWED:
+- Frontend modifications.
+- Node backend modifications required to resolve D-01.
+- Node backend route registration.
+- Node backend request validation.
+- Node backend controller/service integration.
+- Node backend error handling required for chat.
+- Node backend tests for the new route and integration.
+- Documentation updates for Stage 6.
+
+NOT ALLOWED:
+- Do not modify the Python AI service.
+- Do not modify Gemini configuration or prompts.
+- Do not change the RAG algorithm.
+- Do not change embeddings or vector database logic.
+- Do not change Supabase database schemas.
+- Do not change existing authentication architecture.
+- Do not change unrelated backend endpoints.
+- Do not refactor unrelated modules.
+- Do not implement practice, study plans, agents, or quiz duel.
+- Do not create fake AI responses or mock production data.
+- Do not expose AI service credentials to the browser.
+- Do not bypass the Node backend to call the Python AI service directly.
+
+The existing AI service must remain the source of AI-generated answers.
+
+If an unavoidable Python service change is discovered, STOP and document the exact blocker instead of silently modifying it.
+
+==================================================
+3. MANDATORY DOCUMENTATION AND PROJECT AUDIT
+==================================================
+
+Before coding, read the documentation in the exact order defined by docs/README.md.
+
+At minimum, inspect:
+
+- docs/README.md
+- docs/00-rules.md
+- docs/01-project-map.md
+- docs/02-api-contract.md
+- docs/03-design-guide.md
+- docs/04-stage-map.md
+- docs/05-progress-log.md
+- docs/06-backend-issues.md
+- docs/07-frontend-audit.md
+- docs/stages/stage-02.md
+- docs/stages/stage-03.md
+- docs/stages/stage-04.md
+- docs/stages/stage-05.md
+- docs/stages/stage-06.md, if it exists.
+
+Pay special attention to:
+
+docs/06-backend-issues.md — D-01.
+
+Determine:
+- Why the AI chat endpoint is currently unavailable.
+- Whether a corresponding AI service endpoint already exists.
+- Whether a Node controller or service already exists.
+- Whether an unregistered route already exists.
+- What request and response contracts are expected.
+- Whether chat history is supported.
+- Whether document filtering is supported.
+- How source citations are returned.
+
+Inspect both the Node backend and AI service in read-only mode initially.
+
+Do not invent endpoints, payload fields, response structures, or citation formats.
+
+After inspection, write a short implementation plan before making changes.
+
+==================================================
+4. RESOLVE BACKEND BLOCKER D-01
+==================================================
+
+This is the only backend blocker this stage is authorized to resolve.
+
+The backend currently does not route the AI chat endpoint.
+
+Investigate the existing architecture and connect the existing AI chat functionality through the Node backend.
+
+Requirements:
+
+1. Follow the existing Express route architecture.
+2. Follow existing authentication and course authorization middleware.
+3. Ensure a user can only chat within a course they are authorized to access.
+4. Validate request bodies with Zod according to the actual contract.
+5. Reject unsupported request fields.
+6. Forward requests through the existing AI client/service architecture.
+7. Keep AI service credentials server-side.
+8. Return a consistent response structure.
+9. Preserve source citations returned by the AI service.
+10. Handle AI service failures properly.
+11. Preserve useful error information and request IDs.
+12. Add focused tests for the route and controller/service integration.
+
+IMPORTANT:
+
+- Inspect the actual Python AI service route before implementing the Node integration.
+- Reuse the existing AI endpoint and RAG implementation.
+- Do not create a second RAG implementation.
+- Do not fabricate source citations.
+- Do not return successful responses with placeholder answers.
+- Do not expose internal AI service URLs or secrets.
+- Do not remove existing error handling or authorization middleware.
+
+If the Python service already supports the necessary chat functionality, the Node backend should simply expose and proxy it correctly.
+
+If D-01 reveals a different contract than expected, document the actual contract and implement against it.
+
+Update docs/06-backend-issues.md:
+- Mark D-01 resolved only after verifying the new route.
+- Document the actual route and request/response contract.
+- Record any remaining limitations.
+
+==================================================
+5. CHAT FEATURE GOAL
+==================================================
+
+Build a course-scoped AI academic assistant.
+
+A student should be able to:
+
+1. Open AI Chat inside a course.
+2. Ask questions about uploaded course material.
+3. Receive answers grounded in available course documents.
+4. See source references attached to answers.
+5. Open or inspect source information.
+6. Continue the conversation with follow-up questions.
+7. Start a new conversation when supported by the existing contract.
+8. See clear errors when the AI service is unavailable.
+9. Understand when the answer has insufficient source support.
+
+The assistant must not pretend to know information that is not supported by retrieved material.
+
+==================================================
+6. FRONTEND ROUTING AND NAVIGATION
+==================================================
+
+Use the existing course workspace architecture.
+
+Expected route:
+
+/courses/:courseId/chat
+
+However, inspect the existing route helpers and course tab constants before implementing.
+
+Use:
+- COURSE_TAB
+- coursePath(courseId, tab)
+- Existing lazy route architecture.
+- Existing protected course routes.
+- Existing SHIPPED_TABS conventions.
+
+Make the AI Chat tab open the actual Stage 6 page.
+
+Do not break:
+- Overview
+- Documents
+- Syllabus
+- Past Papers
+- Insights
+
+Update navigation only as needed to make AI Chat an active, working tab.
+
+Do not enable Practice, Study Plan, or Quiz Duel as part of this stage.
+
+==================================================
+7. FRONTEND FEATURE ARCHITECTURE
+==================================================
+
+Follow the existing feature structure.
+
+Recommended structure:
+
+src/features/ai-assistant/
+  services/
+    chat.service.js
+  hooks/
+    chatKeys.js
+    useChat.js
+    useSendMessage.js
+  components/
+    ChatHeader.jsx
+    ChatSidebar.jsx
+    ChatMessageList.jsx
+    ChatMessage.jsx
+    ChatComposer.jsx
+    ChatSourceList.jsx
+    ChatSourceCard.jsx
+    ChatEmptyState.jsx
+    ChatLoading.jsx
+    ChatError.jsx
+    ChatDocumentFilter.jsx (only if supported)
+  pages/
+    AIChatPage.jsx
+  utils/
+    formatChatMessage.js
+    formatSources.js
+  constants.js
+
+Adapt the structure to existing conventions.
+
+Do not create duplicate shared components if suitable components already exist.
+
+Use the existing:
+- apiClient.js
+- unwrap helpers
+- getErrorMessage
+- getErrorCode
+- getFieldErrors
+- TanStack Query client
+- react-hot-toast
+- shared UI components
+
+Use a feature-specific query-key factory.
+
+Keep service functions limited to API communication.
+
+Keep React components focused and maintainable.
+
+==================================================
+8. CHAT API CONTRACT
+==================================================
+
+Before implementing the frontend service, establish the exact backend contract.
+
+Document:
+
+- HTTP method.
+- Endpoint.
+- Required request fields.
+- Optional request fields.
+- Response structure.
+- Conversation/session identifier, if supported.
+- Message identifier, if supported.
+- Source citation structure.
+- Error response structure.
+- Whether streaming is supported.
+
+Do not assume streaming exists.
+
+If the existing AI service and Node backend support streaming:
+- Use the existing supported streaming mechanism.
+- Handle partial responses correctly.
+- Handle connection errors.
+- Handle cancellation if supported.
+- Do not invent a streaming protocol.
+
+If streaming is not supported:
+- Use a normal request/response flow.
+- Show a clear typing/loading indicator.
+- Do not simulate fake token streaming.
+
+If conversation history is supported:
+- Implement it according to the actual contract.
+
+If it is not supported:
+- Do not invent persistent conversation history or add unsupported endpoints.
+
+The frontend must send only documented fields.
+
+==================================================
+9. CHAT PAGE DESIGN
+==================================================
+
+Design a professional, polished academic AI chat workspace.
+
+The interface should feel like a premium AI study assistant.
+
+Visual direction:
+- Clean SaaS dashboard.
+- White and subtle neutral surfaces.
+- Existing CourseMind design tokens.
+- Plus Jakarta Sans.
+- Blue primary accent.
+- Subtle borders and shadows.
+- Comfortable spacing.
+- Strong typography hierarchy.
+- Responsive layout.
+
+Do not copy another product's interface exactly.
+
+Desktop layout:
+
+LEFT AREA:
+Conversation/history sidebar, only if supported.
+
+MAIN AREA:
+- Chat header.
+- Conversation messages.
+- Source citations.
+- Message composer.
+
+Optional RIGHT AREA:
+A source/document information panel only if it adds real value and is supported by available data.
+
+Do not add unnecessary panels just to fill space.
+
+The conversation area should receive the largest share of available width.
+
+The composer should remain easy to access at the bottom.
+
+Use a sensible maximum width for long answer content.
+
+==================================================
+10. CHAT HEADER
+==================================================
+
+Display:
+
+- AI Assistant title.
+- Small AI badge.
+- Current course name.
+- Short grounding description such as:
+  "Ask questions about your uploaded course materials."
+
+Include a new conversation action only if supported.
+
+If the backend supports document filtering, include a document filter.
+
+Never display a filter that does not affect the actual backend request.
+
+==================================================
+11. EMPTY CHAT STATE
+==================================================
+
+When there are no messages, display a thoughtful empty state.
+
+Suggested heading:
+
+"Your course study assistant"
+
+Description:
+
+"Ask questions about your syllabus, lecture notes, and past papers. Answers are grounded in the materials available in this course."
+
+Provide a few suggested question chips, such as:
+
+- Explain the main concepts in my lecture notes.
+- Summarize an important syllabus topic.
+- What do my uploaded materials say about this topic?
+- Help me understand a difficult concept.
+
+IMPORTANT:
+Suggested questions must only populate the composer or initiate a normal supported chat request.
+
+Do not display fabricated answers.
+
+If the course has no ready documents:
+- Explain that uploaded and processed documents are needed for grounded answers.
+- Provide a direct link to the Documents tab.
+- Keep the composer behaviour consistent with the backend's actual capabilities.
+- Do not claim that the assistant has access to unavailable files.
+
+==================================================
+12. MESSAGE COMPOSER
+==================================================
+
+Build a polished message composer.
+
+Requirements:
+
+- Multiline textarea.
+- Send button.
+- Enter sends the message.
+- Shift + Enter inserts a newline.
+- Disable duplicate submissions while sending.
+- Trim whitespace.
+- Prevent empty messages.
+- Show character limits only if required by the actual backend contract.
+- Preserve the user's draft if a request fails.
+- Clear the composer only after the request is successfully initiated according to the selected request flow.
+- Accessible labels and keyboard focus.
+- Proper disabled and loading states.
+
+Do not send duplicate messages because of repeated clicks or keyboard events.
+
+If the request is pending, clearly indicate that the assistant is responding.
+
+==================================================
+13. MESSAGE PRESENTATION
+==================================================
+
+User messages:
+- Clear visual distinction.
+- Readable text.
+- Appropriate alignment.
+- No excessive bubble width.
+
+Assistant messages:
+- Comfortable reading width.
+- Clear paragraph spacing.
+- Support lists and headings.
+- Preserve code formatting where applicable.
+- Render supported markdown safely.
+- Do not render arbitrary HTML from AI responses.
+
+If a markdown library already exists, reuse it.
+
+Do not add unnecessary dependencies.
+
+If AI response formatting contains unsupported elements, render them safely as text.
+
+Avoid overly decorative chat bubbles.
+
+Long answers must remain readable.
+
+==================================================
+14. SOURCE CITATIONS — CORE REQUIREMENT
+==================================================
+
+Source grounding is the most important feature of Stage 6.
+
+Display the sources returned by the actual AI service.
+
+Inspect the real citation response schema before implementing.
+
+Possible source information may include:
+- Document title.
+- Page number.
+- Relevant excerpt.
+- Chunk reference.
+- Source identifier.
+- Similarity or relevance score.
+
+Only display fields actually returned by the API.
+
+Do not invent missing citation information.
+
+For each assistant answer with sources:
+
+- Display a visible Sources section.
+- Show source document title.
+- Show page number when available.
+- Show a concise excerpt when available.
+- Make the source card expandable if excerpts are long.
+- Use clear source numbering where appropriate.
+- Keep sources visually attached to the answer they support.
+
+If the API provides a document download or preview URL:
+- Use the existing authorized document access mechanism.
+- Do not expose private storage URLs unnecessarily.
+- Do not construct unsupported URLs.
+
+If the API provides only source identifiers:
+- Display the information that can be safely and accurately resolved.
+- Do not pretend the source can be opened if no supported action exists.
+
+If an answer has no citations:
+- Do not generate fake citations.
+- Clearly distinguish the absence of returned sources.
+- Do not present unsupported content as verified course material.
+
+Use the existing shared citation styles where appropriate:
+- .cm-citation-pill
+- .cm-ai-chip
+- .cm-ai-panel
+
+==================================================
+15. CONVERSATION HISTORY
+==================================================
+
+Inspect the actual API capabilities first.
+
+If conversations can be listed and retrieved:
+- Build a conversation sidebar.
+- Show meaningful conversation titles.
+- Highlight the active conversation.
+- Allow switching conversations.
+- Support new conversation if the backend supports creation.
+- Handle empty history.
+- Handle loading and error states.
+
+If conversation persistence is not supported:
+- Implement only the supported current-session conversation flow.
+- Do not create local fake persistent history.
+- Do not add an unsupported database table.
+- Document the limitation.
+
+Do not invent delete, rename, archive, or search conversation APIs.
+
+==================================================
+16. AI RESPONSE AND ERROR STATES
+==================================================
+
+Handle these cases properly:
+
+A. Loading:
+- Show assistant typing/loading indicator.
+- Prevent duplicate sends.
+- Keep the message list stable.
+
+B. Success:
+- Render the answer.
+- Render its sources.
+- Scroll appropriately without forcing the user away from earlier messages.
+
+C. No relevant source:
+- Explain that no sufficiently relevant information was found in the available course materials if the backend indicates this.
+- Do not invent a confident academic answer.
+
+D. Authentication failure:
+- Use the existing authentication handling.
+
+E. Course authorization failure:
+- Display the appropriate access error.
+
+F. AI service unavailable:
+- Display a friendly retryable error.
+- Preserve the user's question.
+- Do not expose internal service details or secrets.
+
+G. Request timeout:
+- Display a useful message.
+- Prevent accidental duplicate requests.
+
+H. Validation error:
+- Display relevant field or request errors.
+
+I. Empty course:
+- Explain that ready documents are needed if required by the backend.
+
+J. Missing citations:
+- Render the answer according to the actual response.
+- Never manufacture source references.
+
+Preserve request_id in diagnostic error handling where available.
+
+==================================================
+17. SECURITY AND DATA GROUNDING
+==================================================
+
+This is an academic RAG application.
+
+Enforce the following:
+
+- The browser communicates only with the Node backend.
+- All chat requests are authenticated.
+- Course authorization is enforced server-side.
+- Users cannot access another user's course documents.
+- Do not expose internal AI service credentials.
+- Do not trust course IDs supplied by the browser without authorization checks.
+- Do not fabricate source citations.
+- Do not claim that an answer is based on a document unless the service returns supporting source information.
+- Do not store sensitive AI service details in frontend logs.
+- Do not log full private document excerpts unnecessarily.
+
+Do not modify the existing RAG implementation.
+
+==================================================
+18. DOCUMENT AVAILABILITY
+==================================================
+
+Reuse Stage 2 functionality where appropriate.
+
+Inspect:
+- useReadyDocuments
+- documentKeys
+- document service
+- document status constants.
+
+If document readiness affects chat availability:
+- Use the actual ready-document information.
+- Show an informative empty or setup state.
+- Link to the Documents tab.
+
+Do not duplicate the document API or introduce another document query system.
+
+Do not assume every uploaded PDF is immediately available to RAG.
+
+Use the backend's actual readiness rules.
+
+==================================================
+19. UI RESPONSIVENESS
+==================================================
+
+Desktop:
+- Sidebar and conversation layout where supported.
+- Main conversation takes most of the space.
+- Composer stays accessible.
+- Sources remain readable.
+
+Tablet:
+- Reduce sidebar width.
+- Allow source panels to collapse.
+- Maintain readable message width.
+
+Mobile:
+- Conversation takes full width.
+- Sidebar becomes a drawer or another appropriate mobile navigation pattern if history exists.
+- Composer remains accessible.
+- Buttons have sufficient touch targets.
+- Source cards stack vertically.
+- Long citations wrap properly.
+- No accidental horizontal page overflow.
+
+Test:
+- 1440px desktop.
+- 1024px laptop.
+- 768px tablet.
+- 390px mobile.
+
+==================================================
+20. ACCESSIBILITY
+==================================================
+
+- Semantic buttons and forms.
+- Keyboard-accessible composer.
+- Visible focus indicators.
+- Accessible labels.
+- Proper contrast.
+- Appropriate aria-live behaviour for new assistant responses where useful.
+- Do not rely only on colour for message state.
+- Preserve screen-reader access to citations and errors.
+
+==================================================
+21. TESTING
+==================================================
+
+Frontend:
+- Initial empty state.
+- Ready documents available.
+- No ready documents.
+- Send a valid question.
+- Empty question validation.
+- Loading state.
+- Successful response.
+- Response with multiple citations.
+- Response without citations.
+- AI service error.
+- Request timeout.
+- Retry behaviour.
+- Conversation switching if supported.
+- Mobile layout.
+- Course switching.
+
+Node backend:
+- Route registration.
+- Authentication enforcement.
+- Course authorization.
+- Request validation.
+- Successful AI proxy request.
+- AI service failure.
+- Timeout handling.
+- Response mapping.
+- Citation preservation.
+- Invalid payload rejection.
+
+Do not claim integration testing against the live AI service unless it was actually performed.
+
+Use existing test infrastructure and conventions.
+
+==================================================
+22. REGRESSION PROTECTION
+==================================================
+
+Verify that these stages remain intact:
+
+- Stage 1: Course workspace and routing.
+- Stage 2: Documents.
+- Stage 3: Syllabus and prerequisites.
+- Stage 4: Past papers and topic mapping.
+- Stage 5: Topic insights.
+
+Do not alter their API contracts or business logic.
+
+Do not implement Stage 7 Practice.
+
+==================================================
+23. DOCUMENTATION UPDATES
+==================================================
+
+Create or update:
+
+docs/stages/stage-06.md
+
+Update:
+- docs/06-backend-issues.md
+- docs/04-stage-map.md
+- docs/01-project-map.md if needed
+- docs/05-progress-log.md (append only)
+
+Document:
+
+1. Actual chat endpoint.
+2. Request schema.
+3. Response schema.
+4. Citation structure.
+5. Conversation persistence support.
+6. Streaming support or lack thereof.
+7. Node backend files changed.
+8. Frontend files created and changed.
+9. Python AI service status (must remain untouched).
+10. Tests performed.
+11. Remaining limitations.
+
+Only mark D-01 resolved after verifying the endpoint is actually routed and usable.
+
+Only mark Stage 6 done when all acceptance criteria are met.
+
+==================================================
+24. BUILD AND QUALITY CHECKS
+==================================================
+
+Run the appropriate commands in BOTH repositories.
+
+Frontend:
+npm run lint
+npm run build
+
+Node backend:
+- Run its existing lint command.
+- Run its existing test suite or focused tests.
+- Run its build/type-check command if configured.
+
+Do not invent package scripts.
+
+Fix errors introduced by this stage.
+
+Do not hide pre-existing warnings or unrelated failures.
+
+==================================================
+25. FINAL ACCEPTANCE CRITERIA
+==================================================
+
+Stage 6 is complete only when:
+
+[ ] D-01 has been investigated and resolved if existing AI functionality supports it.
+[ ] Node backend chat route is registered.
+[ ] Authentication and course authorization are enforced.
+[ ] Node backend proxies the existing AI service correctly.
+[ ] Frontend uses the actual chat API contract.
+[ ] Student can send a question from a course.
+[ ] Assistant response renders correctly.
+[ ] Sources returned by the service render correctly.
+[ ] No fake citations or answers exist.
+[ ] Loading and error states work.
+[ ] Empty course/document state works.
+[ ] Conversation history works if supported by the backend.
+[ ] No unsupported history functionality has been invented.
+[ ] Responsive layouts work.
+[ ] Stages 1–5 remain intact.
+[ ] Python AI service files remain unchanged.
+[ ] Frontend lint passes.
+[ ] Frontend build succeeds.
+[ ] Node backend tests pass.
+[ ] Documentation is updated.
+
+==================================================
+26. FINAL EXECUTION INSTRUCTIONS
+==================================================
+
+Work in phases:
+
+PHASE A — Documentation and architecture audit.
+PHASE B — D-01 backend investigation.
+PHASE C — Minimal Node backend route integration.
+PHASE D — Backend validation and tests.
+PHASE E — Frontend API service and hooks.
+PHASE F — Chat workspace UI.
+PHASE G — Source citation rendering.
+PHASE H — Conversation history, only if supported.
+PHASE I — Error states, responsiveness, and accessibility.
+PHASE J — Regression testing and documentation.
+
+Do not jump directly into UI coding before confirming the backend contract.
+
+Do not implement all phases with assumptions.
+
+If a required contract is missing, inspect the actual implementation and resolve only what is within this stage's permitted scope.
+
+FINAL REPORT:
+
+Provide:
+- D-01 root cause.
+- Backend endpoint implemented.
+- Backend files changed.
+- Frontend files created and changed.
+- Actual request and response contract.
+- Citation format.
+- Streaming/history support status.
+- Tests performed.
+- Frontend lint/build results.
+- Backend test results.
+- Confirmation that Python AI service was untouched.
+- Confirmation that Stages 1–5 remain intact.
+- Remaining limitations.
+
+Do not start Stage 7.
+
+Build only Stage 6.

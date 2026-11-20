@@ -1,5 +1,6 @@
 > Before building: read `docs/README.md` order. Backend is read only. Build only this stage.
 > Split suggestion: 3A topic tree, 3B prerequisites and the shared TopicSelect. The Stage 8 buttons are NOT part of Stage 3.
+> **Status: DONE (2026-11-20) — lint 0 errors, build ✓ 689 modules**
 
 # Stage 3. Syllabus topics and prerequisites
 

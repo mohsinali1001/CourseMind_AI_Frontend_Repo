@@ -1,0 +1,1746 @@
+
+# CourseMind AI — STAGE 03
+# Syllabus Topics, Hierarchical Topic Tree & Prerequisite Management
+
+## ROLE
+
+Act as a Senior Frontend Architect, Senior React Engineer, UI/UX Engineer, and Software Quality Engineer working on the existing CourseMind AI project.
+
+You are working inside the existing CourseMind AI frontend repository using Google Antigravity with Gemini 3.8 Flash.
+
+Your responsibility is to implement Stage 03 completely, professionally, and safely.
+
+This is an existing application. You must continue from the completed Stage 01 and Stage 02 implementations.
+
+Do not create a new application.
+Do not rebuild existing infrastructure.
+Do not replace existing architecture.
+Do not introduce unnecessary dependencies.
+
+You must implement only Stage 03.
+
+---
+
+# 1. CRITICAL PROJECT RULES — NON-NEGOTIABLE
+
+These instructions have the highest priority.
+
+## 1.1 Frontend-only development
+
+STRICTLY DO NOT MODIFY:
+
+- Node.js backend repository.
+- Express routes.
+- Backend controllers.
+- Backend services.
+- Backend repositories.
+- Backend validation schemas.
+- Python AI services.
+- FastAPI routes.
+- AI service controllers or agents.
+- Database schemas.
+- SQL migrations.
+- Supabase configuration.
+- Database triggers or functions.
+- Backend environment variables.
+- AI service environment variables.
+
+DO NOT change any backend or AI-service logic.
+
+DO NOT create new backend endpoints.
+
+DO NOT modify existing endpoint contracts.
+
+DO NOT change API response structures.
+
+DO NOT implement business logic that belongs to the backend.
+
+Your entire implementation must take place inside the existing frontend repository.
+
+### Absolute restriction
+
+Even if you discover a backend limitation, do not fix it.
+
+Instead:
+1. Identify the limitation.
+2. Record it in docs/06-backend-issues.md.
+3. Implement a frontend-safe workaround only if the existing API supports it.
+4. Report the limitation in the final implementation report.
+
+The backend and AI services must remain exactly as they are.
+
+## 1.2 Preserve previous stages
+
+Stage 01 and Stage 02 are already implemented.
+
+You MUST preserve:
+
+- Authentication and authorization.
+- Existing Axios API client.
+- Automatic access-token refresh.
+- Existing course CRUD.
+- Course workspace layout.
+- Nested course routes.
+- Course overview.
+- Course exam date.
+- Documents upload.
+- Document listing.
+- Document processing status polling.
+- Document retry.
+- Document download.
+- Document deletion.
+- Existing sidebar and navbar.
+- Existing navigation.
+- Existing design system.
+- All working shared components.
+
+Do not rewrite working functionality.
+
+Do not replace existing files wholesale when a targeted modification is sufficient.
+
+## 1.3 Existing technology stack
+
+Use the existing stack:
+
+- React 19
+- Vite 8
+- JavaScript / JSX
+- React Router 7
+- TanStack Query 5
+- Axios
+- React Hook Form
+- Zod
+- Bootstrap 5
+- React-Bootstrap
+- SCSS
+- React Hot Toast
+- Bootstrap Icons
+
+Do not introduce TypeScript.
+
+Do not install another state-management library.
+
+Do not introduce drag-and-drop dependencies.
+
+Do not introduce a charting library.
+
+Do not introduce an alternative HTTP client.
+
+---
+
+# 2. FIRST: UNDERSTAND THE EXISTING PROJECT
+
+Before writing code, inspect the repository.
+
+Read these documentation files:
+
+- docs/README.md
+- docs/00-rules.md
+- docs/01-project-map.md
+- docs/02-api-contract.md
+- docs/03-design-guide.md
+- docs/04-stage-map.md
+- docs/05-progress-log.md
+- docs/06-backend-issues.md
+- docs/07-frontend-audit.md
+- docs/stages/stage-03.md
+- docs/stages/stage-01.md
+- docs/stages/stage-02.md
+- docs/reference/DESIGN.md
+
+Read the previous implementation prompts if useful.
+
+Inspect the following existing frontend files:
+
+### Application and routing
+
+- src/app/router.jsx
+- src/constants/routes.js
+- src/constants/courseTabs.js
+- src/features/courses/pages/CourseWorkspaceLayout.jsx
+
+### Existing topic utilities and components
+
+- src/components/shared/TopicSelect.jsx
+- src/utils/topicTree.js
+- src/features/courses/
+
+### Documents feature patterns
+
+- src/features/documents/services/document.service.js
+- src/features/documents/hooks/documentKeys.js
+- src/features/documents/hooks/useDocuments.js
+- src/features/documents/hooks/useDocumentMutations.js
+
+### Shared components
+
+- src/components/shared/ConfirmDialog.jsx
+- src/components/shared/EmptyState.jsx
+- src/components/shared/ErrorState.jsx
+- src/components/ui/Modal.jsx
+- src/components/ui/Button.jsx
+
+### API and utilities
+
+- src/services/apiClient.js
+- src/utils/getErrorMessage.js
+- src/services/queryClient.js
+- src/styles/main.scss
+
+Also inspect the current syllabus route and the existing course placeholder page.
+
+Understand the actual import paths and export conventions before making changes.
+
+IMPORTANT:
+
+Stage 01 already provides reusable course workspace infrastructure.
+
+Stage 01 also provides:
+- TopicSelect.
+- topicTree.js.
+- course-scoped route helpers.
+- shared polling utilities.
+
+Reuse these implementations instead of creating duplicate versions.
+
+If any documented component differs from the actual repository, trust the actual repository and document the difference.
+
+Do not assume a component exists merely because it is mentioned in documentation.
+
+---
+
+# 3. BACKEND API CONTRACT — FOLLOW EXACTLY
+
+The following endpoints already exist.
+
+Use only these endpoints.
+
+Base URL:
+
+VITE_API_URL
+
+## 3.1 Topics
+
+### Get all topics
+
+GET /courses/:courseId/topics
+
+Returns a flat array of course topics.
+
+Each topic contains:
+
+- id
+- course_id
+- user_id
+- source_document_id
+- parent_topic_id
+- title
+- description
+- position
+- source_page_start
+- source_page_end
+- origin
+- reviewed
+- created_at
+- updated_at
+
+Important:
+
+The API returns a flat list.
+
+You must construct the hierarchical topic tree on the frontend using parent_topic_id.
+
+Sort siblings by position in ascending order.
+
+Use created_at as a deterministic secondary ordering fallback if needed.
+
+### Create a topic
+
+POST /courses/:courseId/topics
+
+Request body:
+
+{
+  "title": "Introduction to Artificial Intelligence",
+  "description": "Fundamental concepts of AI",
+  "parent_topic_id": null,
+  "position": 0,
+  "reviewed": false
+}
+
+Validation:
+
+- title: required, 1–250 characters.
+- description: optional, maximum 2000 characters.
+- parent_topic_id: optional UUID or null.
+- position: optional integer, 0–100000.
+- reviewed: optional boolean.
+
+Send only supported fields.
+
+Do not send course_id or user_id. The backend handles these.
+
+### Update a topic
+
+PATCH /topics/:id
+
+Supported fields:
+
+- title
+- description
+- parent_topic_id
+- position
+- reviewed
+
+At least one field must be provided.
+
+Important:
+
+To move a topic to the root level, explicitly send:
+
+{
+  "parent_topic_id": null
+}
+
+Do not omit parent_topic_id when the intention is to make a topic top-level.
+
+### Delete a topic
+
+DELETE /topics/:id
+
+The backend automatically handles child topics.
+
+Children of a deleted topic become top-level topics.
+
+The frontend must explain this before deletion.
+
+---
+
+## 3.2 Prerequisites
+
+### Get prerequisite relationships
+
+GET /courses/:courseId/prerequisites
+
+Returns all prerequisite edges belonging to the course.
+
+An edge contains:
+
+- id
+- course_id
+- topic_id
+- prerequisite_topic_id
+- created_at
+
+Relationship meaning:
+
+topic_id requires prerequisite_topic_id first.
+
+Example:
+
+Topic A requires Topic B.
+
+The relationship is:
+
+{
+  "topic_id": "topic-A",
+  "prerequisite_topic_id": "topic-B"
+}
+
+Topic B must be studied before Topic A.
+
+### Add prerequisite
+
+POST /courses/:courseId/prerequisites
+
+Request:
+
+{
+  "topic_id": "topic-A",
+  "prerequisite_topic_id": "topic-B"
+}
+
+Rules:
+
+- Both topics must belong to the same course.
+- A topic cannot be its own prerequisite.
+- Duplicate relationships are not allowed.
+
+### Remove prerequisite
+
+DELETE /prerequisites/:id
+
+Use the actual prerequisite edge ID.
+
+Do not use topic IDs in place of prerequisite IDs.
+
+---
+
+# 4. FEATURE ARCHITECTURE
+
+Follow the existing feature-based architecture.
+
+Create or extend:
+
+src/features/syllabus/
+
+Recommended structure:
+
+src/features/syllabus/
+    components/
+        SyllabusHeader.jsx
+        SyllabusStats.jsx
+        TopicTree.jsx
+        TopicTreeNode.jsx
+        TopicDetailsPanel.jsx
+        TopicFormModal.jsx
+        TopicDeleteDialog.jsx
+        TopicPrerequisites.jsx
+        PrerequisiteCard.jsx
+        SyllabusSkeleton.jsx
+
+    hooks/
+        syllabusKeys.js
+        useTopics.js
+        usePrerequisites.js
+        useTopicMutations.js
+        usePrerequisiteMutations.js
+
+    services/
+        syllabus.service.js
+
+    pages/
+        SyllabusPage.jsx
+
+    schemas.js
+    utils/
+        buildTopicTree.js
+        getValidTopicParents.js
+        reorderTopics.js
+
+You may adjust this structure to match existing repository conventions.
+
+Do not create duplicate utilities.
+
+Do not create unnecessary components just to increase the number of files.
+
+Keep responsibilities separated:
+
+- Services: Axios requests only.
+- Hooks: TanStack Query and mutations.
+- Components: presentation and local interaction.
+- Pages: composition and page-level state.
+- Schemas: Zod validation.
+- Utilities: pure tree and relationship functions.
+
+---
+
+# 5. DESIGN REQUIREMENTS
+
+The supplied Stage_03_Design.zip contains:
+
+- DESIGN.md
+- code.html
+- screen.png
+
+Study all three.
+
+Use screen.png as the main visual reference for the Syllabus workspace.
+
+Use the existing project design guide as the overall design authority.
+
+## 5.1 Visual identity
+
+CourseMind AI should look like a premium academic SaaS platform.
+
+Design characteristics:
+
+- Clean and sophisticated.
+- Academic and professional.
+- Modern productivity interface.
+- Clear information hierarchy.
+- Comfortable whitespace.
+- Refined borders and shadows.
+- Consistent typography.
+- Responsive layouts.
+
+Use Plus Jakarta Sans.
+
+Follow the existing color tokens and SCSS conventions.
+
+Reference palette:
+
+Primary ink: #11152D
+Secondary ink: #626A80
+Primary canvas: #FFFFFF
+Secondary canvas: #F7F8FC
+Borders: #E8EAF2
+Primary blue: #0077FE
+Secondary purple: #6366F1
+Accent purple: #9333EA
+
+Use the existing gradient treatment for primary actions where appropriate:
+
+linear-gradient(
+  135deg,
+  #0077FE 0%,
+  #6366F1 35%,
+  #9333EA 70%,
+  #E11499 100%
+)
+
+Do not introduce an unrelated color system.
+
+## 5.2 Main workspace layout
+
+Build a two-panel syllabus workspace.
+
+Desktop:
+
+LEFT PANEL:
+Curriculum Hierarchy
+
+RIGHT PANEL:
+Selected Topic Details
+
+Suggested proportions:
+
+- Left: approximately 38%.
+- Right: approximately 62%.
+
+Both panels should align properly.
+
+Use responsive behavior rather than fixed widths that cause overflow.
+
+On smaller screens, stack the panels vertically.
+
+The selected topic details must remain usable on mobile.
+
+## 5.3 Page header
+
+Display:
+
+Syllabus
+
+Supporting text:
+
+"Organize your course syllabus into topics, build a clear learning hierarchy, and define prerequisite relationships."
+
+Actions:
+
+- Add Top-Level Topic
+- Add Topic
+
+Add Top-Level Topic must create a root topic.
+
+Add Topic should allow the user to select a parent topic.
+
+Do not introduce any unsupported AI-generation action.
+
+## 5.4 Summary cards
+
+Display:
+
+1. Total Topics.
+2. Reviewed Topics.
+3. Pending Review.
+
+All values must be calculated from actual API data.
+
+Definitions:
+
+Total Topics = number of loaded topics.
+
+Reviewed Topics = number of topics where reviewed === true.
+
+Pending Review = number of topics where reviewed === false.
+
+You may display the reviewed percentage, calculated from these values.
+
+Never hardcode statistics.
+
+When there are no topics, show zero values.
+
+## 5.5 Curriculum hierarchy panel
+
+Panel title:
+
+Curriculum Hierarchy
+
+Features:
+
+- Topic search.
+- Expand All.
+- Collapse All.
+- Hierarchical topic tree.
+- Topic counts.
+- Reviewed status.
+- Topic selection.
+- Reordering controls.
+
+Each topic should display:
+
+- Expand/collapse indicator when it has children.
+- Folder or topic icon depending on its level.
+- Topic title.
+- Reviewed/Pending badge.
+- Child count where appropriate.
+- Move Up action.
+- Move Down action.
+- More actions menu where useful.
+
+The selected topic must have a clear active state.
+
+Use subtle hover states.
+
+Avoid unnecessary visual clutter.
+
+### Search
+
+Search should filter topic titles.
+
+When a child matches, preserve its ancestor path so the result remains understandable.
+
+Do not mutate the original topic data.
+
+Display an appropriate no-results state.
+
+### Expand and collapse
+
+Expand All should reveal all descendants.
+
+Collapse All should collapse the hierarchy.
+
+Keep the selected topic selected when expanding or collapsing.
+
+---
+
+# 6. TOPIC TREE IMPLEMENTATION
+
+This is one of the most important parts of Stage 03.
+
+The API returns flat topics.
+
+Build a safe tree using:
+
+parent_topic_id
+
+Requirements:
+
+1. Root topics have parent_topic_id === null.
+2. Child topics are attached to their parent.
+3. Siblings are sorted by position ascending.
+4. Equal positions have a deterministic fallback order.
+5. Support unlimited practical nesting depth.
+6. Handle orphaned topics safely.
+7. Prevent infinite recursion if unexpected cyclic data appears.
+8. Do not mutate the original API array.
+
+Use memoization where useful.
+
+Preserve the original topic objects and IDs.
+
+Do not rely on array indexes as React keys.
+
+## 6.1 Parent selection
+
+When creating or editing a topic, provide a parent-topic selector.
+
+Reuse the existing:
+
+src/components/shared/TopicSelect.jsx
+
+Check its current props before using it.
+
+For edit mode:
+
+- Exclude the selected topic itself.
+- Exclude all descendants of the selected topic.
+- Allow the root-level option.
+- Prevent invalid parent selection.
+
+The backend also protects against cycles.
+
+If the backend rejects a move, display its actual error message.
+
+Do not silently swallow the error.
+
+---
+
+# 7. TOPIC CREATION
+
+Implement a professional Add Topic modal.
+
+Fields:
+
+### Title
+
+Required.
+
+Minimum: 1 character.
+
+Maximum: 250 characters.
+
+Trim whitespace.
+
+### Description
+
+Optional.
+
+Maximum: 2000 characters.
+
+Use a comfortable multiline textarea.
+
+### Parent Topic
+
+Optional.
+
+Use TopicSelect.
+
+Allow the user to select:
+
+- No parent / Top Level.
+- An existing topic.
+
+### Reviewed
+
+Boolean.
+
+Default: false.
+
+### Position
+
+Handle ordering internally.
+
+Use a valid non-negative integer.
+
+Do not expose unnecessary technical fields to the user unless the existing design requires them.
+
+## Create workflow
+
+1. Open modal.
+2. Enter topic details.
+3. Validate with React Hook Form and Zod.
+4. Submit the supported payload.
+5. Show loading state.
+6. Prevent duplicate submission.
+7. On success, invalidate the correct course topic query.
+8. Select the newly created topic if practical.
+9. Close modal.
+10. Show success toast.
+
+Handle API errors gracefully.
+
+Do not close the modal on failed requests.
+
+---
+
+# 8. TOPIC EDITING
+
+The selected topic detail panel must provide an Edit action.
+
+Allow editing:
+
+- Title.
+- Description.
+- Parent topic.
+- Reviewed state.
+
+Use the same reusable form/modal for create and edit where practical.
+
+Do not send unchanged or unsupported fields unnecessarily.
+
+For a move to the root level, send parent_topic_id: null.
+
+When editing succeeds:
+
+- Refresh the topic query.
+- Preserve the selected topic if it still exists.
+- Rebuild the tree.
+- Update statistics.
+- Show success feedback.
+
+If the selected topic changes parent, update its visual location after the refreshed query.
+
+---
+
+# 9. TOPIC REORDERING
+
+Implement simple Move Up and Move Down controls.
+
+Do not implement drag and drop in Stage 03.
+
+Reordering is limited to siblings under the same parent.
+
+Example:
+
+Unit 1
+  Topic A — position 0
+  Topic B — position 1
+  Topic C — position 2
+
+Moving Topic C up should produce:
+
+Unit 1
+  Topic A — position 0
+  Topic C — position 1
+  Topic B — position 2
+
+Implementation:
+
+1. Find the topic's sibling group.
+2. Swap the relevant ordering.
+3. Update position values.
+4. Call PATCH /topics/:id for the affected topics.
+5. Refresh the course topic query after successful updates.
+
+Use the backend-supported position field.
+
+Do not assume there is a dedicated reorder endpoint.
+
+Prevent moving the first sibling upward.
+
+Prevent moving the last sibling downward.
+
+Prevent reordering across different parents.
+
+Provide clear loading/disabled states during reordering.
+
+IMPORTANT:
+
+Consider partial failure if multiple PATCH requests are required.
+
+Do not leave the frontend displaying a false successful order.
+
+After any failed reorder operation, invalidate/refetch the topics query to restore the server's actual state.
+
+---
+
+# 10. REVIEWED STATUS
+
+Every topic has a reviewed boolean.
+
+Display:
+
+Reviewed
+Pending Review
+
+Use accessible semantic status colors.
+
+Reviewed: green.
+
+Pending: amber or neutral warning.
+
+Provide a quick toggle in the topic row or detail panel.
+
+When toggled:
+
+PATCH /topics/:id
+
+Example:
+
+{
+  "reviewed": true
+}
+
+The toggle must:
+
+- Show immediate loading feedback.
+- Prevent duplicate requests.
+- Invalidate the correct topic query.
+- Update the summary counts.
+- Preserve the selected topic.
+- Display an error message if the request fails.
+
+Do not mark topics reviewed automatically.
+
+---
+
+# 11. TOPIC DELETION
+
+Implement deletion using the existing:
+
+ConfirmDialog
+
+Do not use window.confirm().
+
+Before deleting, show:
+
+Title:
+Delete Topic?
+
+Message:
+
+"Are you sure you want to delete this topic? Any direct child topics will become top-level topics. This action cannot be undone."
+
+Display the selected topic title.
+
+After confirmation:
+
+DELETE /topics/:id
+
+On success:
+
+1. Invalidate the topics query.
+2. Invalidate prerequisite relationships for this course.
+3. Remove the deleted topic from the selection.
+4. Select another existing topic if appropriate.
+5. Refresh the tree.
+6. Refresh the summary cards.
+7. Show success feedback.
+
+The backend handles child promotion and prerequisite cleanup.
+
+Do not implement manual database cleanup.
+
+Do not issue additional unsupported deletion requests.
+
+---
+
+# 12. TOPIC DETAILS PANEL
+
+When a topic is selected, display its information in the right panel.
+
+Include:
+
+### Topic heading
+
+- Topic title.
+- Topic level or hierarchy context.
+- Reviewed/Pending status.
+- Edit action.
+- Delete action.
+
+### Description
+
+Display the actual description.
+
+If empty, show:
+
+"No description added yet."
+
+### Topic metadata
+
+Display available metadata only:
+
+- Parent topic.
+- Position within its sibling group.
+- Number of direct children.
+- Origin.
+- Source page information, when available.
+- Created date, if useful.
+
+For origin:
+
+- manual: Manual
+- ai_extracted: AI Extracted
+
+AI-origin topics should have a small visual badge.
+
+Do not imply AI extraction is currently available.
+
+Do not fabricate source documents or page references.
+
+Hide optional metadata when the backend does not provide it.
+
+---
+
+# 13. PREREQUISITE MANAGEMENT
+
+This is the second major part of Stage 03.
+
+Prerequisites must be implemented using the actual API relationships.
+
+## 13.1 Load prerequisite relationships
+
+GET /courses/:courseId/prerequisites
+
+Create a dedicated React Query hook.
+
+Cache prerequisite data by course ID.
+
+Fetch the prerequisite list once per normal cache lifecycle.
+
+Do not make an individual API request for every topic.
+
+Derive the relationship lists on the client.
+
+## 13.2 Requires section
+
+In the selected topic detail panel, create:
+
+Requires (Must be studied first)
+
+Display all topics that the selected topic requires.
+
+Example:
+
+Selected topic:
+A* Search
+
+Requires:
+- Breadth-First Search
+- Greedy Best-First Search
+
+Each prerequisite card should show:
+
+- Topic title.
+- Its hierarchy context where available.
+- Reviewed status.
+- Remove action.
+
+Use a clear and professional card layout.
+
+Add an Add Prerequisite action.
+
+When clicked:
+
+1. Open an appropriate selector or compact modal.
+2. Use the existing TopicSelect.
+3. Allow selection of another topic from the same course.
+4. Exclude the selected topic itself.
+5. Exclude already-existing prerequisite relationships.
+6. Submit the correct request body.
+
+POST /courses/:courseId/prerequisites
+
+{
+  "topic_id": "selected-topic-id",
+  "prerequisite_topic_id": "selected-prerequisite-id"
+}
+
+After success:
+
+- Invalidate prerequisite query.
+- Refresh the relationship lists.
+- Show success feedback.
+
+Handle duplicate relationship conflicts using the backend error message.
+
+## 13.3 Required By section
+
+Display:
+
+Required By (Dependent Topics — Read Only)
+
+This section contains topics that depend on the selected topic.
+
+Example:
+
+If:
+
+A* Search requires Breadth-First Search.
+
+Then:
+
+When Breadth-First Search is selected:
+
+Required By:
+- A* Search
+
+Derive this from the cached prerequisite edges.
+
+DO NOT create another API endpoint.
+
+DO NOT make Required By editable.
+
+This section must be read-only.
+
+Use clear explanatory text.
+
+## 13.4 Remove prerequisite
+
+Each Requires card must have a remove button.
+
+When clicked:
+
+DELETE /prerequisites/:id
+
+Use the edge's actual ID.
+
+After success:
+
+- Invalidate the prerequisite query.
+- Recalculate both Requires and Required By.
+- Show success feedback.
+
+Do not accidentally delete the topic itself.
+
+---
+
+# 14. REACT QUERY ARCHITECTURE
+
+Create a dedicated query-key factory.
+
+Example:
+
+syllabusKeys = {
+  all: ['syllabus'],
+  course: (courseId) => ['syllabus', courseId],
+  topics: (courseId) => ['syllabus', courseId, 'topics'],
+  prerequisites: (courseId) => [
+    'syllabus',
+    courseId,
+    'prerequisites'
+  ]
+}
+
+Adapt to existing project naming conventions.
+
+Use courseId in every course-specific key.
+
+This prevents data leaking between course workspaces.
+
+Recommended hooks:
+
+useTopics(courseId)
+
+usePrerequisites(courseId)
+
+useCreateTopic(courseId)
+
+useUpdateTopic(courseId)
+
+useDeleteTopic(courseId)
+
+useReorderTopic(courseId)
+
+useAddPrerequisite(courseId)
+
+useDeletePrerequisite(courseId)
+
+Use useQuery and useMutation.
+
+Do not place Axios calls directly inside page components.
+
+Invalidate precise query keys after successful mutations.
+
+After topic deletion, invalidate both topics and prerequisites.
+
+Do not create excessive duplicate requests.
+
+---
+
+# 15. ZOD VALIDATION
+
+Create syllabus schemas that mirror the actual backend.
+
+Topic create:
+
+- title: trimmed string, minimum 1, maximum 250.
+- description: optional/nullable according to backend contract, maximum 2000.
+- parent_topic_id: optional nullable UUID.
+- position: optional integer, 0–100000.
+- reviewed: optional boolean.
+
+Topic update:
+
+- Same supported fields.
+- Require at least one provided field.
+- Support explicit null for parent_topic_id.
+
+Prerequisite create:
+
+- topic_id: UUID.
+- prerequisite_topic_id: UUID.
+- Reject identical IDs.
+
+Use React Hook Form with zodResolver.
+
+Do not invent additional backend fields.
+
+The frontend may provide friendlier validation, but it must never submit unsupported properties.
+
+---
+
+# 16. ERROR HANDLING
+
+Reuse:
+
+getErrorMessage()
+getErrorCode()
+getErrorStatus()
+getFieldErrors()
+getRequestId()
+
+Handle:
+
+### 400
+
+Invalid input, invalid parent or invalid prerequisite.
+
+Display a useful message.
+
+### 404
+
+Topic or prerequisite not found.
+
+Refresh relevant data.
+
+### 409
+
+Duplicate prerequisite or conflicting operation.
+
+Display the backend message.
+
+### 429
+
+Tell the user to wait.
+
+### 503
+
+Display a friendly service-unavailable message.
+
+### Network failure
+
+Display a connection error with retry.
+
+### Unexpected server errors
+
+Use the shared error-state system.
+
+Preserve the request ID in technical details where appropriate.
+
+Do not expose raw stack traces.
+
+Never silently swallow an API error.
+
+---
+
+# 17. FOUR REQUIRED UI STATES
+
+Every relevant screen and data-dependent section must support:
+
+## Loading
+
+Use existing Loader or skeleton patterns.
+
+Do not leave the page blank while requests are pending.
+
+## Error
+
+Use the existing ErrorState.
+
+Provide a retry action.
+
+## Empty
+
+Use EmptyState.
+
+For an empty syllabus:
+
+Title:
+No syllabus topics yet
+
+Description:
+Start building your course curriculum by adding your first topic or unit.
+
+Actions:
+- Add Top-Level Topic
+- Add Topic
+
+## Success
+
+Display the actual loaded topic tree and selected-topic details.
+
+Also handle:
+
+- Empty search results.
+- Topic with no prerequisites.
+- Topic with no dependent topics.
+- Topic with no description.
+- A course with one topic.
+- A course with deeply nested topics.
+
+---
+
+# 18. RESPONSIVENESS AND ACCESSIBILITY
+
+Desktop:
+
+- Two-panel layout.
+- Comfortable spacing.
+- Readable hierarchy.
+- No horizontal overflow.
+
+Tablet:
+
+- Panels adapt to available width.
+- Topic actions remain accessible.
+
+Mobile:
+
+- Stack hierarchy and details panels.
+- Keep topic selection clear.
+- Modals fit the viewport.
+- Buttons remain touch-friendly.
+- Long topic names wrap correctly.
+- No clipped prerequisite cards.
+- No unnecessary horizontal scrolling.
+
+Accessibility:
+
+- Every form field has a label.
+- All icon-only buttons have accessible labels.
+- Use proper button elements.
+- Support keyboard navigation.
+- Use aria-expanded for tree controls.
+- Use aria-selected or equivalent for selected topics.
+- Ensure visible focus indicators.
+- Do not communicate status through color alone.
+
+---
+
+# 19. STRICT DESIGN SCOPE — DO NOT OVERBUILD
+
+The supplied screenshot is a visual reference, not permission to invent additional backend features.
+
+The following are OUT OF SCOPE for Stage 03:
+
+- AI topic extraction.
+- AI topic generation.
+- Regenerate with AI.
+- AI syllabus summaries.
+- Graph audit reports.
+- Automatic prerequisite suggestions.
+- Learning path generation.
+- Subtree generation.
+- Study plan integration.
+- Topic statistics from AI.
+- Past-paper frequency.
+- Topic accuracy.
+- Practice integration.
+- Drag-and-drop hierarchy.
+- New backend endpoints.
+- New database functionality.
+
+Learning Path and Show Subtree are Stage 08 features.
+
+Topic Insights are Stage 05 features.
+
+Keep the UI ready for future integration without implementing these features now.
+
+Only implement features supported by the current Stage 03 API.
+
+---
+
+# 20. ROUTING INTEGRATION
+
+The syllabus page must use the existing course-scoped route:
+
+/courses/:courseId/syllabus
+
+Inspect the existing router.
+
+Replace the syllabus placeholder route with the real lazy-loaded SyllabusPage.
+
+Preserve the existing course workspace layout and tabs.
+
+Do not create a global /syllabus route.
+
+Do not modify unrelated routes.
+
+Do not break the Documents route.
+
+Ensure direct URL navigation and browser refresh work.
+
+---
+
+# 21. PERFORMANCE AND CODE QUALITY
+
+Follow these rules:
+
+- Use React.memo only where justified.
+- Use useMemo for derived trees and relationships when useful.
+- Avoid unnecessary re-renders.
+- Avoid repeated full-tree calculations.
+- Use stable React keys.
+- Avoid deeply nested conditional JSX.
+- Extract complex logic into utilities.
+- Keep components reasonably small.
+- Avoid duplicated business logic.
+- Keep API services free from presentation logic.
+- Keep mutation side effects inside hooks.
+- Do not use fake data.
+- Do not hardcode topic names.
+- Do not introduce console errors.
+- Do not leave unfinished TODOs without documentation.
+
+---
+
+# 22. DOCUMENTATION AND STAGE TRACKING — MANDATORY
+
+This project uses documentation as its implementation history and source of truth.
+
+You MUST maintain the existing documentation.
+
+Do not create a separate documentation system.
+
+Before implementation, read:
+
+docs/04-stage-map.md
+docs/05-progress-log.md
+
+After implementation, update:
+
+## A. docs/stages/stage-03.md
+
+Document the actual implementation.
+
+Include:
+
+- Stage objective.
+- Backend endpoints used.
+- Topic tree implementation.
+- Topic CRUD.
+- Topic reordering.
+- Reviewed status.
+- Prerequisite implementation.
+- Query hooks.
+- Validation schemas.
+- UI components.
+- Responsive behavior.
+- Error handling.
+- Acceptance criteria.
+
+Mark every requirement as:
+
+- Completed.
+- Partially completed.
+- Not completed.
+- Blocked.
+
+Do not mark anything completed unless it is actually implemented.
+
+## B. docs/04-stage-map.md
+
+Update Stage 03 status.
+
+Use the existing status convention.
+
+Only mark Stage 03 as done when its acceptance criteria have been satisfied.
+
+Do not modify the status of future stages.
+
+## C. docs/05-progress-log.md
+
+Append a detailed Stage 03 entry.
+
+Follow the exact existing entry format:
+
+## Stage 3: Syllabus topics and prerequisites
+date: YYYY-MM-DD
+
+Status:
+done | partial | blocked
+
+Files created:
+
+Files changed:
+
+What works (tested how):
+
+What was not finished and why:
+
+Decisions and API for later stages:
+
+Differences from the spec or backend:
+
+Lint and build result:
+
+Be honest about testing.
+
+If the backend was not available, explicitly say so.
+
+If lint or build could not run, explicitly say so.
+
+## D. docs/06-backend-issues.md
+
+Only update this file if a real backend/API discrepancy is discovered.
+
+Do not invent backend problems.
+
+Remember: do not modify the backend itself.
+
+## E. docs/01-project-map.md
+
+Update the project map if new feature files or reusable components materially change the structure.
+
+Do not rewrite unrelated documentation.
+
+---
+
+# 23. TESTING REQUIREMENTS
+
+After implementation:
+
+### Static checks
+
+Run:
+
+npm run lint
+
+npm run build
+
+Use existing scripts.
+
+Do not change package.json just to bypass errors.
+
+If the scripts do not exist, inspect package.json and document the limitation.
+
+### Code inspection
+
+Check:
+
+- All imports resolve.
+- All exports are correct.
+- No circular dependencies.
+- No invalid JSX.
+- No unused imports.
+- No broken lazy routes.
+- No missing stylesheets.
+- No duplicated component implementations.
+
+### Functional testing
+
+If the backend is available, test:
+
+1. Load a course syllabus.
+2. Create a top-level topic.
+3. Create a child topic.
+4. Create a third-level topic.
+5. Edit a topic.
+6. Move a topic to another parent.
+7. Make a topic top-level.
+8. Move a sibling up.
+9. Move a sibling down.
+10. Mark a topic reviewed.
+11. Mark it pending again.
+12. Delete a parent topic.
+13. Confirm its children become top-level.
+14. Add a prerequisite.
+15. Verify it appears under Requires.
+16. Select the prerequisite topic.
+17. Verify the original topic appears under Required By.
+18. Remove the prerequisite.
+19. Refresh the page.
+20. Verify the topic tree and relationships persist.
+
+If backend testing is unavailable, do not fabricate results.
+
+Test the available frontend build and static behavior instead.
+
+---
+
+# 24. ACCEPTANCE CRITERIA
+
+Stage 03 is complete only when all the following work:
+
+[ ] Syllabus tab opens a real page.
+
+[ ] Topics load from the actual backend.
+
+[ ] Flat topic data renders as a hierarchical tree.
+
+[ ] Multiple nesting levels work.
+
+[ ] Sibling ordering is correct.
+
+[ ] Topic search works.
+
+[ ] Expand All works.
+
+[ ] Collapse All works.
+
+[ ] Create top-level topic works.
+
+[ ] Create child topic works.
+
+[ ] Edit topic works.
+
+[ ] Move topic to another parent works.
+
+[ ] Make topic top-level works.
+
+[ ] Invalid parent selections are prevented.
+
+[ ] Move Up works.
+
+[ ] Move Down works.
+
+[ ] Reviewed toggle works.
+
+[ ] Topic deletion uses ConfirmDialog.
+
+[ ] Child topics become top-level after parent deletion.
+
+[ ] Prerequisites load from the backend.
+
+[ ] Add prerequisite works.
+
+[ ] Duplicate prerequisites show a clear error.
+
+[ ] Requires displays prerequisite topics.
+
+[ ] Required By displays dependent topics.
+
+[ ] Remove prerequisite works.
+
+[ ] Both relationship lists update correctly.
+
+[ ] Summary statistics reflect real API data.
+
+[ ] Loading state works.
+
+[ ] Error state works.
+
+[ ] Empty state works.
+
+[ ] Success state works.
+
+[ ] Mobile layout works.
+
+[ ] Existing Documents feature remains functional.
+
+[ ] Existing course workspace remains functional.
+
+[ ] No backend files were modified.
+
+[ ] No AI-service files were modified.
+
+[ ] No database files were modified.
+
+[ ] Documentation is updated.
+
+[ ] Lint passes or all remaining issues are documented.
+
+[ ] Build passes or all remaining issues are documented.
+
+---
+
+# 25. FINAL EXECUTION INSTRUCTIONS
+
+Work systematically.
+
+Do not rush directly into coding.
+
+Follow this sequence:
+
+PHASE A — INSPECTION
+- Read project documentation.
+- Inspect the actual frontend implementation.
+- Inspect the backend API contract for reference only.
+- Understand the design reference.
+- Identify reusable components.
+- Prepare an implementation plan.
+
+PHASE B — DATA AND SERVICES
+- Implement syllabus service.
+- Implement query keys.
+- Implement Zod schemas.
+- Implement query hooks.
+- Implement mutation hooks.
+
+PHASE C — TREE ENGINE
+- Implement flat-to-tree conversion.
+- Implement sorting.
+- Implement safe descendant traversal.
+- Implement valid-parent filtering.
+- Implement sibling reordering.
+
+PHASE D — TOPIC MANAGEMENT
+- Build SyllabusPage.
+- Build summary cards.
+- Build topic tree.
+- Build create/edit modal.
+- Build topic details.
+- Build reviewed toggle.
+- Build deletion.
+- Build reordering.
+
+PHASE E — PREREQUISITES
+- Load prerequisite relationships.
+- Build Requires section.
+- Build Required By section.
+- Implement add prerequisite.
+- Implement remove prerequisite.
+- Verify both directions.
+
+PHASE F — DESIGN AND RESPONSIVENESS
+- Match the supplied Stage 03 design.
+- Apply existing design tokens.
+- Implement responsive behavior.
+- Check accessibility.
+- Check all four UI states.
+
+PHASE G — INTEGRATION AND VALIDATION
+- Register the real syllabus route.
+- Preserve other course tabs.
+- Run lint.
+- Run build.
+- Perform functional checks where possible.
+- Resolve all Stage 03 issues.
+
+PHASE H — DOCUMENTATION
+- Update stage-03.md.
+- Update stage-map.
+- Append progress log.
+- Update project map if necessary.
+- Record genuine backend discrepancies without modifying backend code.
+
+---
+
+# 26. WORKING STRATEGY
+
+You may split implementation internally into smaller tasks:
+
+Stage 03A — Topic Tree and CRUD.
+
+Stage 03B — Prerequisite Management.
+
+Stage 03C — Integration, Responsive UI, Testing and Documentation.
+
+However, these are internal implementation subdivisions of Stage 03.
+
+Do not treat them as new roadmap stages.
+
+Do not start Stage 04.
+
+Do not implement past-paper questions.
+
+Do not implement Stage 05 insights.
+
+Do not implement Stage 08 learning paths.
+
+Complete Stage 03 only.
+
+If you encounter a major ambiguity, inspect the existing code and backend contract before making assumptions.
+
+If you encounter a genuine blocker, document it instead of silently inventing a workaround.
+
+---
+
+# FINAL REPORT
+
+When finished, provide a professional implementation report containing:
+
+1. Stage 03 completion status.
+2. Features implemented.
+3. Files created.
+4. Files modified.
+5. API endpoints integrated.
+6. Components reused from previous stages.
+7. Design implementation summary.
+8. Testing performed.
+9. Lint result.
+10. Build result.
+11. Any remaining limitations.
+12. Confirmation that backend and AI-service repositories were not modified.
+13. Documentation files updated.
+14. Confirmation that Stage 04 has not been started.
+
+Do not claim completion if acceptance criteria remain unmet.
+
+Your primary objective is a production-quality frontend implementation that fits the existing CourseMind AI architecture, preserves all previous stages, and introduces zero backend or AI-service changes.
+
+BEGIN WITH PHASE A — INSPECTION.

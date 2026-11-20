@@ -1,0 +1,35 @@
+// ── Syllabus feature styles ───────────────────────────────────────────────────
+
+// Topic tree node
+.topic-tree-node {
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+    border-radius: 0.375rem;
+
+    &--idle:hover {
+        background-color: #f7f8fc;
+    }
+
+    &--selected {
+        background-color: #eef4ff;
+    }
+}
+
+// Two-panel layout: tree (left) + details (right)
+.syllabus-layout {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: 1rem;
+    // Fill the remaining workspace height; parent must set a height
+    min-height: 480px;
+
+    @media (max-width: 991.98px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+// Keep both panels from overflowing the grid cell
+.syllabus-panel {
+    min-height: 0;
+    overflow: hidden;
+}

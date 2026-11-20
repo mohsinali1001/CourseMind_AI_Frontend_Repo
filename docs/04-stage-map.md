@@ -7,7 +7,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage 0 Docs scaffold, frontend audit, contract verification, design token gaps
 - [x] Stage 1 Course workspace shell, nested routes, exam date
 - [x] Stage 2 Documents (not yet run against the live backend, see progress log)
-- [ ] Stage 3 Syllabus topics and prerequisites
+- [x] Stage 3 Syllabus topics and prerequisites
 - [ ] Stage 4 Past paper questions and topic mapping
 - [ ] Stage 5 Topic insights
 - [ ] Stage 6 AI chat with sources (UI can be built, endpoint is not routed in the backend, see 06-backend-issues.md D-01)

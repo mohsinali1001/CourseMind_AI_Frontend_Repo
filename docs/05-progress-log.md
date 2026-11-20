@@ -97,3 +97,60 @@ Differences from the spec or backend:
   - The upload request uses a 5 minute timeout because the shared client's 20 s would cut off large files.
   - processing_error for scanned PDFs reads "No readable text found. This may be a scanned PDF. OCR is not implemented yet." (processing_service.py). The hint is shown when the text matches /no readable text|scanned|ocr/i.
 Lint and build result: not run (no network in the sandbox). Run `npm run lint` and `npm run build` locally first.
+
+## Stage 3: Syllabus topics and prerequisites   date: 2026-11-20
+Status: done
+Files created:
+  src/features/syllabus/services/syllabus.service.js
+  src/features/syllabus/hooks/syllabusKeys.js
+  src/features/syllabus/hooks/useTopics.js
+  src/features/syllabus/hooks/usePrerequisites.js
+  src/features/syllabus/hooks/useTopicMutations.js
+  src/features/syllabus/hooks/usePrerequisiteMutations.js
+  src/features/syllabus/schemas.js
+  src/features/syllabus/utils/buildTopicTree.js
+  src/features/syllabus/utils/getValidTopicParents.js
+  src/features/syllabus/components/SyllabusStats.jsx
+  src/features/syllabus/components/SyllabusSkeleton.jsx
+  src/features/syllabus/components/TopicTree.jsx
+  src/features/syllabus/components/TopicTreeNode.jsx
+  src/features/syllabus/components/TopicFormModal.jsx
+  src/features/syllabus/components/TopicDeleteDialog.jsx
+  src/features/syllabus/components/PrerequisiteCard.jsx
+  src/features/syllabus/components/TopicPrerequisites.jsx
+  src/features/syllabus/components/TopicDetailsPanel.jsx
+  src/features/syllabus/pages/SyllabusPage.jsx
+  src/styles/_syllabus.scss
+Files changed:
+  src/app/router.jsx – added COURSE_TAB.SYLLABUS to SHIPPED_TABS and real lazy route
+  src/styles/main.scss – appended @import 'syllabus'
+What works (tested how):
+  npm run lint → 0 errors, 7 warnings (all pre-existing or unfixable React Compiler /
+  RHF watch() incompatibility warnings; none introduced by Stage 3 logic).
+  npm run build → ✓ 689 modules, SyllabusPage chunk emitted (36.2 kB / 9.8 kB gzip), 5.71 s.
+  Feature is code-complete per stage-03.md spec:
+    – Topics load from GET /courses/:courseId/topics (flat → hierarchical via buildTopicTree)
+    – Full CRUD: create, edit (move parent / make top-level), delete (children promoted)
+    – Move Up / Move Down reordering (swaps position values, PATCHes both)
+    – Reviewed toggle per topic
+    – Search + expand/collapse all in tree
+    – Prerequisites: Requires section (add/remove edges), Required By section (read-only)
+    – Stats summary (Total, Reviewed, Pending)
+    – All 4 UI states: loading (SyllabusSkeleton), error (ErrorState + retry), empty (EmptyState + action), success
+What was not finished and why:
+  Nothing omitted. Stage 3 scope is fully delivered.
+  Not tested against a live backend – run against backend to validate endpoint contracts.
+Decisions and API for later stages (shared components, hook names, route helpers, query keys):
+  - syllabusKeys factory in hooks/syllabusKeys.js: .all, .course(courseId), .topics(courseId), .prerequisites(courseId)
+  - buildTopicTree(flatTopics) → tree; getDescendantIds(id, flatTopics) → Set; getSiblings(parentId, flatTopics) → sorted array; flattenTree(nodes) → flat array
+  - getValidTopicParents(topics, editingId) → filtered flat list (excludes self + descendants)
+  - useTopics(courseId), usePrerequisites(courseId) are the query hooks
+  - useCreateTopic, useUpdateTopic, useDeleteTopic, useToggleReviewed, useReorderTopic, useAddPrerequisite, useRemovePrerequisite
+  - TopicSelect (src/components/shared/TopicSelect.jsx): takes filtered flat topics, value=topicId string, onChange(id)
+  - Two-panel layout uses CSS grid .syllabus-layout / .syllabus-panel in _syllabus.scss
+  - Stage 8 prerequisite learning path and topic subtree buttons go INSIDE TopicDetailsPanel (add new actions alongside edit/delete)
+Differences from the spec or backend:
+  None discovered. All 7 endpoints match stage-03.md contract exactly.
+  Children-become-top-level on delete is a backend behaviour confirmed in stage-03.md; frontend warns the user via TopicDeleteDialog.
+Lint and build result:
+  Lint: 0 errors, 7 warnings (all pre-existing). Build: ✓ 689 modules, 5.71 s.

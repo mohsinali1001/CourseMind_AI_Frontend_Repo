@@ -9,7 +9,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage 2 Documents (not yet run against the live backend, see progress log)
 - [x] Stage 3 Syllabus topics and prerequisites
 - [x] Stage 4 Past paper questions and topic mapping
-- [ ] Stage 5 Topic insights
+- [x] Stage 5 Topic insights
 - [ ] Stage 6 AI chat with sources (UI can be built, endpoint is not routed in the backend, see 06-backend-issues.md D-01)
 - [ ] Stage 7 Practice
 - [ ] Stage 8 Agents dashboard, study plan, learning paths
@@ -42,7 +42,7 @@ Source tells you which backend provides the feature. "Node" features are databas
 | **F7** | Topic prerequisites: add, remove, list | Node | To build | 3 |
 | **F8** | Past-paper questions: CRUD, filters, review status | Node | To build | 4 |
 | **F9** | Map past-paper questions to topics | Node | To build | 4 |
-| **F10** | Topic statistics (frequency, accuracy, recency, exam urgency) | AI | To build | 5 |
+| **F10** | Topic statistics (frequency, accuracy, recency, exam urgency) | AI | Built | 5 |
 | **F11** | AI chat grounded in uploaded material, with sources | AI | Blocked (route missing) | 6 |
 | **F12** | Generate MCQ practice questions from a document and topic | AI | To build | 7 |
 | **F13** | Question bank listing | AI | To build | 7 |

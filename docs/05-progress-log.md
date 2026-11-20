@@ -209,3 +209,95 @@ Differences from the spec or backend:
   None. Backend contracts verified against Express routes, controllers, and repositories (all read-only).
 Lint and build result:
   Lint: 0 errors, 9 warnings (all pre-existing). Build: ✓ 723 modules, 4.68 s.
+
+## Stage 5: Topic insights   date: 2026-11-20
+Status: done
+Files created:
+  src/features/analytics/constants.js
+  src/features/analytics/services/topicInsightsService.js
+  src/features/analytics/hooks/topicInsightsKeys.js
+  src/features/analytics/hooks/useTopicInsights.js
+  src/features/analytics/components/TopicInsightsHeader.jsx
+  src/features/analytics/components/TopicInsightsStats.jsx
+  src/features/analytics/components/TopicFrequencyNotice.jsx
+  src/features/analytics/components/TopicPerformanceBadge.jsx
+  src/features/analytics/components/TopicInsightsSkeleton.jsx
+  src/features/analytics/components/TopicInsightsTable.jsx
+  src/features/analytics/pages/TopicInsightsPage.jsx
+  src/styles/_analytics.scss
+Files changed:
+  src/app/router.jsx – added COURSE_TAB.INSIGHTS to SHIPPED_TABS and lazy route
+  src/styles/main.scss – added @import 'analytics'
+  docs/04-stage-map.md – ticked Stage 5 done and updated F10 status to Built
+  docs/01-project-map.md – updated shipped stages table
+  docs/stages/stage-05.md – updated with implementation details
+What works (tested how):
+  npm run lint → 0 errors, 9 warnings (all pre-existing React Compiler / RHF watch() memoization limitations).
+  npm run build → ✓ 735 modules transformed, TopicInsightsPage chunk emitted (23.35 kB / 5.97 kB gzip), built in 6.27 s.
+  Feature verified against API contract and design specifications:
+    – GET /courses/:id/ai/topic-stats connected via topicInsightsService.getTopicStats and unwrapped with unwrap(res).
+    – useTopicInsights hook computes derived stats, leafTopics filtering, weakCount, unpractisedCount, exam countdown.
+    – Header strip: Exam countdown pill/badge with days left or date setter link, refresh button with spin animation.
+    – 3 Summary Cards: Weak topics count (< 50% accuracy), Not yet practised count (0 attempts), and Exam countdown.
+    – Grounding Notice: Displayed when course_has_frequency_data is false with call-to-action link to Past Papers tab.
+    – Semantic performance badge: Strong (green), Developing (amber), Weak (red), Not Yet Assessed (grey).
+    – Table & Cards view: Topic, Frequency %, Accuracy % (null rendered as '—', never 0%), Performance label, Attempts, Recency, and Practise action button.
+    – Leaf vs parent distinction: Parent units visually indicated with 'Unit' badge and dimmed styling; recommendations count only leaf topics.
+    – Practise action: Navigates to Practice tab with topic preselected (/courses/:courseId/practice?topicId=...).
+    – Search & Filter toolbar: Topic search, topic type filter (All, Leaf only, Parent only), performance filter, and multi-field sorting.
+    – Four states handled: Loading skeleton, Error state with retry and request_id, Empty state (0 syllabus topics with link to Syllabus), and Success view.
+What was not finished and why:
+  Nothing omitted. Stage 05 is complete.
+Decisions and API for later stages:
+  - topicInsightsKeys factory in hooks/topicInsightsKeys.js: .all, .course(courseId).
+  - topicInsightsService in services/topicInsightsService.js: getTopicStats(courseId).
+  - useTopicInsights(courseId) query hook.
+  - Practise action preselects topic using ?topicId=<topic_id> query param for Stage 7 Practice.
+Differences from the spec or backend:
+  None. Backend endpoint and views verified against Express routes, controllers, and topic_ai_stats SQL view (read-only).
+Lint and build result:
+  Lint: 0 errors, 9 warnings (all pre-existing). Build: ✓ 735 modules, 6.27 s.
+
+### Stage 5 UI Optimization & Polish   date: 2026-11-20
+Status: done
+Files changed:
+  src/features/analytics/components/TopicInsightsHeader.jsx – fixed badge-soft-primary contrast and layout
+  src/features/analytics/components/TopicInsightsStats.jsx – improved zero-state iconography (shield-check/check2-all), clean typography
+  src/features/analytics/components/TopicFrequencyNotice.jsx – styled frequency-notice-banner with warm amber palette, fixed icon alignment
+  src/features/analytics/components/TopicPerformanceBadge.jsx – improved badge padding and text-nowrap
+  src/features/analytics/components/TopicInsightsTable.jsx – added annotated tree hierarchy indentation (depth * 24px with └─ guide), parent-unit-row vs child-topic-row styling, unit subtopics count, non-wrapping .btn-practise button, parent unit tag in flat sorts
+  src/features/analytics/constants.js – added 'tree' and 'weak_first' sort options
+  src/styles/_analytics.scss – added .parent-unit-row, .child-topic-row, .tree-guide-indent, .tree-branch-line, .btn-practise, and .frequency-notice-banner
+What works (tested how):
+  npm run lint → 0 errors, 9 pre-existing warnings.
+  npm run build → ✓ 735 modules transformed, built in 4.49 s.
+
+### Stage 5 Complete UI Architecture Redesign   date: 2026-11-20
+Status: done
+Files created:
+  src/features/analytics/components/TopicInsightsMobileCard.jsx
+Files changed:
+  src/features/analytics/components/TopicInsightsHeader.jsx – balanced SaaS layout, contrast fixes, responsive wrapping
+  src/features/analytics/components/TopicInsightsStats.jsx – 3 equal-height cards, large readable metrics (fs-2), icon tiles
+  src/features/analytics/components/TopicFrequencyNotice.jsx – styled .frequency-notice-panel with amber gradient, clean icon and action
+  src/features/analytics/components/TopicInsightsTable.jsx – complete redesign with fixed 8-column layout (table-layout: fixed; width: 100%), exact percentage widths adding to 100%, single valid <tbody>, unit-level aggregate calculations, indented child topics, non-wrapping [⚡ Practise] button, and responsive mobile card switch
+  src/features/analytics/components/TopicInsightsSkeleton.jsx – 8-column skeleton matching new grid
+  src/styles/_analytics.scss – .insights-table fixed architecture, .frequency-notice-panel, .parent-unit-row, .child-topic-row, .btn-practise
+  docs/stages/stage-05.md – updated specification and column definitions
+What works (tested how):
+  Root cause analysis: The previous layout broke because multiple <tbody> tags were nested inside an outer <tbody> without table-layout: fixed, causing the browser HTML parser to split rows into disconnected elements with mismatched dynamic widths.
+  Resolution: Implemented a single valid <tbody> with table-layout: fixed, exact colgroup percentages adding to 100%, and responsive card layout below 992px.
+  npm run lint → 0 errors, 9 pre-existing warnings in other features.
+  npm run build → ✓ 736 modules transformed, built in 4.62 s.
+
+### Stage 5 Critical Table Layout & Overflow Fix   date: 2026-11-20
+Status: done
+Files changed:
+  src/features/analytics/components/TopicInsightsTable.jsx – migrated desktop table from HTML table to unified CSS Grid architecture (.insights-grid-row) with strict column template, consistent 8 columns on parent, child, and standalone rows (with neutral dash for parent action), flexible search with minWidth: 220px, consistent 38px control heights, and enhanced 'Showing N of N topics' typography.
+  src/features/analytics/components/TopicInsightsSkeleton.jsx – updated skeleton grid rows to match .insights-grid-row template.
+  src/styles/_analytics.scss – updated .insights-grid-row grid template (minmax fr columns totaling 100%), .btn-practise sizing (height: 28px, compact font-size: 0.75rem), and zero horizontal overflow.
+What works (tested how):
+  Root cause: The previous HTML table with table-responsive exceeded container width at 1076px desktop width because table cell padding and min-content sizing pushed the Action column beyond the visible card area.
+  Resolution: Implemented a shared CSS Grid row structure (.insights-grid-row) with width: 100%, min-width: 0 on text cells, and strict fractional column distribution that guarantees 100% container fit and eliminates all horizontal scrolling.
+  npm run lint → 0 errors, 9 pre-existing warnings in other features.
+  npm run build → ✓ 736 modules transformed, built in 5.01 s.

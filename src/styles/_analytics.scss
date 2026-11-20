@@ -1,0 +1,158 @@
+// ── Analytics & Topic Insights Styles ────────────────────────────────────────
+
+.topic-insights-workspace {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    // ── Table Card & Grid Architecture ─────────────────────────────────────────
+    .insights-table-card {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .insights-grid-container {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .insights-grid-row {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 2.3fr)      /* 1. Topic */
+            minmax(70px, 0.85fr)  /* 2. Exam Frequency */
+            minmax(60px, 0.7fr)   /* 3. Accuracy */
+            minmax(100px, 1fr)    /* 4. Performance */
+            minmax(65px, 0.75fr)  /* 5. Attempts */
+            minmax(75px, 0.85fr)  /* 6. Last Practised */
+            minmax(60px, 0.7fr)   /* 7. Recency */
+            minmax(85px, 0.9fr);  /* 8. Action */
+        align-items: center;
+        column-gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        width: 100%;
+        box-sizing: border-box;
+        border-bottom: 1px solid #edf0f7;
+        transition: background-color 0.15s ease;
+
+        > div {
+            min-width: 0;
+            box-sizing: border-box;
+        }
+    }
+
+    .insights-grid-header {
+        background-color: #f8faff;
+        border-bottom: 1px solid #e2e8f0;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+
+        .grid-header-cell {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475467;
+            user-select: none;
+            white-space: nowrap;
+        }
+    }
+
+    .insights-grid-parent {
+        background-color: #fbfcfe;
+        border-left: 3px solid #0058be;
+
+        &:hover {
+            background-color: #f5f8ff;
+        }
+    }
+
+    .insights-grid-child {
+        background-color: #ffffff;
+        border-left: 3px solid transparent;
+
+        &:hover {
+            background-color: #f8faff;
+        }
+    }
+
+    .insights-grid-standalone {
+        background-color: #ffffff;
+        border-left: 3px solid transparent;
+
+        &:hover {
+            background-color: #f8faff;
+        }
+    }
+
+    // ── Practise Button ───────────────────────────────────────────────────────
+    .btn-practise {
+        white-space: nowrap !important;
+        font-weight: 500;
+        font-size: 0.75rem;
+        height: 28px;
+        padding: 0 0.6rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        border-color: #d0d5dd !important;
+        background-color: #ffffff;
+        color: #0058be !important;
+        transition: all 0.15s ease-in-out;
+
+        &:hover {
+            background-color: #0058be !important;
+            color: #ffffff !important;
+            border-color: #0058be !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 88, 190, 0.15);
+
+            i {
+                color: #ffffff !important;
+            }
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+    }
+
+    // ── Progress Bar ──────────────────────────────────────────────────────────
+    .progress {
+        background-color: #eef2f6;
+        border-radius: 999px;
+        overflow: hidden;
+
+        .progress-bar {
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+    }
+
+    // ── Frequency Notice Banner ───────────────────────────────────────────────
+    .frequency-notice-panel {
+        background: linear-gradient(135deg, #fffcf5 0%, #fff8eb 100%);
+        border: 1px solid #fedf89;
+        border-radius: 1rem;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+    }
+
+    // ── Spin Animation ────────────────────────────────────────────────────────
+    .spin {
+        animation: spin-clockwise 0.8s linear infinite;
+        display: inline-block;
+    }
+}
+
+@keyframes spin-clockwise {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}

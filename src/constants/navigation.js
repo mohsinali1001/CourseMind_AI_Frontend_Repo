@@ -13,6 +13,11 @@ export const NAVIGATION_STATUS = Object.freeze({
 
 /**
  * Centralized navigation configuration for student and admin personas.
+ *
+ * Study tools (documents, syllabus, past papers, chat, practice ...) are NOT listed here.
+ * They always belong to one course, so they live in the course workspace tabs
+ * (see constants/courseTabs.js). While a course is open, the sidebar shows a course
+ * picker so the student can switch course without losing the current tab.
  */
 export const NAVIGATION_ITEMS = Object.freeze([
     // ---- MAIN ----
@@ -31,44 +36,6 @@ export const NAVIGATION_ITEMS = Object.freeze([
         icon: 'bi-journal-bookmark-fill',
         group: 'MAIN',
         status: NAVIGATION_STATUS.AVAILABLE,
-    },
-
-    // ---- STUDY TOOLS (Upcoming Roadmap Modules) ----
-    {
-        id: 'ai-assistant',
-        label: 'AI Assistant',
-        path: '/ai-assistant',
-        icon: 'bi-stars',
-        group: 'STUDY TOOLS',
-        status: NAVIGATION_STATUS.COMING_SOON,
-        badge: 'Soon',
-    },
-    {
-        id: 'syllabus',
-        label: 'Syllabus',
-        path: '/syllabus',
-        icon: 'bi-diagram-3',
-        group: 'STUDY TOOLS',
-        status: NAVIGATION_STATUS.COMING_SOON,
-        badge: 'Soon',
-    },
-    {
-        id: 'past-papers',
-        label: 'Past Papers',
-        path: '/past-papers',
-        icon: 'bi-file-earmark-text',
-        group: 'STUDY TOOLS',
-        status: NAVIGATION_STATUS.COMING_SOON,
-        badge: 'Soon',
-    },
-    {
-        id: 'practice',
-        label: 'Practice Questions',
-        path: '/practice',
-        icon: 'bi-patch-question',
-        group: 'STUDY TOOLS',
-        status: NAVIGATION_STATUS.COMING_SOON,
-        badge: 'Soon',
     },
 
     // ---- ADMINISTRATION (Admin Role Only) ----

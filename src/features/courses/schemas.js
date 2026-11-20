@@ -1,4 +1,19 @@
 import { z } from 'zod';
+import { isDateOnlyFormat, isRealDateString } from '@/utils/examDate';
+
+/**
+ * Exam date field. Mirrors Backend/src/modules/courses/course.validation.js:
+ * YYYY-MM-DD and a real calendar date. An empty value means "no exam date".
+ */
+const examDateField = z
+    .string()
+    .trim()
+    .refine((value) => value === '' || isDateOnlyFormat(value), 'Use the YYYY-MM-DD format')
+    .refine(
+        (value) => value === '' || !isDateOnlyFormat(value) || isRealDateString(value),
+        'Enter a real calendar date'
+    )
+    .optional();
 
 /**
  * Validation schema for Course Creation and Editing.
@@ -28,22 +43,23 @@ export const courseFormSchema = z.object({
         .max(2000, 'Description must be at most 2000 characters')
         .optional()
         .or(z.literal('')),
+    exam_date: examDateField,
 });
 
 /**
- * Sanitizes form data before dispatching to the backend API,
- * ensuring empty strings are converted to null as expected by nullableText validator.
+ * Sanitizes form data before dispatching to the backend API.
+ * Empty strings become null (the backend clears the field on null). The backend
+ * rejects unknown fields, so only documented fields are sent.
  *
  * @param {object} data
  * @returns {object} sanitized payload
  */
 export function sanitizeCoursePayload(data) {
-    const payload = {
+    return {
         title: data.title ? data.title.trim() : '',
         course_code: data.course_code?.trim() ? data.course_code.trim() : null,
         semester: data.semester?.trim() ? data.semester.trim() : null,
         description: data.description?.trim() ? data.description.trim() : null,
+        exam_date: data.exam_date?.trim() ? data.exam_date.trim() : null,
     };
-
-    return payload;
 }

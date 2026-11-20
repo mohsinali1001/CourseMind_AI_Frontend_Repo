@@ -1,0 +1,73 @@
+# Stage map and status
+
+Update the checkboxes at the end of every session. Status values: not started, in progress, done, partial (say why).
+
+## Status
+
+- [x] Stage 0 Docs scaffold, frontend audit, contract verification, design token gaps
+- [ ] Stage 1 Course workspace shell, nested routes, exam date
+- [ ] Stage 2 Documents
+- [ ] Stage 3 Syllabus topics and prerequisites
+- [ ] Stage 4 Past paper questions and topic mapping
+- [ ] Stage 5 Topic insights
+- [ ] Stage 6 AI chat with sources (UI can be built, endpoint is not routed in the backend, see 06-backend-issues.md D-01)
+- [ ] Stage 7 Practice
+- [ ] Stage 8 Agents dashboard, study plan, learning paths
+- [ ] Stage 9 Quiz duel
+- [ ] Stage 10 Dashboard integration, navigation, polish, tests
+
+## Notes on splitting
+
+Heavy stages may be run in smaller prompts:
+
+- Split suggestion: 2A upload form and list, 2B polling, retry, download, delete and the useReadyDocuments hook.
+- Split suggestion: 3A topic tree, 3B prerequisites and the shared TopicSelect. The Stage 8 buttons are NOT part of Stage 3.
+- Split suggestion: 7A generate questions and question bank, 7B practice session, answering and summary.
+- Split suggestion: 8A agents dashboard, 8B study plan, 8C learning path and subtree buttons on the syllabus screen.
+
+When a stage is split, tick the sub parts in the progress log and tick the stage here only when all parts are done.
+
+## Feature inventory
+
+Source tells you which backend provides the feature. "Node" features are database operations done by Express. "AI" features are executed by the Python service and reached through Node.
+
+| **#** | **Feature** | **Source** | **Frontend** | **Stage** |
+| --- | --- | --- | --- | --- |
+| **F1** | Register, login, refresh, logout, current user, edit profile | Node | Built | - |
+| **F2** | Course CRUD with search, sort, pagination | Node | Partly built | 1 |
+| **F3** | Course exam date (feeds study plan and urgency) | Node | To build | 1 |
+| **F4** | Admin stats, users list, courses list | Node | Built | - |
+| **F5** | PDF upload, list, filter, status, download, retry, delete | Node (+ AI worker processes the file) | To build | 2 |
+| **F6** | Syllabus topics tree: create, edit, reorder, review, delete | Node | To build | 3 |
+| **F7** | Topic prerequisites: add, remove, list | Node | To build | 3 |
+| **F8** | Past-paper questions: CRUD, filters, review status | Node | To build | 4 |
+| **F9** | Map past-paper questions to topics | Node | To build | 4 |
+| **F10** | Topic statistics (frequency, accuracy, recency, exam urgency) | AI | To build | 5 |
+| **F11** | AI chat grounded in uploaded material, with sources | AI | Blocked (route missing) | 6 |
+| **F12** | Generate MCQ practice questions from a document and topic | AI | To build | 7 |
+| **F13** | Question bank listing | AI | To build | 7 |
+| **F14** | Practice session: start, answer, score, progress, summary | AI | To build | 7 |
+| **F15** | Agent dashboard: alerts, reminders, next best topic, revision order | AI | To build | 8 |
+| **F16** | Study plan: generate, view current, tick items done | AI | To build | 8 |
+| **F17** | Prerequisite learning path (BFS) and topic subtree (DFS) | AI | To build | 8 |
+| **F18** | Quiz duel (Tic-Tac-Toe against minimax AI) | AI | To build | 9 |
+| **F19** | Global dashboard, navigation, polish, tests | Frontend | Partly built | 10 |
+
+
+
+## Dependencies and order
+
+| **Stage** | **Name** | **Depends on** | **Result the user sees** |
+| --- | --- | --- | --- |
+| **1** | Course workspace shell, routing, exam date | Existing courses | A course page with real tabs and an exam date |
+| **2** | Documents | 1 | Upload PDFs and watch them become ready |
+| **3** | Syllabus topics and prerequisites | 1 | Build the topic tree for a course |
+| **4** | Past-paper questions and mapping | 2, 3 | Record exam questions and link them to topics |
+| **5** | Topic insights | 3 (4 for frequency) | See which topics are weak and frequent |
+| **6** | AI chat | 2, backend fix D-01 | Ask questions and get cited answers |
+| **7** | Practice | 2, 3 | Generate and take MCQ practice |
+| **8** | Agents dashboard and study plan | 3, 5, 7 | Get next-step advice and a dated plan |
+| **9** | Quiz duel | 7 | Play Tic-Tac-Toe by answering questions |
+| **10** | Dashboard, navigation, polish, tests | All | A finished, consistent product |
+
+Stages 2 and 3 can be built in either order. Stages 6 and 7 are independent of each other once documents work.

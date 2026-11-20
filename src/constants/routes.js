@@ -12,7 +12,29 @@ export const ROUTES = Object.freeze({
     ADMIN_COURSES: '/admin/courses',
 });
 
+/** Path segments of the course workspace tabs (relative to /courses/:courseId). */
+export const COURSE_TAB = Object.freeze({
+    OVERVIEW: 'overview',
+    DOCUMENTS: 'documents',
+    SYLLABUS: 'syllabus',
+    PAST_PAPERS: 'past-papers',
+    CHAT: 'chat',
+    PRACTICE: 'practice',
+    QUIZ_DUEL: 'quiz-duel',
+    INSIGHTS: 'insights',
+    STUDY_PLAN: 'study-plan',
+});
+
+const COURSE_TAB_VALUES = Object.values(COURSE_TAB);
+
+export const isCourseTab = (value) => COURSE_TAB_VALUES.includes(value);
+
+/** "/courses/:id" (redirects to the overview tab). */
 export const courseDetailPath = (courseId) => `/courses/${courseId}`;
+
+/** Course-scoped path, e.g. coursePath(id, COURSE_TAB.DOCUMENTS) -> "/courses/<id>/documents". */
+export const coursePath = (courseId, tab = COURSE_TAB.OVERVIEW) =>
+    `/courses/${courseId}/${tab}`;
 
 /** Where a signed-in user lands by default. */
 export const getHomeRoute = (role) => (role === ROLES.ADMIN ? ROUTES.ADMIN : ROUTES.DASHBOARD);

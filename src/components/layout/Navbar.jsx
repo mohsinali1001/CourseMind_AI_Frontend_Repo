@@ -31,7 +31,7 @@ export default function Navbar({ onOpenMobileDrawer }) {
         const path = location.pathname;
         if (path === ROUTES.DASHBOARD) return 'Dashboard';
         if (path === ROUTES.COURSES) return 'My Courses';
-        if (path.startsWith('/courses/')) return 'Course Overview';
+        if (path.startsWith('/courses/')) return 'Course Workspace';
         if (path === ROUTES.ADMIN) return 'Admin Overview';
         if (path === ROUTES.ADMIN_USERS) return 'User Directory';
         if (path === ROUTES.ADMIN_COURSES) return 'Course Inventory';
@@ -114,11 +114,10 @@ export default function Navbar({ onOpenMobileDrawer }) {
                                 </div>
                                 <div className="mt-1">
                                     <span
-                                        className={`badge ${
-                                            user?.role === ROLES.ADMIN
-                                                ? 'badge-soft-violet'
-                                                : 'badge-soft-primary'
-                                        } text-xs`}
+                                        className={`badge ${user?.role === ROLES.ADMIN
+                                            ? 'badge-soft-violet'
+                                            : 'badge-soft-primary'
+                                            } text-xs`}
                                     >
                                         {user?.role === ROLES.ADMIN ? 'Administrator' : 'Student Account'}
                                     </span>

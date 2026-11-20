@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useLogout';
@@ -7,6 +7,8 @@ import { getNavigationGroups, NAVIGATION_STATUS } from '@/constants/navigation';
 import { getInitials } from '@/utils/getInitials';
 import { ROLES } from '@/constants/roles';
 import BrandLogo from '@/components/shared/BrandLogo';
+import CoursePicker from '@/components/shared/CoursePicker';
+import { COURSE_TAB, coursePath, isCourseTab } from '@/constants/routes';
 
 export default function Sidebar({
     isCollapsed = false,
@@ -17,6 +19,20 @@ export default function Sidebar({
     const { user } = useAuth();
     const { logout, isPending: isLoggingOut } = useLogout();
     const location = useLocation();
+    const navigate = useNavigate();
+
+    // Inside a course workspace the sidebar offers a course switcher that keeps the current tab.
+    const courseMatch = useMatch('/courses/:courseId/*');
+    const activeCourseId = courseMatch?.params.courseId ?? null;
+    const currentTabSegment = courseMatch?.params['*']?.split('/')[0];
+    const currentTab = isCourseTab(currentTabSegment) ? currentTabSegment : COURSE_TAB.OVERVIEW;
+    const showCoursePicker = Boolean(activeCourseId) && (!isCollapsed || isMobile);
+
+    const handleCourseSwitch = (nextCourseId) => {
+        if (!nextCourseId || nextCourseId === activeCourseId) return;
+        navigate(coursePath(nextCourseId, currentTab));
+        onNavigate?.();
+    };
 
     const groups = useMemo(() => getNavigationGroups(user?.role), [user?.role]);
 
@@ -43,9 +59,8 @@ export default function Sidebar({
 
     return (
         <aside
-            className={`app-sidebar d-flex flex-column justify-content-between ${
-                isCollapsed && !isMobile ? 'app-sidebar--collapsed' : ''
-            }`}
+            className={`app-sidebar d-flex flex-column justify-content-between ${isCollapsed && !isMobile ? 'app-sidebar--collapsed' : ''
+                }`}
             aria-label="Main Navigation"
         >
             {/* Top Branding Section */}
@@ -77,6 +92,19 @@ export default function Sidebar({
 
             {/* Navigation Body */}
             <div className="app-sidebar__nav flex-grow-1 overflow-y-auto px-2 py-3">
+                {showCoursePicker && (
+                    <div className="app-sidebar__group mb-3 px-1">
+                        <div className="app-sidebar__group-title label-sm px-2 mb-2 text-muted user-select-none">
+                            CURRENT COURSE
+                        </div>
+                        <CoursePicker
+                            value={activeCourseId}
+                            onChange={handleCourseSwitch}
+                            className="px-1"
+                        />
+                    </div>
+                )}
+
                 {groups.map(({ group, items }) => (
                     <div key={group} className="app-sidebar__group mb-3">
                         {/* Group Title (hidden when collapsed on desktop) */}
@@ -97,11 +125,10 @@ export default function Sidebar({
                                             <button
                                                 type="button"
                                                 onClick={(e) => handleComingSoonClick(e, item.label)}
-                                                className={`app-sidebar__link app-sidebar__link--disabled w-100 btn text-start d-flex align-items-center border-0 ${
-                                                    isCollapsed && !isMobile
-                                                        ? 'justify-content-center px-2 py-2'
-                                                        : 'justify-content-between px-3 py-2'
-                                                }`}
+                                                className={`app-sidebar__link app-sidebar__link--disabled w-100 btn text-start d-flex align-items-center border-0 ${isCollapsed && !isMobile
+                                                    ? 'justify-content-center px-2 py-2'
+                                                    : 'justify-content-between px-3 py-2'
+                                                    }`}
                                                 title={isCollapsed && !isMobile ? `${item.label} (Coming Soon)` : undefined}
                                                 aria-label={`${item.label} - Coming Soon`}
                                             >
@@ -132,13 +159,11 @@ export default function Sidebar({
                                         <NavLink
                                             to={item.path}
                                             onClick={handleLinkClick}
-                                            className={`app-sidebar__link d-flex align-items-center rounded-3 text-decoration-none ${
-                                                isActive ? 'app-sidebar__link--active' : ''
-                                            } ${
-                                                isCollapsed && !isMobile
+                                            className={`app-sidebar__link d-flex align-items-center rounded-3 text-decoration-none ${isActive ? 'app-sidebar__link--active' : ''
+                                                } ${isCollapsed && !isMobile
                                                     ? 'justify-content-center px-2 py-2'
                                                     : 'justify-content-between px-3 py-2'
-                                            }`}
+                                                }`}
                                             title={isCollapsed && !isMobile ? item.label : undefined}
                                             aria-current={isActive ? 'page' : undefined}
                                         >
@@ -171,9 +196,8 @@ export default function Sidebar({
             {/* Bottom User Profile Section */}
             <div className="app-sidebar__footer p-3 border-top border-slate-100 bg-white">
                 <div
-                    className={`d-flex align-items-center ${
-                        isCollapsed && !isMobile ? 'justify-content-center' : 'justify-content-between'
-                    }`}
+                    className={`d-flex align-items-center ${isCollapsed && !isMobile ? 'justify-content-center' : 'justify-content-between'
+                        }`}
                 >
                     <div className="d-flex align-items-center gap-2 overflow-hidden">
                         <div

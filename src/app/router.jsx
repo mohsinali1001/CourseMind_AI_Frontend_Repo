@@ -1,8 +1,9 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { Navigate, createBrowserRouter } from 'react-router-dom';
 import RouteError from '@/app/RouteError';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import GuestRoute from '@/components/layout/GuestRoute';
-import { ROUTES } from '@/constants/routes';
+import { COURSE_TAB, ROUTES } from '@/constants/routes';
+import { COURSE_TABS } from '@/constants/courseTabs';
 import { ROLES } from '@/constants/roles';
 
 /**
@@ -14,6 +15,22 @@ const page = (importer) => async () => {
     if (!module.default) throw new Error('This page has not been built yet.');
     return { Component: module.default };
 };
+
+/**
+ * Tabs whose feature has not shipped yet share one placeholder page.
+ * When a stage ships, swap that tab's entry for a route that lazy-loads the real page, e.g.
+ *   { path: COURSE_TAB.DOCUMENTS, lazy: page(() => import('@/features/documents/pages/DocumentsPage')) }
+ * and add the tab id to SHIPPED_TABS so it is no longer given a placeholder.
+ */
+const SHIPPED_TABS = [COURSE_TAB.OVERVIEW];
+
+const placeholderTabRoutes = COURSE_TABS.filter((tab) => !SHIPPED_TABS.includes(tab.id)).map(
+    (tab) => ({
+        path: tab.path,
+        handle: { tab: tab.id },
+        lazy: page(() => import('@/features/courses/pages/CourseToolPlaceholderPage')),
+    })
+);
 
 export const router = createBrowserRouter([
     {
@@ -45,7 +62,15 @@ export const router = createBrowserRouter([
                             },
                             {
                                 path: ROUTES.COURSE_DETAIL,
-                                lazy: page(() => import('@/features/courses/pages/CourseDetailPage')),
+                                lazy: page(() => import('@/features/courses/pages/CourseWorkspaceLayout')),
+                                children: [
+                                    { index: true, element: <Navigate to={COURSE_TAB.OVERVIEW} replace /> },
+                                    {
+                                        path: COURSE_TAB.OVERVIEW,
+                                        lazy: page(() => import('@/features/courses/pages/CourseOverviewPage')),
+                                    },
+                                    ...placeholderTabRoutes,
+                                ],
                             },
                             {
                                 element: <ProtectedRoute roles={[ROLES.ADMIN]} />,

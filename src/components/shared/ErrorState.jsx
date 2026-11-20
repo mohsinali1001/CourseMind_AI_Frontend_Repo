@@ -6,6 +6,7 @@ export default function ErrorState({
     onRetry,
     retryLabel = 'Try again',
     fullPage = false,
+    requestId = null,
 }) {
     return (
         <div className={`error-state${fullPage ? ' error-state--fullpage' : ''}`} role="alert">
@@ -20,6 +21,14 @@ export default function ErrorState({
                         <i className="bi bi-arrow-clockwise me-2" aria-hidden="true" />
                         {retryLabel}
                     </Button>
+                )}
+                {requestId && (
+                    <details className="mt-4 text-start">
+                        <summary className="text-xs text-muted">Technical details</summary>
+                        <p className="text-xs text-muted font-monospace mt-2 mb-0 text-break">
+                            Request ID: {requestId}
+                        </p>
+                    </details>
                 )}
             </div>
         </div>

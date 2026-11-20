@@ -1,0 +1,164 @@
+// =====================================================================
+// Course workspace: hero header, exam card, tab bar, overview cards
+// =====================================================================
+
+.line-clamp-3 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+// ---------- Hero header ----------
+.workspace-hero {
+    position: relative;
+    padding: 1.5rem;
+    overflow: hidden;
+    border: 1px solid $cm-border;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow: var(--cm-shadow-1);
+
+    // Hairline accent from the "AI Synthesis Pane" in DESIGN.md
+    &::before {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 3px;
+        background: var(--cm-gradient);
+        content: '';
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 768px) {
+        padding: 2rem;
+
+        &__title {
+            font-size: 2.25rem;
+        }
+    }
+}
+
+// ---------- Exam countdown ----------
+.exam-card {
+    padding: 1.125rem;
+    border: 1px solid $cm-border;
+    border-radius: 1rem;
+    background: $cm-canvas;
+
+    &__icon {
+        display: inline-grid;
+        place-items: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: 0.5rem;
+        background: #d8e2ff;
+        color: #0058be;
+        font-size: 0.9375rem;
+    }
+}
+
+// ---------- Tab bar ----------
+.workspace-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    overflow-x: auto;
+    border: 1px solid $cm-border;
+    border-radius: 0.875rem;
+    background: $cm-canvas;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.workspace-tab {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: 0.625rem;
+    color: $cm-ink-2;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.7);
+        color: $cm-ink;
+    }
+
+    &--active,
+    &--active:hover {
+        border-color: $cm-border;
+        background: #fff;
+        color: $primary;
+        box-shadow: var(--cm-shadow-1);
+    }
+}
+
+// ---------- Overview ----------
+.workspace-banner {
+    padding: 1.5rem;
+    border: 1px solid rgba(99, 102, 241, 0.16);
+    border-radius: 1.5rem;
+    background: linear-gradient(135deg, rgba(0, 119, 254, 0.07), rgba(147, 51, 234, 0.07));
+}
+
+.module-card {
+    border-color: $cm-border;
+
+    &__cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: $primary;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        transition: gap 0.15s ease;
+    }
+
+    &:hover &__cta {
+        gap: 0.75rem;
+    }
+}
+
+.course-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+
+    dt {
+        margin-bottom: 0.125rem;
+        color: #727786;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    dd {
+        margin: 0;
+        color: $cm-ink;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+}
+
+// ---------- Sidebar course picker ----------
+.course-picker .form-select {
+    text-overflow: ellipsis;
+}

@@ -1,0 +1,64 @@
+# Project map
+
+CourseMind AI is an AI powered exam preparation platform for university students. A student creates courses, uploads PDFs (syllabus, lectures, past papers), builds a topic tree, maps past paper questions to topics, chats with an assistant grounded in the uploaded material, practises with generated MCQs, and gets a study plan and agent advice before the exam.
+
+## The three codebases
+
+| Codebase | Tech | Role |
+| --- | --- | --- |
+| Node backend | Express, Zod, Supabase | Auth, courses, documents, topics, past questions. Proxies AI calls with a secret key. Base path /api/v1 |
+| AI service | FastAPI, Gemini, pgvector | Document processing worker, RAG chat, MCQ generation, practice scoring, agents, search algorithms, quiz duel. Not reachable from the browser |
+| Frontend | React 19, Vite 8 | What we are building |
+
+Database: Supabase Postgres, schema v2 (see `Schema/` in the backend repo, read only). Key idea of the schema: counts, accuracy and frequency come from SQL views (`topic_ai_stats`), and the AI only ranks and suggests.
+
+## Frontend stack (already installed)
+
+| Concern | Use |
+| --- | --- |
+| Framework and build | React 19, Vite 8, alias @ for src |
+| Routing | React Router 7, lazy routes in `src/app/router.jsx`, paths in `src/constants/routes.js` |
+| Server state | TanStack Query 5 (`src/services/queryClient.js`) |
+| HTTP | Axios client `src/services/apiClient.js`: Bearer token, refreshes once on 401, single flight refresh, 20 s timeout |
+| Forms | React Hook Form + Zod (see `features/courses/schemas.js`) |
+| UI | Bootstrap 5, react-bootstrap, shared components in `src/components/ui` and `src/components/shared` |
+| Feedback | react-hot-toast |
+| Styles | SCSS in `src/styles` (tokens in `_variables.scss`, CSS variables in `_base.scss`) |
+| Icons | Bootstrap Icons |
+| Font | Plus Jakarta Sans |
+
+## What the frontend already has
+
+
+| **Area** | **State** | **Notes** |
+| --- | --- | --- |
+| **Landing page** | Built | Hero, problem, features, steps, CTA |
+| **Register, login, logout, profile edit** | Built | Token storage, silent refresh, guest and protected route guards |
+| **Dashboard** | Partly built | Welcome header, stat cards, roadmap banner; not yet connected to AI data |
+| **My Courses (list, search, sort, paginate, create, edit, delete)** | Partly built | The course form does not yet include exam_date (needed for study plans) |
+| **Course detail page** | Partly built | Overview and tab state with "Coming soon" modal for study tools; no nested routes yet |
+| **Admin (stats, users, courses)** | Built | Admin-only route guard |
+| **Documents, syllabus, past papers, chat, practice, study plan, quiz duel, insights** | To build | Folders empty; navigation marked "Soon" |
+
+
+
+## Structure to follow for every new feature
+
+
+Empty folders already exist for documents, syllabus, past-papers, ai-assistant, practice and analytics, each with components, hooks, services and pages. Use them.
+
+features/<name>/services/<name>.service.js   // axios calls only, returns response.data.data
+
+features/<name>/hooks/use<Thing>.js            // TanStack Query hooks and mutations
+
+features/<name>/components/*.jsx                // presentational pieces
+
+features/<name>/pages/<Name>Page.jsx           // route-level screen
+
+features/<name>/schemas.js                      // Zod schemas mirroring backend rules
+
+- Add a query-key factory per feature (for example documentKeys.list(courseId, filters)) and invalidate precisely after mutations.
+
+- Every screen needs four states: loading (skeleton or loader), error (ErrorState with retry), empty (EmptyState with a call to action) and success.
+
+- Mirror backend validation in Zod so users see errors before the request. The backend rejects unknown fields (strict schemas), so send only documented fields.

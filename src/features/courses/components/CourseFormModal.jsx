@@ -6,6 +6,7 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { courseFormSchema, sanitizeCoursePayload } from '../schemas';
 import { getFieldErrors, getErrorMessage } from '@/utils/getErrorMessage';
+import { toDateOnly } from '@/utils/examDate';
 
 /**
  * CourseFormModal - Handles both Course Creation and Editing with Zod validation,
@@ -25,6 +26,7 @@ export default function CourseFormModal({
         handleSubmit,
         reset,
         setError,
+        setValue,
         control,
         formState: { errors, isSubmitting },
     } = useForm({
@@ -34,9 +36,11 @@ export default function CourseFormModal({
             course_code: '',
             semester: '',
             description: '',
+            exam_date: '',
         },
     });
 
+    const examDateValue = useWatch({ control, name: 'exam_date' }) || '';
     const descriptionValue = useWatch({ control, name: 'description' }) || '';
     const titleValue = useWatch({ control, name: 'title' }) || '';
 
@@ -49,6 +53,7 @@ export default function CourseFormModal({
                     course_code: course.course_code || '',
                     semester: course.semester || '',
                     description: course.description || '',
+                    exam_date: toDateOnly(course.exam_date) || '',
                 });
             } else {
                 reset({
@@ -56,6 +61,7 @@ export default function CourseFormModal({
                     course_code: '',
                     semester: '',
                     description: '',
+                    exam_date: '',
                 });
             }
         }
@@ -149,6 +155,42 @@ export default function CourseFormModal({
                             leftIcon={<i className="bi bi-calendar-range" aria-hidden="true" />}
                             {...register('semester')}
                         />
+                    </div>
+
+                    {/* Exam Date */}
+                    <div className="col-12 col-md-6">
+                        <Input
+                            label="Exam Date"
+                            id="course-exam-date"
+                            type="date"
+                            disabled={processing}
+                            error={errors.exam_date?.message}
+                            helperText="Optional. Counts down on the course page and is needed for study plans."
+                            leftIcon={<i className="bi bi-calendar-event" aria-hidden="true" />}
+                            {...register('exam_date')}
+                        />
+                        {examDateValue && (
+                            <button
+                                type="button"
+                                className="btn btn-link btn-sm p-0 mt-1 text-xs"
+                                onClick={() =>
+                                    setValue('exam_date', '', { shouldDirty: true, shouldValidate: true })
+                                }
+                                disabled={processing}
+                            >
+                                Remove exam date
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="col-12 col-md-6 d-flex">
+                        <div className="p-3 rounded-3 bg-light border text-xs text-secondary w-100 d-flex gap-2 align-items-start">
+                            <i className="bi bi-lightbulb text-primary fs-6" aria-hidden="true" />
+                            <span>
+                                With an exam date, CourseMind can build a day-by-day study plan and show
+                                how many days you have left.
+                            </span>
+                        </div>
                     </div>
 
                     {/* Description */}

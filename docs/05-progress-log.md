@@ -372,3 +372,69 @@ What works:
   - 2x2 interactive prompt cards with clean hover elevation.
   - oxlint: 0 errors, 0 warnings.
   - vite build: ✓ built successfully in 5.70s.
+
+## Stage 7: Practice — Generate MCQs, Question Bank, Sessions & Results   date: 2026-11-20
+Status: done
+Files created:
+  src/features/practice/constants.js
+  src/features/practice/schemas.js
+  src/features/practice/services/practice.service.js
+  src/features/practice/hooks/practiceKeys.js
+  src/features/practice/hooks/usePracticeQuestions.js
+  src/features/practice/hooks/useGenerateQuestions.js
+  src/features/practice/hooks/useStartPracticeSession.js
+  src/features/practice/hooks/useSubmitAttempt.js
+  src/features/practice/hooks/usePracticeSessionState.js
+  src/features/practice/components/PracticeHeader.jsx
+  src/features/practice/components/PracticeSetupForm.jsx
+  src/features/practice/components/PracticeSkeleton.jsx
+  src/features/practice/components/PracticeQuestionCard.jsx
+  src/features/practice/components/PracticeQuestionBank.jsx
+  src/features/practice/components/PracticeSessionRunner.jsx
+  src/features/practice/components/PracticeSessionResults.jsx
+  src/features/practice/pages/PracticePage.jsx
+  src/styles/_practice.scss
+Files changed:
+  src/app/router.jsx – added COURSE_TAB.PRACTICE to SHIPPED_TABS and mounted lazy PracticePage route
+  src/styles/main.scss – imported @import 'practice'
+  docs/04-stage-map.md – ticked Stage 7 done and marked F12, F13, F14 as Built
+  docs/stages/stage-07.md – updated specification and implementation details
+What works (tested how):
+  - Strict Frontend-Only implementation: Backend and AI Service left 100% untouched.
+  - Preconditions verified: Syllabus topics (Stage 3) and Ready documents (Stage 2) checked prior to generation.
+  - Question Generation: POST /courses/:id/ai/practice/generate with 60s timeout, difficulty selection, and automatic question bank cache invalidation.
+  - Question Bank: POST /courses/:id/ai/practice/questions with search, topic filtering (TopicSelect), difficulty filtering, expandable options preview, and selection toolbar (1 to 50 questions).
+  - Practice Session Runner: POST /courses/:id/ai/practice/sessions initializes session; runner tracks question progress, per-question response timer, option selection (A/B/C/D), attempt submission, and instant verified explanation reveal.
+  - Stage 5 Topic Insights Sync: useSubmitAttempt invalidates ['topic-insights', courseId] on every attempt, immediately updating topic accuracy, attempt count, and urgency metrics in Stage 5.
+  - Results Summary: Score, accuracy %, total time, avg. pace per question, Stage 5 sync alert banner with direct navigation, and complete per-question answer breakdown.
+  - Safety & Continuity: In-progress session warning on unload (beforeunload) and confirm dialog on exit to prevent accidental loss of progress.
+  - Code Quality:
+    - npx oxlint src/features/practice → 0 errors, 1 pre-existing warning.
+    - npm run build → ✓ 754 modules transformed, PracticePage chunk emitted (40.11 kB / 9.95 kB gzip), built cleanly in 10.95s.
+Decisions and API for later stages:
+  - practiceKeys factory in hooks/practiceKeys.js: .all, .course(courseId), .questions(courseId, topicId), .session(courseId, sessionId).
+  - practiceService: generateQuestions, listQuestions, startSession, submitAttempt.
+  - usePracticeSessionState provides active session runner state and syncs to sessionStorage (coursemind_practice_${courseId}).
+  - Stage 8 Study Plan and Stage 9 Quiz Duel can leverage questions bank and practice attempt metrics.
+Differences from the spec or backend:
+  - None. Contracts match backend practice validation schemas and controllers exactly.
+Lint and build result:
+  - Frontend lint: 0 errors.
+  - Frontend build: ✓ built successfully.
+
+### Stage 7 UI Consistency & Alignment Redesign   date: 2026-11-21
+Status: done
+Files changed:
+  src/features/practice/components/PracticeHeader.jsx – aligned header with TopicInsightsHeader/PastPaperHeader; removed clunky orange icon, improved title/badge layout, refined Exit Session and Generate MCQs actions.
+  src/features/practice/components/PracticeQuestionBank.jsx – normalized filter input heights to 38px (search, TopicSelect with size="sm", and difficulty select); redesigned selection toolbar with dynamic primary active styling and disabled button states; added filter reset and count indicators.
+  src/features/practice/components/PracticeQuestionCard.jsx – improved alignment between checkbox and metadata; added Q# pill, difficulty badge, and topic chip with ellipsis; added compact Practise Now button and clean 2x2 options preview.
+  src/features/practice/components/PracticeSessionRunner.jsx – unified into single cohesive .practice-console-card with top hairline gradient, integrated console header strip (live stopwatch timer, question pill, understated Exit button), continuous progress bar, 34px option letter circles, and verified academic explanation banner.
+  src/features/practice/components/PracticeSessionResults.jsx – wrapped in consistent .practice-results-card, formatted 4 KPI metric tiles, and integrated Topic Insights sync banner.
+  src/features/practice/pages/PracticePage.jsx – removed redundant outer vertical padding to align perfectly with course workspace tabs.
+  src/styles/_practice.scss – added .practice-console-card, .practice-results-card, and refined .practice-option-item styling with smooth animations.
+What works:
+  - oxlint: 0 errors, 1 pre-existing warning.
+  - vite build: ✓ built successfully in 7.17s (PracticePage chunk 43.98 kB / 10.80 kB gzip).
+  - Fixed Bootstrap negative margin on question checkboxes (wrapped in .form-check with m-0 and 19px dimensions).
+  - Increased spacing between question cards to gap-3 (1rem) and internal padding to p-3.5 p-md-4 with generous margins (mb-3, mb-3.5) eliminating cramped feeling.
+  - Redesigned selection toolbar as dedicated card with balanced height, borders, and clear select count indicators.

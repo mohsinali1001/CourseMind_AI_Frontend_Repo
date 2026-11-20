@@ -1,0 +1,738 @@
+
+# STAGE 7 — PRACTICE
+## Generate MCQs, Question Bank, Practice Sessions & Results
+
+You are implementing Stage 7 of CourseMind AI in the existing frontend repository using Antigravity and Gemini.
+
+Your task is to build the complete Practice experience for a course.
+
+IMPORTANT: This is a FRONTEND-ONLY implementation.
+
+==================================================
+0. ABSOLUTE PROJECT RULES
+==================================================
+
+1. DO NOT modify the Node backend.
+2. DO NOT modify the Python AI service.
+3. DO NOT modify database schemas, migrations, SQL views, or backend validation.
+4. DO NOT change existing API contracts.
+5. DO NOT invent endpoints, request fields, response fields, enum values, or response envelopes.
+6. DO NOT rewrite the existing Axios client or query client.
+7. DO NOT introduce a new UI framework or state-management library.
+8. Do not implement Stage 8 (Agents, Study Plan, Learning Paths).
+9. Do not implement Stage 9 (Quiz Duel).
+10. Do not redesign or break completed Stages 1–6.
+
+Use only the existing frontend stack:
+- React 19
+- Vite 8
+- React Router 7
+- TanStack Query 5
+- Axios through src/services/apiClient.js
+- React Hook Form and Zod
+- Bootstrap 5 / React Bootstrap
+- react-hot-toast
+- SCSS
+- Bootstrap Icons
+
+Follow the existing project architecture and naming conventions.
+
+The backend and Python AI service are READ-ONLY references. You may inspect their code to verify contracts, but you must not edit them.
+
+==================================================
+1. FIRST: READ PROJECT DOCUMENTATION
+==================================================
+
+Before changing any code, inspect these files:
+
+- docs/README.md
+- docs/00-rules.md
+- docs/01-project-map.md
+- docs/02-api-contract.md
+- docs/03-design-guide.md
+- docs/04-stage-map.md
+- docs/05-progress-log.md
+- docs/06-backend-issues.md
+- docs/07-frontend-audit.md
+- docs/stages/stage-02.md
+- docs/stages/stage-03.md
+- docs/stages/stage-04.md
+- docs/stages/stage-05.md
+- docs/stages/stage-06.md
+- docs/stages/stage-07.md, if it exists
+
+Also inspect the actual frontend implementation of:
+
+- src/services/apiClient.js
+- src/services/queryClient.js
+- src/services/polling.js
+- src/constants/routes.js
+- src/constants/courseTabs.js
+- src/app/router.jsx
+- src/features/documents/
+- src/features/syllabus/
+- src/features/past-papers/
+- src/features/analytics/
+- src/features/ai-assistant/
+- src/components/shared/TopicSelect.jsx
+- src/components/ui/
+- src/components/shared/
+- src/styles/main.scss
+- src/styles/_variables.scss
+- src/styles/_base.scss
+- src/styles/_status.scss
+
+Inspect the existing practice-related folders, even if they are empty.
+
+Then inspect the Node backend and Python AI service in READ-ONLY mode.
+
+Specifically verify:
+
+Node backend:
+- AI routes for practice generation.
+- AI routes for question listing.
+- AI routes for starting practice sessions.
+- AI routes for submitting attempts.
+- Corresponding controllers, services, validation schemas, and response handling.
+
+Python AI service:
+- Existing practice generation behavior.
+- Existing question-list behavior.
+- Existing session creation behavior.
+- Existing answer evaluation and scoring behavior.
+
+Verify these known routes, but do not assume their exact request or response shapes until you inspect the code:
+
+POST /courses/:id/ai/practice/generate
+POST /courses/:id/ai/practice/questions
+POST /courses/:id/ai/practice/sessions
+POST /courses/:id/ai/practice/sessions/:sessionId/attempts
+
+Use the actual API base path through the existing apiClient.
+
+Before implementation, create a short contract checklist containing:
+
+- Endpoint and HTTP method.
+- Exact request body.
+- Exact query parameters, if any.
+- Exact response envelope.
+- Exact response data fields.
+- Validation limits.
+- Required preconditions.
+- Error behavior.
+- Whether the endpoint creates persistent records.
+- Any limitations in the backend.
+
+If the documentation and implementation disagree, the actual backend implementation is the source of truth. Record genuine discrepancies in docs/06-backend-issues.md without modifying backend code.
+
+Do not start coding until this inspection is complete.
+
+==================================================
+2. STAGE 7 OBJECTIVE
+==================================================
+
+Build a complete course-scoped MCQ practice experience.
+
+The student should be able to:
+
+1. Open Practice inside a course.
+2. Select a topic or practise across the course, where supported.
+3. Select an eligible source document, where required.
+4. Configure the number of questions within backend limits.
+5. Generate practice questions using the existing AI endpoint.
+6. Browse generated questions in a question bank.
+7. Start a practice session using eligible question IDs.
+8. Answer questions interactively.
+9. Submit answers through the existing attempt endpoint.
+10. See correctness, feedback, score, and progress according to the actual API response.
+11. Finish a session and see a useful summary.
+
+The experience must be course-scoped and consistent with the completed workspace tabs.
+
+==================================================
+3. IMPLEMENTATION STRUCTURE
+==================================================
+
+Use the existing folder:
+
+src/features/practice/
+
+Follow the established feature architecture:
+
+src/features/practice/
+  components/
+  hooks/
+  services/
+  pages/
+  utils/
+  schemas.js
+  constants.js
+
+Adapt filenames to the existing naming conventions.
+
+Suggested responsibilities:
+
+services/practice.service.js
+- Axios requests only.
+- Use apiClient.
+- Return the unwrapped response data using the existing apiClient conventions.
+- No React or UI logic.
+
+hooks/practiceKeys.js
+- Centralized TanStack Query key factory.
+- Include course-scoped keys.
+- Include filters and relevant identifiers in keys.
+
+hooks/useGenerateQuestions.js
+- Mutation for question generation.
+
+hooks/usePracticeQuestions.js
+- Query hook for the question bank.
+
+hooks/useStartPracticeSession.js
+- Mutation for starting a session.
+
+hooks/useSubmitPracticeAttempt.js
+- Mutation for submitting an answer.
+
+Additional hooks may be created when justified by the actual API.
+
+components/
+- PracticeHeader
+- PracticeSetupForm
+- PracticeStats, only if reliable data exists
+- PracticeQuestionBank
+- PracticeQuestionCard
+- PracticeFilters
+- PracticeSession
+- PracticeQuestion
+- PracticeProgress
+- PracticeFeedback
+- PracticeResults
+- PracticeSkeleton
+
+pages/
+- PracticePage.jsx
+
+Do not create unnecessary abstractions. Reuse existing shared components where appropriate.
+
+==================================================
+4. PART 7A — GENERATION & QUESTION BANK
+==================================================
+
+Implement this part completely before starting session functionality.
+
+A. Practice workspace
+
+Create a course-scoped Practice page.
+
+Follow the existing route conventions.
+
+Expected route:
+
+/courses/:courseId/practice
+
+Use COURSE_TAB.PRACTICE if it already exists. Otherwise, add the appropriate course tab following the patterns used by CHAT, INSIGHTS, SYLLABUS, and PAST_PAPERS.
+
+Register the route using the existing lazy-loading conventions.
+
+Do not change unrelated routes.
+
+B. Practice setup
+
+Create a polished practice configuration area.
+
+Support the configuration fields that the backend actually accepts, such as:
+
+- Topic selection.
+- Document selection.
+- Question count.
+
+These are examples, not permission to invent request fields.
+
+Inspect the real generation schema first.
+
+Topic selection:
+- Reuse src/components/shared/TopicSelect.jsx.
+- Load topics through the existing Stage 3 hooks.
+- Preserve the Stage 5 topicId query parameter behavior.
+- If the URL contains a valid topicId, preselect that topic.
+- Handle invalid or deleted topic IDs gracefully.
+- Do not create another topic selector.
+
+Document selection:
+- Reuse Stage 2 document hooks.
+- Prefer documents with status "ready".
+- Respect document-type restrictions from the backend contract.
+- Never allow a failed or processing document to be submitted if the API requires a ready document.
+- Show a clear empty state if no eligible documents exist.
+
+Question count:
+- Mirror the exact backend validation limits.
+- Do not allow values outside the supported range.
+- Show a useful validation message.
+
+C. Preconditions
+
+Inspect the existing backend behavior and known gap G2.
+
+Before making an AI request, check the actual required preconditions.
+
+Potential preconditions include:
+
+- At least one ready document.
+- At least one valid syllabus topic, when required.
+- A valid selected topic, when required.
+- Any other requirement confirmed by backend code.
+
+Do not invent an exam-date requirement unless the practice endpoint actually requires it.
+
+If a precondition is missing:
+- Explain what is missing.
+- Provide a link to the appropriate course tab.
+- Do not send a doomed request.
+
+Remember: the Node AI client may map different AI errors into a generic 503 response. Frontend precondition checks are important.
+
+D. Generate questions
+
+Connect the real generation endpoint.
+
+Requirements:
+
+- Use a TanStack Query mutation.
+- Send only documented fields.
+- Use the existing 60-second AI request timeout convention where appropriate.
+- Display a loading state while generation is running.
+- Disable duplicate submissions.
+- Show useful error feedback.
+- Handle an empty generation response.
+- Handle partially successful or unexpected responses defensively.
+- Never fabricate questions or silently insert mock questions.
+
+After successful generation:
+- Refresh or invalidate the relevant question-bank query.
+- Make generated questions visible.
+- Show a success toast or inline confirmation.
+- Preserve the selected configuration when reasonable.
+
+E. Question bank
+
+Implement the question bank using the actual list endpoint.
+
+Support only filters and fields confirmed by the backend.
+
+Possible filters include:
+- Topic.
+- Document.
+- Question type.
+- Difficulty.
+- Search.
+
+Do not add unsupported filters.
+
+Each question should display the information actually returned by the API, such as:
+- Question text.
+- Question type.
+- Topic.
+- Source document, if returned.
+- Options.
+- Marks or difficulty, if returned.
+- Relevant status or metadata.
+
+Do not expose correct answers or explanations in the bank unless the API explicitly returns them for this purpose and doing so is appropriate.
+
+Question selection:
+- Allow selecting eligible questions for a practice session.
+- Enforce the actual session question limit.
+- Clearly show selected count.
+- Prevent duplicate selection.
+- Make it possible to remove a selected question.
+
+If the API requires question_ids when starting a session, submit the exact selected IDs.
+
+Do not send entire question objects if the backend expects IDs.
+
+F. Part 7A quality requirements
+
+Handle:
+- Loading.
+- Error with retry.
+- Empty question bank.
+- No search results.
+- Generation in progress.
+- Generation failure.
+- Successful generation.
+- No eligible questions for a session.
+
+Use the existing ErrorState, EmptyState, skeleton, toast, and shared UI patterns.
+
+==================================================
+5. PART 7B — PRACTICE SESSION
+==================================================
+
+Only begin after Part 7A is implemented and verified.
+
+A. Start session
+
+Connect the existing practice session endpoint.
+
+Known route:
+
+POST /courses/:id/ai/practice/sessions
+
+Inspect the exact validation schema before implementation.
+
+Known contract information from project audit:
+- question_ids must contain between 1 and 50 UUIDs.
+- question_ids must be unique.
+- topic_id is optional, if confirmed by the current schema.
+
+Do not assume additional request fields.
+
+Before starting:
+- Ensure at least one question is selected.
+- Enforce the actual maximum.
+- Prevent duplicate start requests.
+- Show a clear loading state.
+
+After success:
+- Read the session identifier from the actual response.
+- Initialize the session UI from the actual returned data.
+- Do not assume the response contains all question data unless verified.
+
+B. Session experience
+
+Build a focused, distraction-free question experience.
+
+Display:
+- Current question number.
+- Total questions.
+- Progress indicator.
+- Question text.
+- Answer options.
+- Current selected answer.
+- Previous/next navigation only if compatible with the backend session behavior.
+- Submit answer control.
+
+Do not assume all questions are multiple-choice in the same format. Render based on the actual question structure.
+
+Answer interaction:
+- Allow selecting one answer when the question is single-choice.
+- Follow the backend's actual answer schema.
+- Validate that an answer has been selected before submission if required.
+- Prevent duplicate answer submissions.
+- Show a loading state during submission.
+
+C. Submit attempts
+
+Connect:
+
+POST /courses/:id/ai/practice/sessions/:sessionId/attempts
+
+Inspect the exact request and response schemas.
+
+Do not invent fields such as:
+- selected_option
+- answer
+- is_correct
+- explanation
+unless they are confirmed by the backend contract.
+
+After a successful response:
+- Display correctness if returned.
+- Display explanation or feedback if returned.
+- Update progress.
+- Update the score using authoritative backend response data.
+- Prevent submitting the same attempt twice unless the backend explicitly supports retries.
+
+Do not calculate authoritative scores using frontend guesses.
+
+If the backend returns score/progress information, use it.
+
+If the backend does not return a particular metric, do not invent it.
+
+D. Session completion
+
+When the session is complete, display a results view.
+
+Use actual returned session or attempt data.
+
+Possible result information:
+- Correct answers.
+- Incorrect answers.
+- Total questions.
+- Score or percentage.
+- Per-question feedback.
+- Topic-level performance, only if returned.
+
+Do not assume the backend provides an endpoint to retrieve a session later.
+
+E. Session persistence and navigation
+
+Inspect backend session behavior.
+
+Known limitation from the project audit:
+- There is no endpoint to list or resume previous practice sessions.
+
+Therefore:
+- Do not create a fake session history.
+- Keep active session state in the frontend.
+- Use sessionStorage only if it is safe and compatible with the actual session contract.
+- Use a course-scoped storage key.
+- Validate restored data before using it.
+- Never assume a stored session can be resumed by the backend.
+- Warn the student before navigating away from an active session if leaving would lose progress.
+- Clear the active session storage when a session is completed or explicitly abandoned.
+
+Do not claim that a session is permanently saved unless the backend confirms this.
+
+==================================================
+6. DESIGN AND UX REQUIREMENTS
+==================================================
+
+The Practice experience must look like a finished academic SaaS product.
+
+Follow:
+- Plus Jakarta Sans.
+- Existing design tokens.
+- Existing border radii, shadows, spacing, and color system.
+- Existing course workspace layout.
+- Existing AI styling conventions where appropriate.
+
+Reuse:
+- .cm-ai-panel
+- .cm-ai-chip
+- .cm-skeleton
+- Existing badge styles.
+- Existing buttons and form controls.
+
+Do not introduce arbitrary new design tokens without justification.
+
+The UI should include:
+
+Practice landing state:
+- Clear heading and short explanation.
+- Topic/document configuration.
+- Generate questions action.
+- Question bank.
+
+Practice session:
+- Clear progress.
+- Large readable question text.
+- Comfortable answer controls.
+- Distinct selected, correct, and incorrect states.
+- Responsive layout.
+
+Results:
+- Clear completion heading.
+- Score and performance information supported by the API.
+- Review of submitted answers where available.
+- Clear action to return to the question bank.
+
+Responsive behavior:
+- Desktop: structured workspace layout.
+- Tablet: flexible columns.
+- Mobile: stacked cards and full-width controls.
+- No horizontal overflow.
+
+Accessibility:
+- Semantic buttons and form controls.
+- Visible focus states.
+- Keyboard-accessible answer selection.
+- Appropriate aria labels.
+- Do not rely on color alone to communicate correctness.
+
+==================================================
+7. ERROR HANDLING
+==================================================
+
+Use the existing error utilities:
+
+- getErrorMessage
+- getErrorCode
+- getFieldErrors
+
+Use the existing ErrorState and toast patterns.
+
+Handle:
+- 400 validation errors.
+- 401 authentication errors through the existing apiClient.
+- 404 missing course/resource.
+- 503 AI service unavailable.
+- Request timeouts.
+- Network errors.
+- Empty responses.
+- Unexpected response shapes.
+
+Do not expose raw stack traces or internal server errors.
+
+Do not retry AI generation or answer submission automatically in ways that could create duplicate records or attempts.
+
+==================================================
+8. TESTING AND REGRESSION
+==================================================
+
+After implementation, run:
+
+npm run lint
+npm run build
+
+Also run any relevant existing frontend tests if available.
+
+Verify:
+- Practice route loads inside the correct course.
+- Topic preselection from Stage 5 works.
+- Ready document selection works.
+- Generation sends the exact documented request.
+- Question bank renders actual API data.
+- Question selection respects backend limits.
+- Starting a session sends unique question IDs.
+- Answer submission uses the exact backend schema.
+- Progress and results use backend response values.
+- Loading, error, empty, and success states work.
+- Mobile layout does not overflow.
+- Stages 1–6 remain unaffected.
+
+Do not change lint rules, package scripts, or dependencies just to make checks pass.
+
+Report pre-existing warnings separately from new warnings.
+
+If live backend testing is unavailable, say so clearly. Do not claim live integration testing was performed.
+
+==================================================
+9. DOCUMENTATION UPDATES
+==================================================
+
+After successful implementation, update:
+
+1. docs/stages/stage-07.md
+   - Full implementation specification.
+   - Verified API contracts.
+   - Feature behavior.
+   - Hook and service names.
+   - Component structure.
+   - Known limitations.
+   - Verification results.
+
+2. docs/04-stage-map.md
+   - Mark Stage 7 done only if both Part 7A and Part 7B are complete.
+   - Update F12, F13, and F14 statuses.
+
+3. docs/05-progress-log.md
+   - Append a new Stage 7 entry.
+   - Never delete or rewrite previous entries.
+   - List files created and changed.
+   - Explain what was tested.
+   - Record anything unfinished.
+   - Record shared hooks, components, and decisions.
+
+4. docs/01-project-map.md
+   - Update the shipped frontend feature list if Stage 7 is complete.
+
+5. docs/06-backend-issues.md
+   - Add only genuine backend discrepancies.
+   - Do not record frontend implementation choices as backend issues.
+
+If implementation is split:
+- Record Part 7A separately.
+- Record Part 7B separately.
+- Do not mark the entire stage done until both parts are complete.
+
+==================================================
+10. EXECUTION ORDER
+==================================================
+
+Follow this exact order:
+
+PHASE A — Inspection
+- Read all required documentation.
+- Inspect frontend architecture.
+- Inspect actual backend contracts in read-only mode.
+- Produce the contract checklist.
+- Identify existing shared components and hooks.
+
+PHASE B — Data layer
+- Create service functions.
+- Create query-key factory.
+- Create Zod schemas matching backend validation.
+- Create generation and question-list hooks.
+
+PHASE C — Part 7A UI
+- Build Practice page.
+- Build setup form.
+- Integrate topic and document selection.
+- Implement generation.
+- Implement question bank.
+- Add question selection.
+
+PHASE D — Part 7A verification
+- Run lint and build.
+- Verify imports and API payloads.
+- Verify existing Stages 1–6 remain intact.
+- Update documentation with Part 7A progress.
+
+PHASE E — Session data layer
+- Implement session-start and attempt-submission services/hooks.
+- Match exact backend schemas.
+
+PHASE F — Part 7B UI
+- Build session experience.
+- Implement answer selection and submission.
+- Implement progress and feedback.
+- Implement completion/results.
+- Implement safe active-session handling.
+
+PHASE G — Final verification
+- Run lint and build.
+- Check responsive behavior.
+- Check session lifecycle.
+- Check regressions.
+
+PHASE H — Documentation
+- Update all required documentation.
+- Mark Stage 7 complete only if both parts are finished.
+
+==================================================
+11. STRICT STOP CONDITIONS
+==================================================
+
+Stop and report instead of guessing if:
+
+- An endpoint is missing.
+- The backend schema is ambiguous.
+- A response field cannot be verified.
+- A required session behavior is not supported.
+- The frontend cannot safely determine whether an attempt succeeded.
+- An implementation would require a backend or Python change.
+
+In these situations:
+1. Explain the exact blocker.
+2. Record it in docs/06-backend-issues.md only if it is a genuine backend limitation.
+3. Implement the frontend portions that are safely supported.
+4. Clearly mark the affected part as partial or blocked.
+5. Do not silently invent a workaround that misrepresents backend behavior.
+
+==================================================
+12. FINAL REPORT
+==================================================
+
+When finished, provide:
+
+1. Part 7A status.
+2. Part 7B status.
+3. Files created.
+4. Files changed.
+5. Endpoints integrated.
+6. Verified request and response contracts.
+7. Features working.
+8. Known limitations.
+9. Lint result.
+10. Build result.
+11. Whether live backend testing was performed.
+12. Documentation updated.
+13. Confirmation that the backend and Python AI service were not modified.
+
+Do not begin Stage 8 or Stage 9.
+
+The goal is a reliable, polished, fully integrated Practice experience — not merely a visually complete mockup.

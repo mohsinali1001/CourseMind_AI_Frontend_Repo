@@ -11,7 +11,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage 4 Past paper questions and topic mapping
 - [x] Stage 5 Topic insights
 - [x] Stage 6 AI chat with sources (Node backend route registered, D-01 resolved, UI complete)
-- [ ] Stage 7 Practice
+- [x] Stage 7 Practice
 - [ ] Stage 8 Agents dashboard, study plan, learning paths
 - [ ] Stage 9 Quiz duel
 - [ ] Stage 10 Dashboard integration, navigation, polish, tests
@@ -44,9 +44,9 @@ Source tells you which backend provides the feature. "Node" features are databas
 | **F9** | Map past-paper questions to topics | Node | To build | 4 |
 | **F10** | Topic statistics (frequency, accuracy, recency, exam urgency) | AI | Built | 5 |
 | **F11** | AI chat grounded in uploaded material, with sources | AI | Built | 6 |
-| **F12** | Generate MCQ practice questions from a document and topic | AI | To build | 7 |
-| **F13** | Question bank listing | AI | To build | 7 |
-| **F14** | Practice session: start, answer, score, progress, summary | AI | To build | 7 |
+| **F12** | Generate MCQ practice questions from a document and topic | AI | Built | 7 |
+| **F13** | Question bank listing | AI | Built | 7 |
+| **F14** | Practice session: start, answer, score, progress, summary | AI | Built | 7 |
 | **F15** | Agent dashboard: alerts, reminders, next best topic, revision order | AI | To build | 8 |
 | **F16** | Study plan: generate, view current, tick items done | AI | To build | 8 |
 | **F17** | Prerequisite learning path (BFS) and topic subtree (DFS) | AI | To build | 8 |

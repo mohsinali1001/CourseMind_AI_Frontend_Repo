@@ -29,6 +29,7 @@ const SHIPPED_TABS = [
     COURSE_TAB.PAST_PAPERS,
     COURSE_TAB.INSIGHTS,
     COURSE_TAB.CHAT,
+    COURSE_TAB.PRACTICE,
 ];
 
 const placeholderTabRoutes = COURSE_TABS.filter((tab) => !SHIPPED_TABS.includes(tab.id)).map(
@@ -100,6 +101,11 @@ export const router = createBrowserRouter([
                                         path: COURSE_TAB.CHAT,
                                         handle: { tab: COURSE_TAB.CHAT },
                                         lazy: page(() => import('@/features/ai-assistant/pages/AIChatPage')),
+                                    },
+                                    {
+                                        path: COURSE_TAB.PRACTICE,
+                                        handle: { tab: COURSE_TAB.PRACTICE },
+                                        lazy: page(() => import('@/features/practice/pages/PracticePage')),
                                     },
                                     ...placeholderTabRoutes,
                                 ],

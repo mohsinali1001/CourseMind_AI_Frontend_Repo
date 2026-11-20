@@ -1,0 +1,93 @@
+// =====================================================================
+// CourseMind AI — Practice Workspace (_practice.scss)
+// Stage 7: Generate MCQs, Question Bank, Runner & Results
+// =====================================================================
+
+.practice-workspace {
+    width: 100%;
+    margin: 0 auto;
+
+    // Header styling
+    .practice-header {
+        margin-bottom: 1.5rem;
+    }
+
+    // Question Bank cards
+    .practice-question-card {
+        border-radius: 1rem;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        border: 1px solid var(--cm-border, #e5e7eb);
+        background-color: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+
+        &:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+            transform: translateY(-1.5px);
+        }
+
+        &.is-selected {
+            border-color: var(--cm-primary, #6366f1);
+            background-color: rgba(99, 102, 241, 0.02);
+            border-left: 4px solid var(--cm-primary, #6366f1);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.08);
+        }
+    }
+
+    // Unified Practice Console Card
+    .practice-console-card,
+    .practice-results-card {
+        position: relative;
+        border-radius: 1rem;
+        border: 1px solid var(--cm-border, #e5e7eb);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        animation: fadeIn 0.25s ease-out;
+
+        // Signature AI gradient hairline accent
+        &::before {
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3.5px;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+            background: var(--cm-gradient, linear-gradient(135deg, #6366f1 0%, #a855f7 100%));
+            content: '';
+            z-index: 2;
+        }
+    }
+
+    // Option items inside Runner
+    .practice-option-item {
+        border-width: 1.5px;
+        min-height: 54px;
+        transition: all 0.15s ease-in-out;
+        user-select: none;
+
+        &:not(.opacity-50):hover {
+            border-color: var(--cm-primary, #6366f1);
+            background-color: rgba(99, 102, 241, 0.04);
+            transform: translateY(-1px);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cm-primary, #6366f1);
+            outline-offset: 2px;
+        }
+    }
+
+    // Results screen
+    .practice-results {
+        animation: fadeIn 0.3s ease-out;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -52,3 +52,27 @@
 - Generate five questions, start a session, answer all, see the summary, and topic accuracy in Stage 5 changes.
 
 - Leaving mid-session and returning shows a "session cannot be resumed" message rather than an error page.
+
+---
+
+## Implementation Details (Stage 7 Built)
+
+- **Constants & Schemas**: `src/features/practice/constants.js`, `src/features/practice/schemas.js` (strict Zod validation for generation, session start 1-50 IDs, attempt submission).
+- **Service Layer**: `src/features/practice/services/practice.service.js` (unwrapped with `unwrap(res)`, 60s timeout for MCQ generation).
+- **TanStack Query Hooks**:
+  - `practiceKeys.js` (query key factory)
+  - `usePracticeQuestions.js` (fetches questions bank with topic filter)
+  - `useGenerateQuestions.js` (MCQ generation mutation with invalidation and toast feedback)
+  - `useStartPracticeSession.js` (initializes session)
+  - `useSubmitAttempt.js` (submits attempt and invalidates `['topic-insights', courseId]`)
+  - `usePracticeSessionState.js` (coordinates runner, timer, attempt recording, `sessionStorage` sync, and `beforeunload` warning)
+- **UI Components**:
+  - `PracticeHeader.jsx` (mode navigation & generate button)
+  - `PracticeSetupForm.jsx` (MCQ generation modal with `TopicSelect` and ready documents)
+  - `PracticeQuestionBank.jsx` (search, topic filter, difficulty filter, selection toolbar)
+  - `PracticeQuestionCard.jsx` (question display, expandable options preview, quick solo practice)
+  - `PracticeSessionRunner.jsx` (active question runner, per-question timer, options selection, immediate feedback & verified explanation)
+  - `PracticeSessionResults.jsx` (score, accuracy %, duration, avg. pace, Stage 5 topic insights sync banner, and full per-question review)
+  - `PracticeSkeleton.jsx` (loading placeholders)
+- **Page & Route**: `src/features/practice/pages/PracticePage.jsx`, registered in `src/app/router.jsx` on `COURSE_TAB.PRACTICE`.
+- **Styles**: `src/styles/_practice.scss` imported in `src/styles/main.scss`.

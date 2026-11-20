@@ -30,6 +30,8 @@ const SHIPPED_TABS = [
     COURSE_TAB.INSIGHTS,
     COURSE_TAB.CHAT,
     COURSE_TAB.PRACTICE,
+    COURSE_TAB.QUIZ_DUEL,
+    COURSE_TAB.STUDY_PLAN,
 ];
 
 const placeholderTabRoutes = COURSE_TABS.filter((tab) => !SHIPPED_TABS.includes(tab.id)).map(
@@ -106,6 +108,16 @@ export const router = createBrowserRouter([
                                         path: COURSE_TAB.PRACTICE,
                                         handle: { tab: COURSE_TAB.PRACTICE },
                                         lazy: page(() => import('@/features/practice/pages/PracticePage')),
+                                    },
+                                    {
+                                        path: COURSE_TAB.QUIZ_DUEL,
+                                        handle: { tab: COURSE_TAB.QUIZ_DUEL },
+                                        lazy: page(() => import('@/features/quiz-duel/pages/QuizDuelPage')),
+                                    },
+                                    {
+                                        path: COURSE_TAB.STUDY_PLAN,
+                                        handle: { tab: COURSE_TAB.STUDY_PLAN },
+                                        lazy: page(() => import('@/features/study-plan/pages/StudyPlanPage')),
                                     },
                                     ...placeholderTabRoutes,
                                 ],

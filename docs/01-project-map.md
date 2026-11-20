@@ -38,8 +38,8 @@ Database: Supabase Postgres, schema v2 (see `Schema/` in the backend repo, read 
 | **My Courses (list, search, sort, paginate, create, edit, delete)** | Partly built | The course form does not yet include exam_date (needed for study plans) |
 | **Course detail page** | Partly built | Overview and tab state with "Coming soon" modal for study tools; no nested routes yet |
 | **Admin (stats, users, courses)** | Built | Admin-only route guard |
-| **Documents, syllabus, past papers, topic insights, AI chat** | Built | Stages 2, 3, 4, 5, and 6 shipped |
-| **Practice, study plan, quiz duel** | To build | Folders ready; navigation marked "Soon" |
+| **Documents, syllabus, past papers, topic insights, AI chat, practice, study plan** | Built | Stages 2, 3, 4, 5, 6, 7, and 8 shipped |
+| **Quiz duel** | Built | Stage 9 |
 
 
 

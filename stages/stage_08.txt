@@ -1,0 +1,956 @@
+You are working on CourseMind AI, an AI-powered academic exam preparation platform.
+
+Your task is to implement STAGE 8 ONLY:
+AGENTS DASHBOARD, STUDY PLAN, AND LEARNING PATHS.
+
+This stage contains three parts:
+- Stage 8A: Agents Dashboard
+- Stage 8B: Study Plan
+- Stage 8C: Prerequisite Learning Path and Topic Subtree
+
+IMPORTANT: Read docs/README.md first and follow its required reading order.
+
+==================================================
+1. NON-NEGOTIABLE PROJECT RULES
+==================================================
+
+A. FRONTEND ONLY
+
+You may modify the frontend codebase only.
+
+The following are strictly READ-ONLY:
+- Node/Express backend
+- Python/FastAPI AI service
+- Database schema and migrations
+- AI prompts and AI service logic
+- Backend validation schemas
+- Backend controllers, routes, services, and repositories
+
+Do not:
+- Add or modify backend endpoints.
+- Change request or response contracts.
+- Modify Python code.
+- Modify database tables, views, or migrations.
+- Change AI generation logic.
+- Add mock backend responses to simulate missing functionality.
+- Modify backend files to make the frontend work.
+
+If an endpoint is missing, inaccessible, or behaves differently from the documentation, record the verified issue in the documentation. Do not fix it by changing the backend.
+
+B. IMPLEMENT ONLY STAGE 8
+
+Do not implement:
+- Stage 9 Quiz Duel.
+- Stage 10 Global Dashboard integration.
+- Unrelated navigation redesigns.
+- Unrelated feature refactors.
+- New features outside the Stage 8 specification.
+
+Do not rebuild existing Stages 1–7.
+
+Reuse existing implementations wherever possible.
+
+C. DOCUMENTATION FIRST
+
+Before coding:
+1. Read docs/README.md.
+2. Follow its reading order.
+3. Read all relevant project documentation.
+4. Inspect the existing frontend implementation.
+5. Verify every Stage 8 API contract against the existing backend source code in read-only mode.
+6. Create an implementation plan before changing files.
+
+Do not guess endpoint paths, HTTP methods, request bodies, response shapes, or field names.
+
+==================================================
+2. REQUIRED DOCUMENTATION TO READ
+==================================================
+
+Read the following files if present:
+
+- docs/README.md
+- docs/00-rules.md
+- docs/01-project-map.md
+- docs/02-api-contract.md
+- docs/03-design-guide.md
+- docs/04-stage-map.md
+- docs/05-progress-log.md
+- docs/06-backend-issues.md
+- docs/07-frontend-audit.md
+- docs/reference/DESIGN.md
+- docs/stages/stage-03.md
+- docs/stages/stage-05.md
+- docs/stages/stage-07.md
+- docs/stages/stage-08.md, if it already exists
+
+Also inspect the existing frontend code for:
+
+- src/app/router.jsx
+- src/constants/routes.js
+- src/constants/courseTabs.js
+- src/features/syllabus/
+- src/features/analytics/
+- src/features/practice/
+- src/features/courses/
+- src/components/shared/
+- src/components/ui/
+- src/services/apiClient.js
+- src/services/queryClient.js
+- src/styles/main.scss
+
+Inspect the backend source files related to Stage 8 only to verify the API contracts. Do not edit them.
+
+If the repository uses a different root structure, locate the equivalent files.
+
+==================================================
+3. PROJECT CONTEXT
+==================================================
+
+CourseMind AI helps university students prepare for exams using their own course materials.
+
+The frontend is built with:
+
+- React 19
+- Vite 8
+- React Router 7
+- TanStack Query 5
+- Axios
+- React Hook Form
+- Zod
+- Bootstrap 5
+- react-bootstrap
+- Bootstrap Icons
+- SCSS
+- react-hot-toast
+
+Existing completed stages:
+
+Stage 1: Course workspace shell and exam date.
+Stage 2: Documents.
+Stage 3: Syllabus topics and prerequisites.
+Stage 4: Past-paper questions and topic mapping.
+Stage 5: Topic insights.
+Stage 6: AI chat with sources.
+Stage 7: MCQ generation, question bank, practice sessions, and results.
+
+Stage 8 depends on:
+- Stage 3: Topics and prerequisite relationships.
+- Stage 5: Topic insights, frequency, and accuracy.
+- Stage 7: Practice attempts and topic performance.
+
+The user should be able to move from understanding their performance to receiving AI-generated guidance and following a structured learning path.
+
+==================================================
+4. EXISTING FRONTEND CONVENTIONS
+==================================================
+
+Follow the existing feature architecture:
+
+src/features/<feature>/
+  components/
+  hooks/
+  services/
+  pages/
+  schemas.js
+  constants.js
+
+Use the following conventions:
+
+SERVICE LAYER
+- Axios calls only.
+- Use the existing apiClient.
+- Return unwrapped response data using the existing unwrap/unwrapList helpers.
+- Do not put React or UI logic in services.
+
+HOOK LAYER
+- Use TanStack Query.
+- Create a query key factory for each feature.
+- Use useQuery for fetching and useMutation for mutations.
+- Invalidate only the relevant query keys.
+- Handle pending, error, and success states.
+
+SCHEMAS
+- Use Zod for frontend validation.
+- Mirror the actual backend contract.
+- Do not add fields that the backend does not accept.
+
+UI
+- Reuse shared components.
+- Use existing ErrorState, EmptyState, loading skeletons, and confirmation dialogs.
+- Use react-hot-toast for appropriate mutation feedback.
+- Keep screens responsive and accessible.
+
+STYLING
+- Follow the existing design system.
+- Use SCSS partials imported through src/styles/main.scss.
+- Reuse existing spacing, colors, typography, cards, badges, and button conventions.
+- Do not introduce another CSS framework or design system.
+
+==================================================
+5. STAGE 8A — AGENTS DASHBOARD
+==================================================
+
+GOAL:
+
+Build a course-scoped AI Agents Dashboard that gives students actionable academic guidance.
+
+Feature F15:
+Agent dashboard:
+- Alerts
+- Reminders
+- Next best topic
+- Revision order
+
+Before implementation, inspect the exact API contracts and verify:
+
+- Available endpoint paths and HTTP methods.
+- Required request parameters.
+- Response object structure.
+- Whether the data is generated on demand or fetched as existing data.
+- Whether the backend returns one combined response or multiple independent responses.
+- Whether any endpoint requires an exam date, ready documents, syllabus topics, or practice activity.
+
+Do not assume all agent data comes from one endpoint.
+
+A. DASHBOARD CONTENT
+
+Build the dashboard using only information returned by the real backend.
+
+Where supported by the API, display:
+
+1. Alerts
+   - Academic warnings and important study signals.
+   - Weak-topic warnings.
+   - Missing preparation signals.
+   - Exam-related urgency.
+
+2. Reminders
+   - Upcoming study or revision actions.
+   - Due dates and urgency.
+   - Completion status, if returned by the backend.
+
+3. Next Best Topic
+   - Highlight the recommended topic.
+   - Show the backend-provided reason or explanation.
+   - Show relevant performance or frequency information only when returned.
+   - Provide a direct action to open the topic or begin practice.
+
+4. Revision Order
+   - Display the recommended order of topics.
+   - Preserve the order returned by the backend.
+   - Show priority and explanation when available.
+   - Provide navigation to the relevant syllabus topic or practice screen.
+
+B. USER EXPERIENCE
+
+Create a professional dashboard with:
+
+- A clear page heading.
+- A concise explanation of the AI recommendations.
+- A refresh action where appropriate.
+- A visually prominent next-best-topic section.
+- Separate alerts and reminders sections.
+- A structured revision-order list.
+- Useful navigation actions.
+
+Handle all states:
+
+- Initial loading.
+- Refreshing.
+- Error with retry.
+- Empty recommendations.
+- Partially available data.
+- Successful data display.
+
+If the API returns no recommendations, show a helpful empty state. Do not fabricate recommendations.
+
+C. PRECONDITIONS
+
+Inspect the backend requirements.
+
+If the API requires:
+- An exam date, check the existing course exam_date.
+- Ready documents, reuse useReadyDocuments(courseId).
+- Topics, reuse useTopics(courseId).
+- Practice history, check whether practice data exists through the supported API.
+
+If a prerequisite is missing, explain what the student needs to do and provide a link to the relevant course tab.
+
+Do not call AI endpoints when required preconditions are clearly unmet.
+
+==================================================
+6. STAGE 8B — STUDY PLAN
+==================================================
+
+GOAL:
+
+Allow students to generate, view, and track an AI-generated study plan.
+
+Feature F16:
+- Generate study plan.
+- View current study plan.
+- Mark plan items as completed.
+
+First inspect the exact API contract.
+
+Verify:
+
+- Study plan generation endpoint.
+- Current study plan retrieval endpoint.
+- Study plan item completion endpoint.
+- Whether plan generation requires a date, exam date, or other parameters.
+- Exact response structure.
+- How plan items are identified.
+- Whether completion is a boolean, status, or another field.
+- Whether a previously generated plan is replaced or retained.
+- Whether the backend supports regeneration.
+
+Do not invent unsupported fields or operations.
+
+A. GENERATION
+
+Build a study-plan generation interface.
+
+Where supported, show:
+- Course exam date.
+- Plan generation action.
+- A clear explanation that the plan is AI-generated.
+- Loading/progress feedback while the AI request is running.
+
+AI generation may take longer than normal API requests.
+
+Use a per-request timeout of 60 seconds for slow AI generation calls. Do not globally change the Axios timeout.
+
+Prevent duplicate generation requests.
+
+On success:
+- Display the generated plan.
+- Refresh the current plan query.
+- Show appropriate success feedback.
+
+On failure:
+- Show a useful error message.
+- Provide retry.
+- Preserve the existing plan if regeneration fails.
+
+B. PLAN DISPLAY
+
+Display the plan using the actual backend response.
+
+Where available, show:
+- Plan title or summary.
+- Start and end dates.
+- Daily or weekly study groups.
+- Planned topics.
+- Study tasks.
+- Estimated duration.
+- Completion status.
+- Priority or order.
+
+Preserve backend ordering.
+
+Do not calculate or invent estimated study durations, task priorities, or dates unless the backend contract explicitly requires frontend calculation.
+
+C. COMPLETION TRACKING
+
+Allow students to mark a plan item as completed.
+
+Requirements:
+- Use the exact completion endpoint.
+- Use the exact item identifier.
+- Disable the relevant action while the mutation is pending.
+- Update the UI after successful completion.
+- Invalidate the relevant study-plan query.
+- Prevent accidental duplicate submissions.
+- Show success or error feedback.
+
+If the backend supports undo or reopening a completed item, implement it only when documented and verified.
+
+D. EMPTY AND ERROR STATES
+
+If no study plan exists:
+- Explain that the student has not generated a plan yet.
+- Show the generation action.
+- Explain any missing prerequisites.
+
+If plan retrieval fails:
+- Show ErrorState with retry.
+- Do not show fabricated plan data.
+
+==================================================
+7. STAGE 8C — LEARNING PATHS AND TOPIC SUBTREE
+==================================================
+
+GOAL:
+
+Help students understand the order in which they should learn syllabus topics.
+
+Feature F17:
+- Prerequisite learning path using BFS.
+- Topic subtree using DFS.
+
+This feature depends on Stage 3's topic tree and prerequisite relationships.
+
+IMPORTANT:
+
+Inspect the exact backend implementation and contract before deciding what the frontend should calculate.
+
+Determine whether:
+- BFS learning paths are generated by an AI endpoint or a backend algorithm.
+- DFS topic subtrees are generated by an endpoint or derived from existing topic data.
+- The API returns topic IDs, complete topic objects, or another structure.
+- The endpoint requires a target topic, starting topic, or other parameters.
+- The backend returns explanatory metadata.
+
+Do not replace a backend algorithm with a different frontend algorithm if the endpoint already provides the result.
+
+A. LEARNING PATH
+
+Add a Learning Path action to the existing syllabus topic details panel.
+
+The Stage 3 component to inspect is:
+
+src/features/syllabus/components/TopicDetailsPanel.jsx
+
+Add the action alongside existing topic actions without disrupting edit, delete, or prerequisite functionality.
+
+When the student requests a learning path:
+
+- Call the verified learning-path endpoint.
+- Pass the exact required parameters.
+- Display the returned sequence in the correct order.
+- Clearly distinguish prerequisite topics from the target topic if the API provides that distinction.
+- Show explanations or metadata only when returned.
+- Allow navigation to the relevant topic in the syllabus.
+- Handle loading, empty, and error states.
+
+The student should understand which topics they should study first and which topic they are preparing to learn.
+
+B. TOPIC SUBTREE
+
+Add a Topic Subtree action to the same topic details panel.
+
+When requested:
+
+- Call the verified subtree endpoint, if one exists.
+- Use the exact required parameters.
+- Display the returned descendant hierarchy.
+- Preserve the backend's hierarchy and ordering.
+- Make parent-child relationships visually clear.
+- Allow navigation to individual topics.
+
+If the backend returns a flat list with parent IDs, use the existing topic-tree utilities only when appropriate.
+
+Reuse:
+- buildTopicTree()
+- flattenTree()
+- getDescendantIds()
+- Existing topic hierarchy conventions.
+
+Do not create a second conflicting topic-tree implementation.
+
+C. PRESENTATION
+
+Use a clear hierarchical interface.
+
+Possible presentation:
+- A vertical learning sequence.
+- Connected topic cards.
+- Nested subtree rows.
+- Prerequisite labels.
+- Target-topic emphasis.
+
+Only show information supported by the returned data.
+
+Do not make the interface look like a quiz or game. Stage 9 is separate.
+
+==================================================
+8. EXISTING COMPONENTS AND HOOKS TO REUSE
+==================================================
+
+Inspect and reuse the following:
+
+COURSE WORKSPACE
+- useCourseWorkspace()
+- COURSE_TAB
+- coursePath()
+- COURSE_TABS
+
+SYLLABUS
+- useTopics(courseId)
+- usePrerequisites(courseId)
+- syllabusKeys
+- buildTopicTree()
+- flattenTree()
+- getDescendantIds()
+- TopicSelect
+- TopicDetailsPanel
+
+ANALYTICS
+- useTopicInsights(courseId)
+- topicInsightsKeys
+- TopicInsightsHeader
+- TopicPerformanceBadge
+
+DOCUMENTS
+- useReadyDocuments(courseId)
+- documentKeys
+
+PRACTICE
+- practiceKeys
+- usePracticeQuestions()
+- Existing practice navigation and topic query parameter conventions.
+
+SHARED
+- apiClient
+- unwrap()
+- unwrapList()
+- getErrorMessage()
+- getErrorCode()
+- getFieldErrors()
+- ErrorState
+- EmptyState
+- Loading skeleton conventions
+- Existing toast conventions
+
+Do not duplicate functionality that already exists.
+
+If an existing hook or component needs a small extension, make the smallest safe change and preserve all existing consumers.
+
+==================================================
+9. ROUTING AND NAVIGATION
+==================================================
+
+Inspect the existing routing architecture before adding routes.
+
+Determine whether Stage 8 should be exposed as:
+- A new course workspace tab.
+- A course-scoped Agents page.
+- A set of sections within an existing course page.
+
+Follow the current route conventions and documentation.
+
+If a new course tab is required:
+- Add the appropriate COURSE_TAB constant.
+- Add the correct coursePath support.
+- Register the lazy route in src/app/router.jsx.
+- Update the course tab configuration.
+- Preserve existing route behavior.
+
+Do not create duplicate routes or global pages when the feature belongs to a specific course.
+
+Ensure:
+- Course ID is passed correctly.
+- Invalid or missing course IDs are handled.
+- Browser refresh works on the new route.
+- Navigation from syllabus and insights opens the correct course context.
+
+Do not redesign the global sidebar or dashboard. That belongs to Stage 10.
+
+==================================================
+10. QUERY MANAGEMENT AND API ARCHITECTURE
+==================================================
+
+For each Stage 8 feature, create or extend an appropriate query key factory.
+
+Suggested feature organization, subject to the existing project conventions:
+
+src/features/agents/
+  components/
+  hooks/
+  services/
+  pages/
+  constants.js
+  schemas.js
+
+src/features/study-plan/
+  components/
+  hooks/
+  services/
+  pages/
+  constants.js
+  schemas.js
+
+Learning-path components may live in the syllabus feature if that is the cleanest fit with the existing architecture.
+
+Create precise query keys for:
+- Agent dashboard data.
+- Study plan.
+- Learning path.
+- Topic subtree.
+
+Mutation invalidation must be deliberate.
+
+Examples:
+- Regenerating a study plan should refresh the current plan.
+- Completing a plan item should refresh the plan and any dashboard data that depends on it.
+- Refreshing agent recommendations should update the agent dashboard.
+- Learning-path requests should not unnecessarily invalidate unrelated course queries.
+
+Do not invalidate the entire query cache.
+
+Use TanStack Query consistently.
+
+==================================================
+11. ERROR HANDLING AND AI REQUEST SAFETY
+==================================================
+
+The Node backend may map upstream AI errors to generic 503 responses.
+
+Therefore:
+
+- Check documented prerequisites before AI requests.
+- Display useful prerequisite guidance.
+- Handle 503 responses gracefully.
+- Handle network errors and timeouts.
+- Do not expose raw stack traces.
+- Show request IDs where the existing project convention supports them.
+- Prevent duplicate AI generation.
+- Provide clear pending/progress states.
+- Do not clear existing successful data when a refresh fails.
+
+Use a 60-second timeout only for requests verified to involve slow AI generation.
+
+Do not change the global Axios timeout.
+
+==================================================
+12. DESIGN AND RESPONSIVE REQUIREMENTS
+==================================================
+
+The Stage 8 interface must visually match the quality of completed Stages 5, 6, and 7.
+
+Study these existing designs before styling:
+- TopicInsightsPage
+- AIChatPage
+- PracticePage
+- SyllabusPage
+
+Design requirements:
+
+- Professional academic SaaS appearance.
+- Consistent page header spacing.
+- Clear section hierarchy.
+- Balanced card layouts.
+- Consistent typography.
+- Proper icon usage.
+- Subtle borders and shadows.
+- Accessible contrast.
+- Consistent button sizes.
+- No unnecessary gradients or decorative clutter.
+- No oversized empty cards.
+- No horizontal overflow.
+- No cramped content.
+
+Responsive behavior:
+- Desktop: balanced dashboard columns where appropriate.
+- Tablet: layouts adapt without clipping.
+- Mobile: sections stack vertically and remain usable.
+- Learning paths and subtree views remain readable on narrow screens.
+- Buttons and interactive controls remain accessible.
+
+Use the existing design tokens and shared styles.
+
+Create appropriate SCSS partials and import them through main.scss.
+
+==================================================
+13. VALIDATION AND TESTING
+==================================================
+
+After implementation:
+
+A. CODE QUALITY
+
+Run the available frontend checks:
+
+- npm run lint
+- npm run build
+
+If the project uses oxlint directly for feature checks, run the appropriate command too.
+
+Do not modify unrelated code merely to eliminate pre-existing warnings.
+
+Report:
+- New lint errors.
+- New warnings.
+- Pre-existing warnings.
+- Build result.
+
+B. FUNCTIONAL VERIFICATION
+
+Verify as much as possible against the real backend.
+
+Agents Dashboard:
+- Load recommendations.
+- Refresh recommendations.
+- Handle empty data.
+- Handle missing prerequisites.
+- Navigate to recommended topics.
+
+Study Plan:
+- Generate a plan.
+- Display the returned plan.
+- Mark an item complete.
+- Refresh and verify the updated state.
+- Handle generation failure without losing the existing plan.
+
+Learning Paths:
+- Request a learning path.
+- Verify returned ordering.
+- Request a topic subtree.
+- Verify hierarchy.
+- Navigate to a topic.
+
+C. REGRESSION CHECKS
+
+Ensure existing functionality remains intact:
+
+- Course workspace and tabs.
+- Syllabus topic tree.
+- Prerequisite management.
+- Topic insights.
+- Practice generation.
+- Practice sessions and results.
+- AI chat.
+- Existing course navigation.
+
+Do not modify Stage 9 or Stage 10.
+
+If live backend access is unavailable, clearly state which tests could not be performed. Never claim live API verification when only static inspection was done.
+
+==================================================
+14. DOCUMENTATION UPDATES
+==================================================
+
+Update documentation after implementation.
+
+A. docs/stages/stage-08.md
+
+Create or update the Stage 8 specification and implementation report.
+
+Document:
+- Stage 8A Agents Dashboard.
+- Stage 8B Study Plan.
+- Stage 8C Learning Paths and Topic Subtree.
+- Exact endpoints used.
+- Request and response structures.
+- Components created.
+- Hooks created.
+- Services created.
+- Query keys.
+- Routes.
+- Preconditions.
+- Loading, error, empty, and success states.
+- Testing results.
+- Known limitations.
+
+B. docs/04-stage-map.md
+
+Update Stage 8 status.
+
+Mark Stage 8 done only when all three parts are implemented and verified to the extent possible.
+
+Update feature inventory:
+- F15 Agents Dashboard.
+- F16 Study Plan.
+- F17 Learning Path and Topic Subtree.
+
+Do not mark Stage 9 or Stage 10 as complete.
+
+C. docs/01-project-map.md
+
+Update the frontend feature inventory and shipped implementation details.
+
+D. docs/05-progress-log.md
+
+Append a new entry. Never delete or rewrite previous entries.
+
+Use this format:
+
+## Stage 8 (8A/8B/8C): Agents, Study Plan and Learning Paths
+date: YYYY-MM-DD
+
+Status: done | partial | blocked
+
+Files created:
+
+Files changed:
+
+What works (tested how):
+
+What was not finished and why:
+
+Decisions and API for later stages:
+
+Differences from the spec or backend:
+
+Lint and build result:
+
+E. docs/06-backend-issues.md
+
+Only update this file if a real contract mismatch, missing endpoint, or backend limitation is verified.
+
+Do not add speculative issues.
+
+==================================================
+15. IMPLEMENTATION ORDER
+==================================================
+
+Work in this exact order:
+
+PHASE 0 — DISCOVERY
+- Read documentation.
+- Inspect existing frontend patterns.
+- Verify backend contracts read-only.
+- Identify prerequisites.
+- Prepare a file-level implementation plan.
+- Report the plan before coding.
+
+PHASE 8A — AGENTS DASHBOARD
+- Build services.
+- Build query hooks and query keys.
+- Build dashboard components.
+- Build the course-scoped page and route if required.
+- Verify loading, empty, error, and success states.
+- Update the progress log.
+
+PHASE 8B — STUDY PLAN
+- Build services.
+- Build query hooks and mutations.
+- Build generation interface.
+- Build plan display.
+- Build completion tracking.
+- Verify invalidation and error handling.
+- Update the progress log.
+
+PHASE 8C — LEARNING PATHS
+- Add Learning Path and Topic Subtree actions to TopicDetailsPanel.
+- Build the required service and hooks.
+- Build the learning-path presentation.
+- Build the subtree presentation.
+- Verify navigation and hierarchy.
+- Update the progress log.
+
+FINAL PHASE — INTEGRATION
+- Verify all three parts work together.
+- Run lint.
+- Run build.
+- Check regressions.
+- Update all required documentation.
+- Report final status.
+
+Do not skip ahead.
+
+If a part is blocked by a missing endpoint or an undocumented contract:
+1. Stop that specific implementation.
+2. Verify the issue through read-only source inspection.
+3. Document the exact problem.
+4. Continue with independent Stage 8 work where possible.
+5. Mark Stage 8 partial rather than falsely marking it done.
+
+==================================================
+16. FINAL ACCEPTANCE CRITERIA
+==================================================
+
+Stage 8 is complete only when:
+
+AGENTS DASHBOARD
+[ ] Student can open the course Agents Dashboard.
+[ ] Real agent data is displayed.
+[ ] Alerts and reminders are handled.
+[ ] Next best topic is displayed where returned.
+[ ] Revision order is displayed correctly.
+[ ] Refresh works.
+[ ] Empty, error, and loading states work.
+[ ] Missing prerequisites are handled.
+
+STUDY PLAN
+[ ] Student can generate a study plan.
+[ ] AI generation uses the longer request timeout.
+[ ] Duplicate generation is prevented.
+[ ] Current plan is displayed.
+[ ] Plan items show their actual completion state.
+[ ] Student can mark supported items complete.
+[ ] UI refreshes after successful completion.
+[ ] Errors do not destroy existing plan data.
+
+LEARNING PATHS
+[ ] Learning Path action is available in the syllabus topic details.
+[ ] Backend-provided learning path is displayed in the correct order.
+[ ] Topic Subtree action is available.
+[ ] Subtree hierarchy is displayed correctly.
+[ ] Students can navigate to relevant topics.
+[ ] Existing syllabus functionality remains intact.
+
+QUALITY
+[ ] No backend files changed.
+[ ] No Python AI service files changed.
+[ ] No database changes.
+[ ] No Stage 9 implementation.
+[ ] No Stage 10 implementation.
+[ ] Lint passes without new errors.
+[ ] Build succeeds.
+[ ] Documentation is updated.
+[ ] Stage status accurately reflects completed work.
+
+==================================================
+17. FINAL REPORT FORMAT
+==================================================
+
+When finished, provide:
+
+1. STAGE 8 STATUS
+   - Done, partial, or blocked.
+   - Explain any incomplete parts.
+
+2. STAGE 8A — AGENTS DASHBOARD
+   - Features implemented.
+   - Endpoints used.
+   - Components and hooks created.
+
+3. STAGE 8B — STUDY PLAN
+   - Features implemented.
+   - Endpoints used.
+   - Completion tracking behavior.
+
+4. STAGE 8C — LEARNING PATHS
+   - Features implemented.
+   - Endpoints used.
+   - How BFS learning paths and DFS subtrees are displayed.
+
+5. FILES CREATED AND MODIFIED
+   - List actual paths.
+
+6. API VERIFICATION
+   - Confirm the exact contracts used.
+   - List any verified discrepancies.
+
+7. TEST RESULTS
+   - Lint.
+   - Build.
+   - Live API tests.
+   - Manual verification.
+   - Any tests not performed.
+
+8. DOCUMENTATION
+   - List updated documentation files.
+
+9. KNOWN LIMITATIONS
+   - Clearly explain anything incomplete or blocked.
+
+10. NEXT STAGE
+   - State that Stage 8 is complete or partial.
+   - Do not begin Stage 9.
+
+FINAL REMINDER:
+
+Build a polished, production-quality Stage 8 frontend using the existing CourseMind AI architecture.
+
+Backend and Python AI service are READ-ONLY.
+
+Do not guess API contracts.
+Do not fabricate AI data.
+Do not break completed stages.
+Do not implement future stages.
+
+Read docs/README.md first.
+Build Stage 8 only.

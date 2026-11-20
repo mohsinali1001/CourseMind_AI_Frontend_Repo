@@ -12,8 +12,8 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage 5 Topic insights
 - [x] Stage 6 AI chat with sources (Node backend route registered, D-01 resolved, UI complete)
 - [x] Stage 7 Practice
-- [ ] Stage 8 Agents dashboard, study plan, learning paths
-- [ ] Stage 9 Quiz duel
+- [x] Stage 8 Agents dashboard, study plan, learning paths
+- [x] Stage 9 Quiz duel
 - [ ] Stage 10 Dashboard integration, navigation, polish, tests
 
 ## Notes on splitting
@@ -47,10 +47,10 @@ Source tells you which backend provides the feature. "Node" features are databas
 | **F12** | Generate MCQ practice questions from a document and topic | AI | Built | 7 |
 | **F13** | Question bank listing | AI | Built | 7 |
 | **F14** | Practice session: start, answer, score, progress, summary | AI | Built | 7 |
-| **F15** | Agent dashboard: alerts, reminders, next best topic, revision order | AI | To build | 8 |
-| **F16** | Study plan: generate, view current, tick items done | AI | To build | 8 |
-| **F17** | Prerequisite learning path (BFS) and topic subtree (DFS) | AI | To build | 8 |
-| **F18** | Quiz duel (Tic-Tac-Toe against minimax AI) | AI | To build | 9 |
+| **F15** | Agent dashboard: alerts, reminders, next best topic, revision order | AI | Built | 8 |
+| **F16** | Study plan: generate, view current, tick items done | AI | Built | 8 |
+| **F17** | Prerequisite learning path (BFS) and topic subtree (DFS) | AI | Built | 8 |
+| **F18** | Quiz duel (Tic-Tac-Toe against minimax AI) | AI | Built | 9 |
 | **F19** | Global dashboard, navigation, polish, tests | Frontend | Partly built | 10 |
 
 

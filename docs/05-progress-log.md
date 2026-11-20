@@ -438,3 +438,81 @@ What works:
   - Fixed Bootstrap negative margin on question checkboxes (wrapped in .form-check with m-0 and 19px dimensions).
   - Increased spacing between question cards to gap-3 (1rem) and internal padding to p-3.5 p-md-4 with generous margins (mb-3, mb-3.5) eliminating cramped feeling.
   - Redesigned selection toolbar as dedicated card with balanced height, borders, and clear select count indicators.
+
+
+### Stage 8 Agents Dashboard, Study Plan & Learning Paths   date: 2026-11-21
+Status: done
+Files created:
+  src/features/study-plan/constants.js - STUDY_PLAN_STATUS, ALERT_TYPE, REMINDER_REASON, STUDY_VIEW_MODE, PLAN_GENERATE_TIMEOUT_MS (60s).
+  src/features/study-plan/schemas.js - completePlanItemSchema (item_id: uuid).
+  src/features/study-plan/services/studyPlan.service.js - getAgentDashboard, getCurrentPlan, generatePlan (60s timeout), completePlanItem.
+  src/features/study-plan/hooks/studyPlanKeys.js - TanStack Query keys factory.
+  src/features/study-plan/hooks/useAgentDashboard.js - Query hook for AI autonomous agents dashboard.
+  src/features/study-plan/hooks/useCurrentStudyPlan.js - Query hook for active study plan.
+  src/features/study-plan/hooks/useGenerateStudyPlan.js - Mutation hook for plan generation with cache invalidation.
+  src/features/study-plan/hooks/useCompletePlanItem.js - Mutation hook for ticking plan tasks completed.
+  src/features/study-plan/components/AgentAdvisorHeader.jsx - AI Study Advisor header with alert counter and manual refresh.
+  src/features/study-plan/components/AgentNextBestAction.jsx - Hero recommendation card powered by Utility Agent with score and direct practice link.
+  src/features/study-plan/components/AgentAlertsList.jsx - Simple Reflex agent alerts (weak topics, failing documents).
+  src/features/study-plan/components/AgentRemindersList.jsx - Model-Based reflex agent reminders (inactive topics, unpracticed history).
+  src/features/study-plan/components/AgentRevisionOrder.jsx - Greedy Best-First revision ranking list with utility meters.
+  src/features/study-plan/components/AgentDashboardSkeleton.jsx - Loading skeleton for advisor view.
+  src/features/study-plan/components/StudyPlanHeader.jsx - Goal-Based Study Plan header with progress bar and exam countdown.
+  src/features/study-plan/components/StudyPlanTimeline.jsx - Day-by-day agenda grouped by planned date, completion checkboxes, and topic joins.
+  src/features/study-plan/components/StudyPlanEmptyState.jsx - Preconditions check (future exam date, leaf topics) and generate action.
+  src/features/study-plan/components/StudyPlanSkeleton.jsx - Loading skeleton for study timeline.
+  src/features/study-plan/pages/StudyPlanPage.jsx - Main page with segmented view controls (Advisor / Schedule) and ConfirmDialog for regeneration.
+  src/features/syllabus/services/learningPath.service.js - getPrerequisitePath (BFS), getSyllabusSubtree (DFS).
+  src/features/syllabus/hooks/useLearningPath.js - usePrerequisitePath, useSyllabusSubtree query hooks.
+  src/features/syllabus/components/TopicLearningPathModal.jsx - BFS prerequisite learning sequence modal with numbered stepper and practice links.
+  src/features/syllabus/components/TopicSubtreeModal.jsx - DFS topic hierarchy subtree modal with depth indentation and unit practice links.
+  src/styles/_studyPlan.scss - Styles for cards, markers, steppers, and checklist items.
+Files modified:
+  src/features/syllabus/components/TopicDetailsPanel.jsx - Integrated AI Learning Paths & Subtree buttons and mounted Stage 8C modals.
+  src/app/router.jsx - Added COURSE_TAB.STUDY_PLAN to SHIPPED_TABS and mounted lazy StudyPlanPage route.
+  src/styles/main.scss - Imported _studyPlan.scss.
+  docs/04-stage-map.md - Marked Stage 8 done and features F15, F16, F17 as Built.
+What works:
+  - 100% Frontend-Only implementation adhering strictly to all API contracts and database structures.
+  - Stage 8A (Agent Advisor): Simple Reflex alerts, Model-Based reminders, Utility-Based next action hero, and Greedy Best-First revision order.
+  - Stage 8B (Study Plan): Goal-based generation with 60s timeout, future exam date & leaf topics validation, daily timeline grouping, instant task completion checkbox persistence, and regeneration confirmation modal.
+  - Stage 8C (Learning Paths & Subtree): BFS prerequisite path stepper and DFS topic descendant subtree directly accessible from syllabus TopicDetailsPanel.
+  - oxlint: 0 errors.
+  - vite build: Passed cleanly (StudyPlanPage chunk 33.43 kB emitted).
+
+
+### Stage 9 Quiz Duel (Tic-Tac-Toe against Minimax AI)   date: 2026-11-21
+Status: done
+Files created:
+  src/features/quiz-duel/constants.js - PLAYER_SYMBOL (X/O/''), GAME_STATUS, GAME_WINNER, AI_ALGORITHM_NAME ('Minimax with Alpha-Beta Pruning'), BOARD_CELLS_COUNT (9), WINNING_LINES.
+  src/features/quiz-duel/schemas.js - Zod schemas for starting duel and submitting move.
+  src/features/quiz-duel/services/quizDuel.service.js - startDuel (POST /courses/:id/ai/quiz-duel/start), submitAnswer (POST /courses/:id/ai/quiz-duel/answer).
+  src/features/quiz-duel/hooks/quizDuelKeys.js - TanStack Query keys factory.
+  src/features/quiz-duel/hooks/useStartQuizDuel.js - Mutation hook to start duel with error translation.
+  src/features/quiz-duel/hooks/useSubmitQuizDuelAnswer.js - Mutation hook to answer question and trigger player & Minimax AI moves.
+  src/features/quiz-duel/hooks/useQuizDuelSession.js - Custom hook managing state machine, move execution, target cell selection, and sessionStorage synchronization.
+  src/features/quiz-duel/components/QuizDuelHeader.jsx - Header banner with Minimax badge, active topic pill, and Exit / Play Again actions.
+  src/features/quiz-duel/components/QuizDuelScoreboard.jsx - Match scoreboard displaying Student (X) vs Minimax AI (O) claimed cell counts, turn number, and algorithm badge.
+  src/features/quiz-duel/components/QuizDuelCell.jsx - Interactive 3x3 board cell button with coordinate indicator, occupied symbols, selected target pill, and winning line animation.
+  src/features/quiz-duel/components/QuizDuelBoard.jsx - 3x3 Tic-Tac-Toe grid arena, winning line detector, and visual legend.
+  src/features/quiz-duel/components/QuizDuelQuestionPanel.jsx - Active academic MCQ question panel with two-step indicators (Pick cell -> Choose option), option radio cards, confirm move action, and move feedback banner (is_correct, explanation, AI countermove).
+  src/features/quiz-duel/components/QuizDuelSetup.jsx - Match setup screen with syllabus topic selector (TopicSelect), rules of play guide, and MCQ precondition warning.
+  src/features/quiz-duel/components/QuizDuelResults.jsx - Game conclusion screen with outcome banner (Victory / Defeat / Draw), performance stats, and Play Again / Practice actions.
+  src/features/quiz-duel/components/QuizDuelSkeleton.jsx - Bootstrap placeholder loading skeleton for duel arena.
+  src/features/quiz-duel/pages/QuizDuelPage.jsx - Master workspace orchestrating Setup, In-Progress, and Completed screens, plus ConfirmDialog on abandonment.
+  src/styles/_quizDuel.scss - SCSS styling for 3x3 responsive grid, cell states, X/O typography, and winning pulse animations.
+Files modified:
+  src/app/router.jsx - Added COURSE_TAB.QUIZ_DUEL to SHIPPED_TABS and mounted lazy QuizDuelPage route.
+  src/styles/main.scss - Appended @import 'quizDuel'.
+  docs/01-project-map.md - Marked Quiz duel as Built.
+  docs/04-stage-map.md - Marked Stage 9 done and F18 as Built.
+What works:
+  - 100% Frontend-Only implementation adhering strictly to existing backend API contracts and Minimax engine.
+  - Backend is the sole authoritative engine for Minimax moves, board state, answer evaluation, and victory conditions.
+  - Setup flow validates syllabus topics and alerts student if practice MCQs need to be generated first.
+  - Turn flow enforces selection of an unoccupied target cell + answer option before allowing submission.
+  - Accurate feedback banner displaying academic explanation and AI's Minimax response with square index.
+  - Winning line calculation visually highlights the 3-in-a-row alignment on the final board.
+  - Robust sessionStorage persistence for recovery across page refreshes during an active duel.
+  - oxlint: 0 warnings, 0 errors across all 16 files in src/features/quiz-duel.
+  - vite build: Passed cleanly in 8.31s (QuizDuelPage chunk 37.13 kB emitted).

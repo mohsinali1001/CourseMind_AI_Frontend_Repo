@@ -1,0 +1,78 @@
+// Study Plan & Autonomous Agents Styles (Stage 8)
+
+.study-plan-workspace {
+    animation: fadeIn 0.25s ease-in-out;
+}
+
+.study-plan-workspace-header {
+    border: 1px solid var(--cm-border, #e2e8f0) !important;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.study-plan-empty-card {
+    border: 1px solid var(--cm-border, #e2e8f0);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+
+    .rounded-3 {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+        }
+    }
+}
+
+.next-best-action-card {
+    background: #ffffff;
+    border: 1px solid rgba(99, 102, 241, 0.2) !important;
+    box-shadow: 0 4px 18px rgba(99, 102, 241, 0.06) !important;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--cm-gradient, linear-gradient(135deg, #6366f1 0%, #a855f7 100%));
+    }
+}
+
+.study-plan-timeline {
+    .form-check-input {
+        cursor: pointer;
+        border-color: #cbd5e1;
+        transition: all 0.2s ease;
+
+        &:checked {
+            background-color: var(--bs-primary);
+            border-color: var(--bs-primary);
+        }
+    }
+
+    .hover-border-primary:hover {
+        border-color: rgba(99, 102, 241, 0.4) !important;
+    }
+}
+
+.learning-path-stepper {
+    .border-start-dashed {
+        border-left: 2px dashed rgba(99, 102, 241, 0.3);
+        margin-left: -16px;
+        padding-left: 28px;
+    }
+
+    .learning-path-marker {
+        z-index: 2;
+        transition: all 0.2s ease;
+    }
+}
+
+.topic-subtree-list {
+    .hover-shadow-xs:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        border-color: rgba(99, 102, 241, 0.3) !important;
+    }
+}

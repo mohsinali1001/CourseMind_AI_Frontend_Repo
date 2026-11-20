@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import Button from '@/components/ui/Button';
 import TopicPrerequisites from './TopicPrerequisites';
+import TopicLearningPathModal from './TopicLearningPathModal';
+import TopicSubtreeModal from './TopicSubtreeModal';
 import { useToggleReviewed } from '../hooks/useTopicMutations';
 
 /**
@@ -21,6 +24,8 @@ export default function TopicDetailsPanel({
     onEdit,
     onDelete,
 }) {
+    const [isLearningPathOpen, setIsLearningPathOpen] = useState(false);
+    const [isSubtreeOpen, setIsSubtreeOpen] = useState(false);
     const toggleReviewed = useToggleReviewed(courseId);
 
     if (!topic) {
@@ -216,6 +221,54 @@ export default function TopicDetailsPanel({
                     </dl>
                 </section>
 
+                {/* AI Learning Tools (Stage 8C) */}
+                <section className="mb-4">
+                    <div className="label-sm text-muted mb-2 d-flex align-items-center justify-content-between">
+                        <span>Learning Paths & Subtree</span>
+                        <span className="badge badge-soft-primary text-2xs rounded-pill px-2 py-0.5">
+                            <i className="bi bi-stars me-1" aria-hidden="true" />
+                            AI Agents
+                        </span>
+                    </div>
+                    <div className="d-flex flex-column gap-2">
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-white border border-light-subtle d-flex align-items-center justify-content-between text-start p-2.5 rounded-3 shadow-2xs hover-shadow-xs transition-all w-100"
+                            onClick={() => setIsLearningPathOpen(true)}
+                            title="View prerequisite learning path computed by Breadth-First Search"
+                        >
+                            <div className="d-flex align-items-center gap-2.5">
+                                <span className="badge badge-soft-primary rounded-circle p-1.5 d-inline-flex align-items-center justify-content-center" style={{ width: 28, height: 28 }}>
+                                    <i className="bi bi-signpost-2 text-primary" aria-hidden="true" />
+                                </span>
+                                <div>
+                                    <span className="fw-semibold text-dark text-xs d-block">Prerequisite Path (BFS)</span>
+                                    <span className="text-secondary text-2xs">Foundational sequence to master this topic</span>
+                                </div>
+                            </div>
+                            <i className="bi bi-chevron-right text-muted text-xs" aria-hidden="true" />
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-white border border-light-subtle d-flex align-items-center justify-content-between text-start p-2.5 rounded-3 shadow-2xs hover-shadow-xs transition-all w-100"
+                            onClick={() => setIsSubtreeOpen(true)}
+                            title="View entire descendant topic subtree computed by Depth-First Search"
+                        >
+                            <div className="d-flex align-items-center gap-2.5">
+                                <span className="badge badge-soft-info rounded-circle p-1.5 d-inline-flex align-items-center justify-content-center" style={{ width: 28, height: 28 }}>
+                                    <i className="bi bi-diagram-3 text-info" aria-hidden="true" />
+                                </span>
+                                <div>
+                                    <span className="fw-semibold text-dark text-xs d-block">Topic Subtree (DFS)</span>
+                                    <span className="text-secondary text-2xs">Full unit hierarchy and sub-topics</span>
+                                </div>
+                            </div>
+                            <i className="bi bi-chevron-right text-muted text-xs" aria-hidden="true" />
+                        </button>
+                    </div>
+                </section>
+
                 {/* Prerequisites */}
                 <section>
                     <div className="label-sm text-muted mb-2">Prerequisites</div>
@@ -227,6 +280,20 @@ export default function TopicDetailsPanel({
                     />
                 </section>
             </div>
+
+            {/* Stage 8C Modals */}
+            <TopicLearningPathModal
+                show={isLearningPathOpen}
+                onHide={() => setIsLearningPathOpen(false)}
+                courseId={courseId}
+                topic={topic}
+            />
+            <TopicSubtreeModal
+                show={isSubtreeOpen}
+                onHide={() => setIsSubtreeOpen(false)}
+                courseId={courseId}
+                topic={topic}
+            />
         </div>
     );
 }

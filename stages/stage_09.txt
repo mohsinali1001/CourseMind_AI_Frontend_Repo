@@ -1,0 +1,826 @@
+
+You are working on CourseMind AI, an AI-powered exam preparation platform for university students.
+
+Your task is to implement **STAGE 9 — QUIZ DUEL (Tic-Tac-Toe against Minimax AI)** in the existing React frontend.
+
+Stages 0–8 are complete. Stage 9 is the only implementation scope for this task.
+
+The final user experience should allow a student to play a Tic-Tac-Toe-style quiz game against an AI opponent. Students answer MCQs to claim board cells, while the AI uses the backend's Minimax algorithm to make its moves.
+
+==================================================
+1. ABSOLUTE RULES — READ BEFORE CODING
+==================================================
+
+**FRONTEND ONLY.**
+
+You may modify files inside the frontend codebase only.
+
+You MUST NOT:
+- Modify the Node/Express backend.
+- Modify the Python/FastAPI AI service.
+- Modify database schemas, migrations, SQL views, or Supabase configuration.
+- Modify backend validation schemas or API controllers.
+- Add new backend endpoints.
+- Change existing API request or response contracts.
+- Reimplement the AI opponent or Minimax algorithm in JavaScript.
+- Add mock API responses or fake game results.
+- Change existing completed Stage 0–8 functionality unless a small, necessary frontend integration fix is required.
+
+The backend and AI service are READ-ONLY reference sources. You may inspect their routes, controllers, schemas, and service implementations to understand the existing API contract. Do not edit them.
+
+Do not install unnecessary dependencies. Reuse the packages already installed.
+
+Do not start Stage 10 work. Do not redesign the global dashboard, navigation, or unrelated screens.
+
+If an API capability is missing or the documented contract does not support a requested interaction, do not invent an endpoint or silently work around the limitation. Document the issue and stop that part safely.
+
+==================================================
+2. FIRST: READ PROJECT DOCUMENTATION
+==================================================
+
+Before writing code, inspect the existing documentation.
+
+Read:
+
+- docs/README.md
+- docs/00-rules.md
+- docs/01-project-map.md
+- docs/02-api-contract.md
+- docs/03-design-guide.md
+- docs/04-stage-map.md
+- docs/05-progress-log.md
+- docs/06-backend-issues.md
+- docs/07-frontend-audit.md
+- docs/stages/stage-07.md
+- docs/stages/stage-08.md
+- docs/stages/stage-09.md, if it already exists
+- docs/reference/DESIGN.md, if present
+
+If the repository root is the frontend directory, use the corresponding documentation paths there.
+
+Pay particular attention to:
+- The Stage 9 specification.
+- The existing Quiz Duel API contract.
+- The exact request and response schemas.
+- The existing Minimax implementation.
+- Game state and move validation.
+- Whether the backend manages game sessions or expects the frontend to maintain state.
+- How the backend reports wins, losses, draws, and invalid moves.
+- Whether the game uses practice questions or a separate question-generation flow.
+
+Do not assume an endpoint exists merely because it is mentioned in the product roadmap.
+
+==================================================
+3. INSPECT THE EXISTING IMPLEMENTATION
+==================================================
+
+Inspect the frontend architecture and reuse existing conventions.
+
+Frontend stack:
+- React 19
+- Vite 8
+- React Router 7
+- TanStack Query 5
+- Axios through src/services/apiClient.js
+- React Hook Form and Zod
+- Bootstrap 5 and react-bootstrap
+- Bootstrap Icons
+- SCSS
+- react-hot-toast
+- Plus Jakarta Sans
+
+Inspect these existing files and patterns:
+
+Routing:
+- src/app/router.jsx
+- src/constants/routes.js
+- src/constants/courseTabs.js
+
+Shared services:
+- src/services/apiClient.js
+- src/services/queryClient.js
+- src/services/polling.js
+
+Practice feature:
+- src/features/practice/constants.js
+- src/features/practice/schemas.js
+- src/features/practice/services/practice.service.js
+- src/features/practice/hooks/practiceKeys.js
+- src/features/practice/hooks/usePracticeQuestions.js
+- src/features/practice/hooks/usePracticeSessionState.js
+- src/features/practice/hooks/useStartPracticeSession.js
+- src/features/practice/hooks/useSubmitAttempt.js
+- src/features/practice/components/PracticeHeader.jsx
+- src/features/practice/components/PracticeQuestionCard.jsx
+- src/features/practice/components/PracticeSessionResults.jsx
+- src/features/practice/pages/PracticePage.jsx
+- src/styles/_practice.scss
+
+Other reusable patterns:
+- src/features/study-plan/
+- src/features/syllabus/
+- src/features/analytics/
+- src/features/ai-assistant/
+- src/components/ui/
+- src/components/shared/
+
+Inspect the actual project before deciding which components to reuse.
+
+Reuse existing:
+- ErrorState
+- EmptyState
+- ConfirmDialog
+- Loading skeleton conventions
+- Toast notifications
+- Course workspace layout
+- Course-scoped route conventions
+- Query key conventions
+- Error handling helpers
+- Existing API response unwrapping helpers
+
+Do not create duplicate shared components when a suitable component already exists.
+
+==================================================
+4. VERIFY THE QUIZ DUEL API CONTRACT
+==================================================
+
+This is a mandatory investigation phase.
+
+Read the Quiz Duel section in docs/02-api-contract.md.
+
+Then inspect the corresponding Node backend routes, controllers, validation schemas, and services in READ-ONLY mode.
+
+Also inspect the corresponding Python AI service routes, schemas, and Minimax/game implementation in READ-ONLY mode.
+
+Identify the exact API contract for:
+
+1. Starting a new game.
+2. Retrieving or initializing the game board.
+3. Submitting a student's answer.
+4. Requesting or receiving the AI opponent's move.
+5. Determining whether the game has ended.
+6. Determining the winner or whether the result is a draw.
+7. Obtaining the question associated with a board cell.
+8. Obtaining the correct answer and explanation after submission.
+9. Handling invalid moves or occupied cells.
+10. Handling completed games and duplicate submissions.
+
+For every endpoint, record:
+
+- HTTP method.
+- Exact URL.
+- Required request body.
+- Optional request fields.
+- Response structure.
+- Validation constraints.
+- Error responses.
+- Whether the endpoint is Node-backed or AI-backed.
+- Whether the backend performs the Minimax decision.
+
+Inspect the real validation schemas. Do not rely exclusively on documentation if the implementation provides more precise details.
+
+**Important:** Do not invent request fields, response fields, endpoint names, or game rules.
+
+If the API has a combined operation that handles the player's answer and AI response, use that operation exactly as designed.
+
+If the API separates these operations, follow the documented sequence.
+
+If the backend automatically performs the AI move after a correct or incorrect answer, do not trigger a second AI move from the frontend.
+
+If the API returns the next question, use that question. Do not generate a replacement question independently.
+
+If the API does not support a feature described in the design, record it in docs/06-backend-issues.md only when the mismatch is verified.
+
+Do not modify the backend to fix a missing capability.
+
+==================================================
+5. STAGE 9 FUNCTIONAL REQUIREMENTS
+==================================================
+
+Build a polished, course-scoped Quiz Duel experience.
+
+The intended experience:
+
+- The student opens Quiz Duel from the appropriate course workspace location.
+- The student starts a new game.
+- The game displays a Tic-Tac-Toe board.
+- The student competes against the AI opponent.
+- A question must be answered to claim a board cell, according to the actual backend game rules.
+- The AI makes its move using the existing backend Minimax implementation.
+- The board updates after each accepted move.
+- The game ends when the backend reports a win, loss, or draw.
+- The student sees a clear result screen and can start another game.
+
+The backend remains authoritative for:
+- Question selection.
+- Correctness evaluation.
+- Board state.
+- Valid and invalid moves.
+- AI moves.
+- Minimax decisions.
+- Game outcome.
+- Final score or result.
+
+Never calculate or override authoritative game outcomes in the frontend.
+
+==================================================
+6. IMPLEMENTATION ARCHITECTURE
+==================================================
+
+Use the existing feature architecture.
+
+Create or complete:
+
+src/features/quiz-duel/
+  components/
+  hooks/
+  services/
+  pages/
+  schemas.js
+  constants.js
+
+Suggested files, adapt as needed:
+
+- constants.js
+- schemas.js
+- services/quizDuel.service.js
+- hooks/quizDuelKeys.js
+- hooks/useStartQuizDuel.js
+- hooks/useQuizDuelGame.js
+- hooks/useSubmitQuizDuelMove.js
+- hooks/useQuizDuelState.js
+- components/QuizDuelHeader.jsx
+- components/QuizDuelSetup.jsx
+- components/QuizDuelBoard.jsx
+- components/QuizDuelCell.jsx
+- components/QuizDuelQuestionModal.jsx
+- components/QuizDuelScoreboard.jsx
+- components/QuizDuelTurnIndicator.jsx
+- components/QuizDuelResults.jsx
+- components/QuizDuelSkeleton.jsx
+- pages/QuizDuelPage.jsx
+
+These are suggested names, not mandatory. Follow existing conventions where appropriate.
+
+**Service layer**
+- Axios calls only.
+- Use src/services/apiClient.js.
+- Use existing response unwrapping helpers.
+- Return the same response-data structure used by other feature services.
+- Never put React state or UI logic in the service.
+
+**Hooks**
+- Use TanStack Query for server state.
+- Use mutations for game-changing operations.
+- Create a quizDuelKeys query-key factory.
+- Keep query keys course-scoped if the API is course-scoped.
+- Invalidate only the affected queries.
+- Prevent duplicate move submissions.
+- Handle pending, success, and error states.
+- Do not create unnecessary polling if the backend returns the updated board directly.
+
+**Schemas**
+- Use Zod to mirror the actual backend validation rules.
+- Do not invent validation rules.
+- Do not send undocumented fields.
+- Ensure UUIDs, enum values, and request constraints match the backend.
+
+**Page**
+- QuizDuelPage.jsx should orchestrate the feature.
+- Keep board, question, scoreboard, and result UI in separate components.
+- Keep server state separate from temporary UI state.
+
+==================================================
+7. GAME SETUP EXPERIENCE
+==================================================
+
+Create a clear game setup state before a game begins.
+
+Inspect the backend contract to determine what setup options are actually supported.
+
+Possible options, ONLY if supported:
+- Topic selection.
+- Difficulty selection.
+- Number of questions or game configuration.
+- Selecting from the existing question bank.
+
+Reuse the existing TopicSelect component if topic selection is supported.
+
+Reuse the existing course topics hook rather than creating another topic-fetching implementation.
+
+If the game requires practice questions, use the existing Practice feature's question bank only if the backend contract explicitly supports that workflow.
+
+Do not assume the Quiz Duel endpoint accepts practice question IDs.
+
+If the backend initializes the question sequence itself, let it do so.
+
+The setup screen must:
+- Explain the rules briefly.
+- Explain how answering questions claims cells.
+- Explain that the opponent is AI-controlled.
+- Show available configuration options.
+- Disable the start button while starting.
+- Show an understandable error if initialization fails.
+
+Do not show configuration controls that the backend does not support.
+
+==================================================
+8. TIC-TAC-TOE BOARD EXPERIENCE
+==================================================
+
+Build an attractive, responsive 3×3 game board.
+
+Requirements:
+
+- Nine clearly separated cells.
+- Distinct visual representation for the player and AI symbols.
+- Clear occupied-cell and empty-cell states.
+- Clear active-turn indication.
+- Clear game-over state.
+- Smooth but restrained interaction transitions.
+- Keyboard-accessible controls.
+- Accessible labels for cells.
+- Visible focus states.
+- Responsive sizing on desktop, tablet, and mobile.
+
+The board must always render the authoritative board state returned by the backend.
+
+Do not:
+- Let the student claim an occupied cell.
+- Allow a move after the game has ended.
+- Let the student submit multiple moves simultaneously.
+- Assume that a click alone constitutes a valid move.
+- Locally invent an AI move.
+- Apply optimistic board changes that could contradict the backend.
+
+If the backend requires the student to choose a cell before receiving a question, follow that exact sequence.
+
+If the backend returns a question first and requires the student to answer before claiming a cell, follow that sequence instead.
+
+If the backend determines the cell automatically, do not introduce a manual cell-selection interaction.
+
+The real API contract decides the interaction.
+
+==================================================
+9. QUESTION AND ANSWER EXPERIENCE
+==================================================
+
+Build a clean question interaction UI.
+
+Display only the fields returned by the backend, such as:
+
+- Question text.
+- Available answer options.
+- Question number, if provided.
+- Difficulty or topic, if provided.
+- Remaining time, if provided by the API.
+
+Answer choices should be easy to read and select.
+
+Requirements:
+- Clearly distinguish the selected answer.
+- Disable answer controls while submission is pending.
+- Prevent duplicate submissions.
+- Show feedback only when the backend permits it.
+- Display correct/incorrect feedback based on the actual response.
+- Display the explanation if the backend returns one.
+- Display the resulting board state after the backend confirms the move.
+- Handle invalid or expired questions gracefully.
+
+**Answer security:**
+
+Never expose the correct answer before the student submits an answer unless the backend explicitly returns it as part of a contract that is intended for pre-submission display.
+
+Do not inspect hidden response fields or infer answers from client-side data.
+
+Do not locally score answers.
+
+Do not locally decide whether a correct answer grants a cell unless the backend contract explicitly delegates that decision to the frontend.
+
+==================================================
+10. AI OPPONENT EXPERIENCE
+==================================================
+
+The AI opponent is powered by the existing backend Minimax algorithm.
+
+The frontend must only display the backend's decision.
+
+Provide an appropriate visual state while the AI is thinking:
+
+- Disable player interaction during the AI turn.
+- Show a subtle thinking indicator.
+- Show a clear "AI is thinking..." or equivalent status.
+- Prevent duplicate requests.
+- Update the board only when the backend confirms the AI move.
+
+Do not run Minimax in JavaScript.
+
+Do not create a fake delay to simulate AI thinking.
+
+Do not claim the AI is thinking if the backend has already completed the operation.
+
+Use actual request pending state or the server-provided game state.
+
+If the backend returns the player's move and AI move together, show a short transition only if it does not misrepresent the actual state.
+
+If the AI request fails:
+- Preserve the last confirmed board state.
+- Show an understandable error.
+- Offer retry only if retrying is safe under the API's idempotency and game-state rules.
+- Never blindly resubmit a move that may already have been accepted.
+
+==================================================
+11. GAME STATE AND SESSION SAFETY
+==================================================
+
+Inspect the backend to determine whether game sessions can be retrieved, resumed, or listed.
+
+Do not invent a resume endpoint.
+
+If the backend does not support game recovery:
+- Keep the active game state in frontend memory.
+- If appropriate, persist only the minimum safe state in sessionStorage.
+- Do not assume a stored local board is authoritative.
+- Do not restore an old game by fabricating server state.
+- Warn the user before leaving an active game.
+- Warn the user before refreshing or closing the page if doing so would lose the game.
+- Clearly explain that an unfinished game may not be recoverable if the backend does not support resumption.
+
+If the backend supports retrieval or resumption, use the actual endpoint and schema.
+
+Handle:
+- Starting a new game while another game is active.
+- Exiting a game.
+- Browser refresh.
+- Network failure during a move.
+- Duplicate submission.
+- Game already completed.
+- Invalid or stale game state.
+
+Use the existing ConfirmDialog where appropriate.
+
+Avoid adding complicated custom navigation-blocking logic if the project already has a standard pattern.
+
+==================================================
+12. GAME RESULTS EXPERIENCE
+==================================================
+
+When the backend reports a completed game, display a dedicated result state.
+
+Show only result data that the API actually returns.
+
+Possible information, if supported:
+- Win, loss, or draw.
+- Player and AI final board.
+- Number of questions answered.
+- Correct answers.
+- Incorrect answers.
+- Final score.
+- Game duration.
+- Topic or difficulty.
+
+Provide:
+- A clear result heading.
+- A visual final board.
+- A short result explanation.
+- A Play Again action.
+- A safe way to return to the course workspace.
+
+Do not calculate a score from assumptions.
+
+Do not invent statistics.
+
+Do not present an unfinished game as completed.
+
+When Play Again is selected:
+- Follow the real start-game API flow.
+- Reset temporary UI state.
+- Do not accidentally reuse an old game ID.
+- Ensure stale game data is not displayed.
+
+==================================================
+13. DESIGN AND VISUAL QUALITY
+==================================================
+
+The Quiz Duel UI must look like a polished feature of the existing CourseMind AI application.
+
+Study the design patterns in:
+- PracticePage and its components.
+- Stage 5 Topic Insights.
+- Stage 6 AI Chat.
+- Stage 8 Study Plan.
+- Existing course workspace tabs and headers.
+
+Use:
+- Existing SCSS design tokens.
+- Existing spacing and typography conventions.
+- Existing buttons, badges, cards, and modal patterns.
+- Bootstrap Icons.
+- Plus Jakarta Sans.
+- Responsive Bootstrap layouts.
+
+Create:
+
+src/styles/_quizDuel.scss
+
+Import it in:
+
+src/styles/main.scss
+
+Follow the existing SCSS organization and naming conventions.
+
+Design direction:
+- Academic SaaS product.
+- Clean and modern.
+- Clear visual hierarchy.
+- Balanced spacing.
+- Consistent card surfaces.
+- Strong readability.
+- Subtle game-inspired visual details without making the feature look childish.
+- Responsive layout.
+
+The board should be the visual centerpiece.
+
+Do not use emoji as the primary game symbols.
+
+Use clear X and O symbols with distinct, accessible styling.
+
+Do not introduce an entirely new design system.
+
+==================================================
+14. ROUTING AND COURSE WORKSPACE INTEGRATION
+==================================================
+
+Inspect the existing route architecture before adding a route.
+
+Use the existing course-scoped routing convention.
+
+The likely location is a course-scoped Quiz Duel route, but verify the existing route structure before implementing it.
+
+Requirements:
+- Lazy-load the page where the router convention supports it.
+- Use the existing route constants.
+- Reuse course workspace layout and course context.
+- Preserve authentication and protected-route behavior.
+- Do not break existing course tabs.
+- Add the Quiz Duel tab or navigation entry only if it belongs in the existing course navigation and is consistent with the Stage 9 specification.
+
+Do not start Stage 10 global navigation or dashboard integration.
+
+Only make the minimum routing/navigation changes needed to expose Quiz Duel within its intended course workspace.
+
+==================================================
+15. LOADING, ERROR, EMPTY AND SUCCESS STATES
+==================================================
+
+Every relevant screen and asynchronous interaction must handle its states.
+
+Loading:
+- Game initialization skeleton or loader.
+- Question loading state.
+- AI thinking state.
+- Move submission state.
+- Result loading state, if applicable.
+
+Error:
+- Use the existing ErrorState and error helpers.
+- Provide retry only when retry is safe.
+- Display request_id when available.
+- Handle 400, 404, 409, 422, 503, timeout, and network errors according to the actual API behavior.
+- Do not expose raw stack traces or internal server messages.
+
+Empty:
+- Explain when no eligible questions or topics are available.
+- Provide a useful link to the relevant course feature if appropriate.
+- Do not create a fake game when prerequisites are missing.
+
+Success:
+- Render the confirmed board.
+- Render the confirmed question.
+- Render the confirmed result.
+
+Check prerequisites before starting a game if required by the actual backend contract.
+
+Reuse existing hooks for documents, topics, and practice questions wherever relevant.
+
+==================================================
+16. CODE QUALITY AND PERFORMANCE
+==================================================
+
+Follow existing project conventions.
+
+Requirements:
+- No unnecessary dependencies.
+- No duplicate API clients.
+- No duplicate topic-fetching logic.
+- No direct fetch calls when apiClient.js should be used.
+- No API calls inside presentational components.
+- No business logic hidden inside JSX.
+- No broad query invalidation.
+- No hardcoded backend URLs.
+- No mock data in production code.
+- No unnecessary global state.
+- No console.log debugging left behind.
+- No dead components or unused imports.
+- Avoid unnecessary re-renders.
+- Keep components reasonably focused.
+
+Use the existing error utilities and toast conventions.
+
+Use an appropriate request timeout if the verified AI endpoint can exceed the shared 20-second default. Apply a longer timeout only to the relevant request, not globally.
+
+Do not change the global Axios timeout.
+
+==================================================
+17. TESTING AND VERIFICATION
+==================================================
+
+After implementation:
+
+1. Run frontend lint:
+   npm run lint
+
+2. If the project uses targeted Oxlint commands, also lint the new feature directory.
+
+3. Run frontend build:
+   npm run build
+
+4. Fix errors introduced by this stage.
+
+5. Review the browser experience at:
+   - Desktop width.
+   - Tablet width.
+   - Mobile width.
+
+6. If a live backend is available, test the actual game flow:
+   - Start a game.
+   - Receive a question.
+   - Submit an answer.
+   - Verify the board update.
+   - Verify the AI move.
+   - Continue until win, loss, or draw.
+   - Start another game.
+   - Test invalid moves.
+   - Test network failure and retry behavior.
+
+7. If live backend testing is unavailable, explicitly state that the feature was verified against the documented contract but not exercised against a live backend.
+
+8. Do not run tests that modify backend or AI-service files.
+
+9. Do not change backend tests or Python tests.
+
+10. Confirm that existing Stage 0–8 routes and features still build.
+
+==================================================
+18. DOCUMENTATION UPDATES
+==================================================
+
+After implementation, update the project documentation.
+
+Create or update:
+
+docs/stages/stage-09.md
+
+Document:
+- Feature overview.
+- Exact API endpoints used.
+- Exact request and response contracts.
+- Game lifecycle.
+- Board state handling.
+- Question submission flow.
+- AI move flow.
+- Result handling.
+- Error handling.
+- Session recovery limitations.
+- Files created and changed.
+- Testing results.
+- Any verified API differences.
+
+Update:
+
+docs/04-stage-map.md
+- Mark Stage 9 done only if the entire stage is implemented and verified to the extent possible.
+- Mark F18 as Built only when the feature is actually complete.
+
+Update:
+
+docs/01-project-map.md
+- Reflect the actual Quiz Duel implementation status.
+
+Update:
+
+docs/05-progress-log.md
+- Append a new Stage 9 entry.
+- Never delete or rewrite previous progress entries.
+
+Use the existing progress log template:
+
+## Stage 9: Quiz Duel — Tic-Tac-Toe against Minimax AI   date: YYYY-MM-DD
+Status: done | partial | blocked
+
+Files created:
+Files changed:
+
+What works (tested how):
+
+What was not finished and why:
+
+Decisions and API for later stages:
+
+Differences from the spec or backend (also copied to 06-backend-issues.md):
+
+Lint and build result:
+
+Update docs/06-backend-issues.md only if you discover a real, verified backend/API mismatch. Do not add speculative issues.
+
+If the stage is only partially complete, mark it partial and explain exactly what remains.
+
+==================================================
+19. IMPLEMENTATION ORDER
+==================================================
+
+Work in this order. Do not skip the investigation phase.
+
+PHASE A — Contract and architecture audit
+- Read documentation.
+- Inspect backend and AI service read-only.
+- Verify all Quiz Duel endpoints and schemas.
+- Inspect the existing frontend patterns.
+- Write down the verified game lifecycle before coding.
+
+PHASE B — API integration
+- Create feature constants and Zod schemas.
+- Create quizDuel.service.js.
+- Create quizDuelKeys.js.
+- Create the required TanStack Query hooks.
+- Verify request and response handling.
+
+PHASE C — Game setup
+- Build the setup screen using only supported options.
+- Implement game initialization.
+- Handle loading, empty, and error states.
+
+PHASE D — Game interface
+- Build the 3×3 board.
+- Build the player and AI indicators.
+- Build the question interaction.
+- Implement the exact backend move sequence.
+- Display confirmed board updates.
+- Prevent duplicate submissions.
+
+PHASE E — Game completion
+- Build the results screen.
+- Implement Play Again.
+- Implement safe exit behavior.
+- Handle game-over and network-failure states.
+
+PHASE F — Integration and polish
+- Add the course-scoped route.
+- Add only the necessary course navigation integration.
+- Implement responsive SCSS.
+- Verify accessibility and visual consistency.
+
+PHASE G — Testing and documentation
+- Run lint.
+- Run build.
+- Test the real game flow if backend availability permits.
+- Update all required documentation.
+- Append the Stage 9 progress entry.
+
+==================================================
+20. FINAL REPORT
+==================================================
+
+At the end, provide a concise but complete report containing:
+
+1. Stage 9 completion status.
+2. Features implemented.
+3. Exact API endpoints integrated.
+4. Files created.
+5. Files modified.
+6. Game flow and state-management decisions.
+7. Backend and AI-service modification confirmation:
+   - Node backend: untouched.
+   - Python AI service: untouched.
+   - Database: untouched.
+8. Lint result.
+9. Build result.
+10. Live backend testing result.
+11. Known limitations or unresolved issues.
+12. Documentation updated.
+
+Do not claim the stage is complete if core game functionality is missing.
+
+Do not mark Stage 9 done until the entire user-facing Quiz Duel flow is implemented.
+
+Do not begin Stage 10.
+
+==================================================
+FINAL PRIORITY
+==================================================
+
+Build a reliable, polished Quiz Duel experience using the existing backend Minimax implementation.
+
+The backend is the source of truth for the game. The frontend is responsible for presenting the board, questions, interactions, feedback, and results.
+
+**Inspect first. Verify the API. Implement only the frontend. Test honestly. Document everything.**

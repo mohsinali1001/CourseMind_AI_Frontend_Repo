@@ -1,0 +1,146 @@
+// ==========================================================================
+// Quiz Duel — Tic-Tac-Toe against Minimax AI (Stage 9)
+// ==========================================================================
+
+.quiz-duel-header {
+    background: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+}
+
+.quiz-duel-scoreboard {
+    background: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+}
+
+.quiz-duel-player-avatar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.quiz-duel-grid-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.quiz-duel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+
+    @media (max-width: 576px) {
+        gap: 8px;
+        max-width: 320px;
+    }
+}
+
+.quiz-duel-cell {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border-radius: 16px;
+    border: 2px solid #e2e8f0;
+    background-color: #ffffff;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    user-select: none;
+
+    &:hover:not(:disabled):not(.quiz-duel-cell--occupied) {
+        border-color: rgba(99, 102, 241, 0.6);
+        background-color: rgba(99, 102, 241, 0.03);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+    }
+
+    &--selected {
+        border-color: #3b82f6 !important;
+        background-color: rgba(59, 130, 246, 0.06) !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+        transform: scale(1.02);
+    }
+
+    &--occupied {
+        cursor: default;
+    }
+
+    &--student {
+        background-color: rgba(59, 130, 246, 0.05);
+        border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    &--ai {
+        background-color: rgba(168, 85, 247, 0.05);
+        border-color: rgba(168, 85, 247, 0.35);
+    }
+
+    &--winning {
+        border-color: #22c55e !important;
+        background-color: rgba(34, 197, 94, 0.1) !important;
+        box-shadow: 0 0 16px rgba(34, 197, 94, 0.35) !important;
+        animation: quiz-duel-pulse-win 1.6s infinite ease-in-out;
+    }
+}
+
+.quiz-duel-symbol {
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+    font-family: inherit;
+    line-height: 1;
+
+    &--x {
+        color: #2563eb;
+        text-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    &--o {
+        color: #8b5cf6;
+        text-shadow: 0 2px 8px rgba(139, 92, 246, 0.25);
+    }
+}
+
+.quiz-duel-legend-marker {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+@keyframes quiz-duel-pulse-win {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+    }
+    50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 22px rgba(34, 197, 94, 0.6);
+    }
+}
+
+.animate-scaleIn {
+    animation: quiz-duel-scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes quiz-duel-scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.hover-border-primary:hover {
+    border-color: var(--bs-primary) !important;
+}
+
+.text-purple {
+    color: #8b5cf6 !important;
+}

@@ -1,0 +1,543 @@
+
+# CourseMind AI — Stage 5: Topic Insights
+
+Before building, read the documentation in the exact order specified by docs/README.md.
+
+## 1. Mission
+
+Implement ONLY Stage 5 — Topic Insights.
+
+Goal:
+Show per-topic statistics so students can identify which syllabus topics are weak, frequent, and neglected.
+
+Dependencies:
+- Stage 3: Syllabus topics and prerequisites — DONE.
+- Stage 4: Past-paper questions and topic mapping — DONE.
+- Stage 7: Practice — NOT BUILT YET. Accuracy and practice history may therefore be null, zero, or unavailable.
+
+Expected endpoint:
+GET /courses/:id/ai/topic-stats
+
+Expected course route:
+ /courses/:courseId/insights
+
+The existing frontend stack, components, API client, routing conventions, and design system must be reused.
+
+## 2. Absolute restrictions
+
+- FRONTEND ONLY.
+- Do not modify the Node backend.
+- Do not modify the Python/FastAPI AI service.
+- Do not modify database schemas, SQL views, migrations, or Supabase.
+- Do not modify backend controllers, services, repositories, routes, or Zod schemas.
+- Do not change existing API contracts.
+- Do not create new backend endpoints.
+- Do not call the AI service directly from the browser.
+- Do not invent statistics or simulate successful API responses.
+- Do not implement Stage 6, 7, 8, 9, or 10.
+- Do not refactor unrelated features.
+- Preserve all completed stages and their existing behaviour.
+
+Backend and AI repositories are READ-ONLY. Inspect them only if necessary to verify the existing endpoint and response.
+
+If the real implementation differs from the documentation, trust the actual existing backend contract, adapt the frontend, and document the discrepancy. Never fix the backend.
+
+## 3. Read project documentation first
+
+Read the files in the order listed in docs/README.md.
+
+At minimum, inspect:
+
+- docs/README.md
+- docs/00-rules.md
+- docs/01-project-map.md
+- docs/02-api-contract.md
+- docs/03-design-guide.md
+- docs/04-stage-map.md
+- docs/05-progress-log.md
+- docs/06-backend-issues.md
+- docs/07-frontend-audit.md
+- docs/stages/stage-03.md
+- docs/stages/stage-04.md
+- docs/stages/stage-05.md, if it already exists
+- docs/reference/DESIGN.md, if present
+
+Do not skip documentation because some information appears in this prompt.
+
+## 4. Inspect existing implementation before coding
+
+Inspect:
+
+### Application structure
+- src/app/router.jsx
+- src/constants/routes.js
+- src/constants/courseTabs.js
+- Course workspace layout and tab components
+- Existing course-scoped route helpers
+
+### API infrastructure
+- src/services/apiClient.js
+- src/services/queryClient.js
+- Existing response unwrap helpers
+- Existing error utilities
+
+### Stage 3
+- src/features/syllabus/
+- src/features/syllabus/hooks/useTopics.js
+- src/features/syllabus/hooks/syllabusKeys.js
+- Topic tree utilities and topic response shape
+
+### Stage 4
+- src/features/past-papers/
+- src/features/past-papers/hooks/pastPaperKeys.js
+- src/features/past-papers/hooks/usePastPapers.js
+
+### Shared components
+- src/components/shared/
+- src/components/ui/
+- ErrorState
+- EmptyState
+- Loader and skeleton patterns
+- Existing badges, cards, modals, buttons and pagination if relevant
+
+### Design system
+- src/styles/_variables.scss
+- src/styles/_base.scss
+- src/styles/main.scss
+- Existing feature SCSS files
+
+### Backend verification — READ ONLY
+Verify the existing implementation of:
+GET /courses/:id/ai/topic-stats
+
+Inspect the route, controller, service and response construction without changing anything.
+
+Confirm:
+- Exact response envelope.
+- Exact topic-stat field names.
+- Whether topics with no practice history are included.
+- How parent and leaf topics are represented.
+- How frequency data availability is determined.
+- How performance labels are generated.
+- How exam date and days to exam are returned.
+- What happens when there are no topics or no frequency data.
+
+Do not assume that the documented shape is identical to the live implementation.
+
+## 5. Expected API response
+
+The specification documents this general response:
+
+{
+  "course_has_frequency_data": true,
+  "topics": [
+    {
+      "topic_id": "...",
+      "topic_title": "...",
+      "parent_topic_id": null,
+      "is_leaf": true,
+      "papers_with_topic": 3,
+      "total_ready_papers": 5,
+      "paper_frequency_percentage": 60,
+      "attempted_questions": 10,
+      "correct_answers": 7,
+      "accuracy_percentage": 70,
+      "performance_label": "Developing",
+      "last_practised_at": "...",
+      "days_since_practice": 4,
+      "exam_date": "...",
+      "days_to_exam": 20
+    }
+  ]
+}
+
+This is a documentation reference, not permission to assume the exact live payload.
+
+Use the actual verified backend response and existing API response-unwrapping conventions.
+
+Do not send undocumented query parameters or request bodies.
+
+## 6. Feature scope
+
+Build the course-level Topic Insights page.
+
+It must include:
+
+### A. Page header
+
+Display:
+- Topic Insights title.
+- Short explanatory subtitle.
+- Course context.
+- Exam date, when available.
+- Days remaining until the exam, when available.
+
+Use the backend's days_to_exam when returned.
+
+Only compute a fallback from exam_date if the backend contract and existing course data support it. Avoid timezone-related off-by-one errors.
+
+When no exam date exists, show a neutral message rather than inventing a countdown.
+
+### B. Header statistics strip
+
+Show three summary metrics:
+
+1. Weak topics
+2. Not yet practised
+3. Exam countdown
+
+Rules:
+- Count weak topics using the backend performance_label.
+- Count not-yet-practised topics using the actual returned practice data.
+- Use leaf topics for student-facing recommendation counts.
+- Do not count parent topics as separate recommendations.
+- Do not invent values for missing data.
+- If the backend provides a different reliable indicator, document and follow it.
+
+### C. Topic insights table or cards
+
+Show the following columns or equivalent card fields:
+
+- Topic
+- Frequency percentage
+- Accuracy percentage
+- Performance label
+- Attempts
+- Last practised
+- Days since practice
+- Practise action
+
+Use the existing topic hierarchy from Stage 3 or the parent_topic_id relationship returned by the endpoint.
+
+Performance label colours:
+
+- Strong: green
+- Developing: amber
+- Weak: red
+- Not Yet Assessed: grey
+
+Always show readable label text. Colour must never be the only indicator.
+
+Formatting:
+- Show percentages clearly.
+- Show a useful empty value such as "—" when the API returns null.
+- Do not display null as 0%.
+- Show zero attempts as 0.
+- Format last_practised_at as a readable date.
+- Explain missing practice history with appropriate text.
+- Avoid displaying raw IDs.
+
+### D. Sorting
+
+Allow the student to sort topics by a chosen column.
+
+Support the available useful sort fields:
+- Topic title
+- Frequency percentage
+- Accuracy percentage
+- Attempts
+- Days since practice
+
+Use a clear ascending/descending indicator.
+
+Requirements:
+- Sorting must be deterministic.
+- Null values must be handled consistently.
+- Do not mutate the original query data.
+- Do not send sorting parameters to the backend unless the existing API explicitly supports them.
+- Default ordering should be useful and predictable.
+- Recommendations must remain based on leaf topics.
+
+### E. Parent topics
+
+Parent topics (is_leaf === false):
+- May be grouped with their children or visually dimmed.
+- Must remain understandable in the hierarchy.
+- Must not be treated as independent practice recommendations.
+- Must not be counted as leaf-topic recommendations.
+
+Use existing Stage 3 topic hierarchy utilities if suitable. Do not create a competing topic-tree implementation unnecessarily.
+
+### F. Frequency data unavailable
+
+When course_has_frequency_data is false, show this exact message prominently:
+
+"No past-paper data yet. Map reviewed past-paper questions to topics (Stage 4 screen) to see how often topics appear."
+
+Provide a working link to the course Past Papers tab.
+
+Use the existing coursePath helper and route constants.
+
+Important:
+- Do not hide the entire insights screen.
+- Continue showing whatever topic and practice statistics the API returns.
+- Do not replace real values with fake demo data.
+- Clearly distinguish unavailable frequency data from zero frequency.
+
+### G. Practise action
+
+Each eligible leaf-topic row/card must have a "Practise" action.
+
+Stage 7 is not implemented yet.
+
+Therefore:
+- Use the existing course-scoped Practice route.
+- Pass the topic ID using the project's established route/query-state convention.
+- Inspect existing Practice placeholder and route implementation before choosing the parameter format.
+- Do not implement the Practice feature.
+- Do not invent a practice API call.
+- Do not make the button appear functional if it leads nowhere.
+- If Practice is still a placeholder, preserve that placeholder and ensure the selected topic can be carried forward when Stage 7 is implemented.
+- Disable or clearly mark the action only if the current route cannot meaningfully accept the selection.
+
+Do not add a new global route.
+
+## 7. Empty, loading, error and success states
+
+All four states are mandatory.
+
+### Loading
+Create a TopicInsightsSkeleton consistent with existing feature skeletons.
+
+It should resemble the actual screen:
+- Header placeholder
+- Three metric placeholders
+- Table/card row placeholders
+
+Avoid a generic full-screen spinner if the application already uses skeletons.
+
+### Error
+Use the shared ErrorState component.
+
+Requirements:
+- Display a friendly error.
+- Provide retry through the query's refetch mechanism.
+- Do not expose stack traces or raw backend internals.
+- Follow existing request_id handling for unexpected errors.
+
+### Empty — no syllabus topics
+If the course has no topics:
+- Show an EmptyState.
+- Explain that topics must be added before insights can be generated.
+- Link directly to the course Syllabus tab.
+
+Do not render an empty statistics table.
+
+### Empty — no frequency data
+Render the dedicated frequency-data banner described above.
+
+This is not a fatal error and must not be treated as one.
+
+### Success
+Render:
+- Page header
+- Header statistics
+- Frequency-data notice when required
+- Sort controls
+- Topic insights table/cards
+- Practise actions
+
+A course with topics but no practice history must still render successfully.
+
+## 8. Data layer
+
+Follow the existing feature folder conventions.
+
+Use the existing analytics feature folder if that is the established home for topic insights. Otherwise follow the project documentation's prescribed location. Do not create duplicate feature folders.
+
+Suggested organization, adapting to the actual project:
+
+src/features/analytics/
+  services/
+    topicInsightsService.js
+  hooks/
+    topicInsightsKeys.js
+    useTopicInsights.js
+  components/
+    TopicInsightsHeader.jsx
+    TopicInsightsStats.jsx
+    TopicInsightsTable.jsx
+    TopicInsightsCard.jsx
+    TopicPerformanceBadge.jsx
+    TopicInsightsSkeleton.jsx
+    TopicFrequencyNotice.jsx
+  pages/
+    TopicInsightsPage.jsx
+
+Use a dedicated query-key factory.
+
+The key must include courseId so switching courses cannot show stale statistics.
+
+Use TanStack Query 5.
+
+Requirements:
+- Fetch only the current course's topic statistics.
+- Do not fetch once per topic.
+- Avoid N+1 requests.
+- Do not refetch continuously without a reason.
+- Provide retry behaviour consistent with the project.
+- Use the existing API client and response helpers.
+- Return the unwrapped data according to existing service conventions.
+- Do not add unnecessary mutations: this is a read-only insights screen.
+- Do not add local mock data or hardcoded statistics.
+
+## 9. Routing and navigation
+
+The expected page path is:
+
+/courses/:courseId/insights
+
+Inspect existing route constants and course workspace routing first.
+
+Requirements:
+- Add the real lazy-loaded route if it is not already registered.
+- Ensure the Insights tab opens the actual page.
+- Ensure direct URL navigation works.
+- Ensure browser refresh preserves the page.
+- Ensure the existing course workspace header and tabs remain intact.
+- Do not break existing Stage 1, 2, 3 or 4 routes.
+- Do not add unrelated navigation changes.
+
+## 10. Styling and responsive behaviour
+
+Follow the existing CourseMind AI design system.
+
+Use:
+- Plus Jakarta Sans.
+- Existing SCSS variables and CSS variables.
+- Existing spacing and border conventions.
+- Existing status badge styles where appropriate.
+- Existing card and table patterns.
+
+Responsive requirements:
+- Desktop: clear, scannable topic table.
+- Tablet: adapt column density and spacing.
+- Mobile: use stacked topic cards or an established responsive table pattern.
+- No horizontal overflow at phone width.
+- Buttons must remain accessible and easy to tap.
+- Preserve readable contrast and visible focus states.
+
+Charts are OPTIONAL.
+
+Do not add a charting library.
+
+Prefer no charts in this stage unless a simple CSS frequency bar materially improves understanding. If used, it must display the real API percentage and must not imply missing values are zero.
+
+## 11. Documentation updates
+
+After implementation, update:
+
+1. docs/stages/stage-05.md
+   - Document the completed feature.
+   - Endpoint and actual response fields.
+   - Query key and hook names.
+   - Components and route.
+   - Empty/loading/error/success behaviour.
+   - Any deviations from the original spec.
+
+2. docs/04-stage-map.md
+   - Mark Stage 5 done only if all acceptance criteria are met.
+   - Otherwise mark it partial and explain why.
+
+3. docs/05-progress-log.md
+   - Append a new Stage 5 entry.
+   - Never delete or rewrite previous entries.
+   - Follow the existing progress-log template.
+   - Include created files, changed files, testing, decisions, differences, lint and build.
+
+4. docs/01-project-map.md
+   - Update the frontend status if required by the existing document.
+
+5. docs/06-backend-issues.md
+   - Only update if a genuine backend/spec discrepancy is discovered.
+   - Do not label expected null accuracy or missing frequency data as a backend defect.
+
+Documentation must describe what was actually implemented and tested, not what was intended.
+
+## 12. Testing and quality checks
+
+Run:
+
+npm run lint
+npm run build
+
+Also verify:
+
+- Insights page loads for a valid course.
+- Direct route refresh works.
+- Switching between courses does not show stale statistics.
+- API errors show ErrorState and retry works.
+- No-topic course shows the Syllabus link.
+- No-frequency-data course shows the Past Papers link.
+- Null accuracy renders as unavailable, not 0%.
+- Zero attempts render correctly.
+- Parent topics are not counted as practice recommendations.
+- Weak topic count follows backend labels.
+- Sorting works with null values.
+- Practise links preserve the selected topic.
+- Mobile layout has no horizontal overflow.
+- Existing Stages 1, 2, 3 and 4 remain functional.
+
+Do not claim live-backend verification unless the endpoint was actually tested against the running backend.
+
+If live backend access is unavailable, say so clearly.
+
+Do not fix unrelated pre-existing lint warnings unless they prevent this stage from passing.
+
+## 13. Acceptance criteria
+
+Stage 5 is complete only when:
+
+- [ ] Insights tab opens the actual Stage 5 page.
+- [ ] Topic statistics load from GET /courses/:id/ai/topic-stats.
+- [ ] Course-scoped query keys prevent stale cross-course data.
+- [ ] Header shows exam date/countdown when available.
+- [ ] Weak-topic and not-yet-practised counts are correct.
+- [ ] Frequency, accuracy, attempts and recency display correctly.
+- [ ] Null values are handled without misleading zero values.
+- [ ] Performance labels use the specified semantic colours.
+- [ ] Parent topics are grouped or visually distinguished.
+- [ ] Sorting works.
+- [ ] No-frequency-data notice and Past Papers link work.
+- [ ] No-topic EmptyState and Syllabus link work.
+- [ ] Practise action carries the selected topic into the existing Practice route without implementing Stage 7.
+- [ ] Loading, error, empty and success states work.
+- [ ] Responsive desktop, tablet and mobile layouts work.
+- [ ] Existing Stages 1–4 remain intact.
+- [ ] Backend and AI service are untouched.
+- [ ] Documentation is updated.
+- [ ] Lint has zero errors.
+- [ ] Build succeeds.
+
+## 14. Execution discipline
+
+Work in these phases:
+
+A. Documentation and repository audit.
+B. Read-only endpoint and response verification.
+C. Data service, query keys and hook.
+D. Insights page and header statistics.
+E. Topic table/cards, sorting and performance badges.
+F. Empty states, frequency notice and navigation links.
+G. Responsive styling and accessibility.
+H. Routing integration and regression checks.
+I. Lint and production build.
+J. Documentation and progress log.
+
+Do not skip phases.
+
+Do not start Stage 6 or any later stage after finishing Stage 5.
+
+At the end, provide:
+- Summary of what was implemented.
+- Files created.
+- Files changed.
+- Exact endpoint used.
+- Actual response fields verified.
+- Tests performed and their results.
+- Lint result.
+- Build result and module count.
+- Any remaining limitations.
+- Confirmation that backend and AI service were not modified.
+
+Stop after Stage 5.

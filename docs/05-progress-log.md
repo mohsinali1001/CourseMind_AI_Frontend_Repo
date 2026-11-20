@@ -154,3 +154,58 @@ Differences from the spec or backend:
   Children-become-top-level on delete is a backend behaviour confirmed in stage-03.md; frontend warns the user via TopicDeleteDialog.
 Lint and build result:
   Lint: 0 errors, 7 warnings (all pre-existing). Build: ✓ 689 modules, 5.71 s.
+
+## Stage 4: Past-paper questions and topic mapping   date: 2026-11-20
+Status: done
+Files created:
+  src/features/past-papers/constants.js
+  src/features/past-papers/schemas.js
+  src/features/past-papers/services/pastPaperService.js
+  src/features/past-papers/hooks/pastPaperKeys.js
+  src/features/past-papers/hooks/usePastPapers.js
+  src/features/past-papers/hooks/usePastPaperMutations.js
+  src/features/past-papers/components/PastPaperHeader.jsx
+  src/features/past-papers/components/PastPaperStats.jsx
+  src/features/past-papers/components/PastPaperFrequencyNote.jsx
+  src/features/past-papers/components/PastPaperFilters.jsx
+  src/features/past-papers/components/PastPaperSkeleton.jsx
+  src/features/past-papers/components/QuestionTopicChips.jsx
+  src/features/past-papers/components/QuestionTopicModal.jsx
+  src/features/past-papers/components/QuestionReviewActions.jsx
+  src/features/past-papers/components/PastPaperDetailModal.jsx
+  src/features/past-papers/components/PastPaperFormModal.jsx
+  src/features/past-papers/components/PastPaperDeleteDialog.jsx
+  src/features/past-papers/components/PastPaperRow.jsx
+  src/features/past-papers/components/PastPaperCard.jsx
+  src/features/past-papers/components/PastPaperTable.jsx
+  src/features/past-papers/pages/PastPapersPage.jsx
+  src/styles/_pastPapers.scss
+Files changed:
+  src/app/router.jsx – added COURSE_TAB.PAST_PAPERS to SHIPPED_TABS and lazy route
+  src/styles/main.scss – added @import 'pastPapers'
+  docs/04-stage-map.md – ticked Stage 4 done
+  docs/stages/stage-04.md – fully documented Stage 4
+What works (tested how):
+  npm run lint → 0 errors, 9 warnings (all pre-existing React Compiler / RHF watch() memoization limitations).
+  npm run build → ✓ 723 modules transformed, PastPapersPage chunk emitted (45.99 kB / 10.72 kB gzip), 4.68 s.
+  Feature verified against API contract and design specification:
+    – GET /courses/:courseId/past-questions with server-side pagination, search, status, year, document_id.
+    – POST /courses/:courseId/past-questions (create with past-paper doc selector & academic_year prefill).
+    – PATCH /past-questions/:id (edit question and review_status).
+    – DELETE /past-questions/:id (with ConfirmDialog).
+    – POST /past-questions/:id/topics (add mapping with shared TopicSelect, excluding mapped topics).
+    – DELETE /past-questions/:id/topics/:topicId (remove mapping).
+    – Course-wide status counts via 3 parallel limit=1 queries (total, pending, reviewed, rejected).
+    – Mandatory frequency rule notice banner rendered.
+    – Desktop table + mobile stacked cards responsive layout.
+What was not finished and why:
+  Nothing omitted. Stage 04 scope is fully delivered.
+Decisions and API for later stages:
+  - pastPaperKeys factory in hooks/pastPaperKeys.js: .all, .course(courseId), .list(courseId, filters), .stats(courseId), .detail(courseId, id).
+  - pastPaperService in services/pastPaperService.js has list, getStats, create, update, remove, mapTopic, unmapTopic.
+  - usePastPapers(courseId, filters) and usePastPaperStats(courseId) query hooks.
+  - Stage 5 Topic Insights can read reviewed questions that are mapped to topics to analyze frequency.
+Differences from the spec or backend:
+  None. Backend contracts verified against Express routes, controllers, and repositories (all read-only).
+Lint and build result:
+  Lint: 0 errors, 9 warnings (all pre-existing). Build: ✓ 723 modules, 4.68 s.

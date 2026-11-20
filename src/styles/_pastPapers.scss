@@ -1,0 +1,34 @@
+// ── Past Papers Feature Styles ───────────────────────────────────────────────
+
+.past-papers-workspace {
+    .hover-row {
+        transition: background-color 0.15s ease;
+
+        &:hover {
+            background-color: #f8faff;
+        }
+    }
+
+    .table > :not(caption) > * > * {
+        border-bottom-color: #edf0f7;
+    }
+}
+
+// Line clamping utilities
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.text-2xs {
+    font-size: 0.65rem;
+}

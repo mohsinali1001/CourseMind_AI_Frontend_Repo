@@ -1,0 +1,1951 @@
+
+# CourseMind AI — STAGE 04
+# Past-Paper Questions Management & Topic Mapping
+
+## ROLE
+
+Act as a Senior Frontend Architect, Senior React Developer, UI/UX Engineer, and Software Quality Engineer.
+
+You are continuing development of the existing CourseMind AI application using:
+
+- Google Antigravity
+- Gemini 3.8 Flash
+- Existing React frontend repository
+
+Your task is to implement Stage 04 completely and professionally.
+
+Stages 01, 02, and 03 have already been implemented.
+
+You must build Stage 04 on top of the existing architecture without breaking previous functionality.
+
+This is an existing production-oriented application.
+
+DO NOT create a new application.
+DO NOT rebuild existing features.
+DO NOT replace the existing architecture.
+DO NOT introduce unnecessary dependencies.
+
+Implement Stage 04 only.
+
+---
+
+# 1. CRITICAL RULES — ABSOLUTE RESTRICTIONS
+
+These rules are non-negotiable.
+
+## 1.1 Frontend-only implementation
+
+STRICTLY DO NOT MODIFY:
+
+- Node.js backend repository.
+- Express routes.
+- Controllers.
+- Backend services.
+- Repositories.
+- Backend validation schemas.
+- Python AI services.
+- FastAPI routes.
+- AI worker logic.
+- Database schemas.
+- SQL migrations.
+- Database triggers.
+- Database functions.
+- Supabase configuration.
+- Backend environment variables.
+- AI service environment variables.
+
+DO NOT create backend endpoints.
+
+DO NOT modify existing endpoint contracts.
+
+DO NOT modify backend business logic.
+
+DO NOT change the behavior of any AI service.
+
+Your implementation must take place exclusively inside the existing frontend repository.
+
+If you discover an API limitation:
+
+1. Document it.
+2. Record it in docs/06-backend-issues.md only when it is a genuine backend discrepancy.
+3. Use existing supported API functionality.
+4. Do not attempt to fix the backend.
+
+The backend and AI services must remain untouched.
+
+## 1.2 Preserve completed stages
+
+Stages 01, 02, and 03 must remain functional.
+
+Preserve:
+
+- Authentication.
+- Authorization.
+- Login and registration.
+- Axios API client.
+- Access-token refresh.
+- Course CRUD.
+- Course workspace.
+- Course overview.
+- Exam date.
+- Documents upload.
+- Documents listing.
+- Document filtering.
+- Document status polling.
+- Document retry.
+- Document download.
+- Document deletion.
+- Syllabus topic hierarchy.
+- Topic creation.
+- Topic editing.
+- Topic deletion.
+- Topic reordering.
+- Reviewed status.
+- Prerequisite relationships.
+- TopicSelect.
+- Existing routing.
+- Existing navbar and sidebar.
+- Existing design tokens.
+- Existing shared components.
+
+Do not rewrite existing features.
+
+Do not replace working files unnecessarily.
+
+## 1.3 Previous Stage 03 fixes
+
+The previous implementation included these fixes:
+
+1. Removed a stale onToggleReview reference from TopicTree.jsx.
+2. Created public/site.webmanifest because index.html references it.
+3. Fixed the resulting browser console errors.
+
+Preserve these fixes.
+
+Do not reintroduce the removed callback reference.
+
+Do not delete or overwrite the manifest.
+
+Inspect the current repository before making changes.
+
+## 1.4 Existing technology stack
+
+Use the existing stack:
+
+- React 19
+- Vite 8
+- JavaScript / JSX
+- React Router 7
+- TanStack Query 5
+- Axios
+- React Hook Form
+- Zod
+- Bootstrap 5
+- React-Bootstrap
+- SCSS
+- React Hot Toast
+- Bootstrap Icons
+
+Do not introduce TypeScript.
+
+Do not introduce another HTTP client.
+
+Do not add another state-management library.
+
+Do not install unnecessary dependencies.
+
+---
+
+# 2. FIRST: INSPECT THE PROJECT
+
+Before writing any code, understand the existing application.
+
+Follow the documentation reading order.
+
+Read:
+
+- docs/README.md
+- docs/00-rules.md
+- docs/01-project-map.md
+- docs/02-api-contract.md
+- docs/03-design-guide.md
+- docs/04-stage-map.md
+- docs/05-progress-log.md
+- docs/06-backend-issues.md
+- docs/07-frontend-audit.md
+- docs/stages/stage-02.md
+- docs/stages/stage-03.md
+- docs/stages/stage-04.md if it already exists
+- docs/reference/DESIGN.md
+
+Read the existing design reference for Stage 04 if available.
+
+Inspect:
+
+### Application architecture
+
+- src/app/router.jsx
+- src/constants/routes.js
+- src/constants/courseTabs.js
+- src/features/courses/pages/CourseWorkspaceLayout.jsx
+
+### Documents feature
+
+- src/features/documents/
+- src/features/documents/services/document.service.js
+- src/features/documents/hooks/
+- src/features/documents/components/
+- src/features/documents/pages/
+
+Understand:
+
+- How course documents are fetched.
+- How document filters work.
+- How document_type is represented.
+- How processing status is represented.
+- How the document list handles loading, errors and empty states.
+- How useReadyDocuments works, if present.
+
+### Syllabus feature
+
+- src/features/syllabus/
+- src/features/syllabus/services/syllabus.service.js
+- src/features/syllabus/hooks/syllabusKeys.js
+- src/features/syllabus/hooks/useTopics.js
+- src/features/syllabus/hooks/usePrerequisites.js
+- src/features/syllabus/components/TopicSelect.jsx or the actual shared location
+- src/features/syllabus/components/TopicDetailsPanel.jsx
+- src/features/syllabus/pages/SyllabusPage.jsx
+
+Understand how TopicSelect is currently implemented and exported.
+
+Do not assume its props.
+
+Reuse the existing implementation.
+
+### Shared components
+
+Inspect:
+
+- ConfirmDialog.jsx
+- EmptyState.jsx
+- ErrorState.jsx
+- Modal.jsx
+- Button.jsx
+- Input.jsx
+- Select.jsx
+- Pagination.jsx if available
+- SearchInput.jsx if available
+- Badge components
+- Existing table components
+
+Use actual repository paths.
+
+### Shared infrastructure
+
+Inspect:
+
+- src/services/apiClient.js
+- src/services/queryClient.js
+- src/utils/getErrorMessage.js
+- src/utils/getErrorCode.js
+- src/utils/getErrorStatus.js
+- src/utils/getFieldErrors.js
+- src/styles/main.scss
+
+IMPORTANT:
+
+The actual repository is the source of truth.
+
+If documentation and actual code differ, follow the working code and document the discrepancy.
+
+---
+
+# 3. STAGE 04 OBJECTIVE
+
+Build a complete Past Papers workspace inside each course.
+
+The user should be able to:
+
+1. View past-paper questions.
+2. Create a question manually.
+3. Edit an existing question.
+4. Delete a question.
+5. Search questions.
+6. Filter by review status.
+7. Filter by examination year.
+8. Filter by source document.
+9. Navigate through paginated results.
+10. Mark a question as reviewed.
+11. Reject a question.
+12. Map one question to multiple syllabus topics.
+13. Remove an existing topic mapping.
+14. See all mapped topics directly in the question list.
+
+The interface must use actual backend data.
+
+No fake question records.
+
+No hardcoded statistics.
+
+No simulated successful API requests.
+
+---
+
+# 4. BACKEND API CONTRACT
+
+The Stage 04 endpoints already exist.
+
+Use the existing frontend API client.
+
+The following endpoints are defined in the feature specification.
+
+## 4.1 List past-paper questions
+
+GET /courses/:courseId/past-questions
+
+Supported filters:
+
+- review_status
+- paper_year
+- document_id
+- search
+- pagination
+
+Pagination limit must not exceed 50.
+
+IMPORTANT:
+
+Before implementing the request, inspect docs/02-api-contract.md and the existing backend implementation in read-only mode.
+
+Determine the exact:
+
+- Query parameter names.
+- Default pagination values.
+- Pagination format.
+- Response structure.
+- Question object structure.
+- Mapped-topic representation.
+- Total count metadata.
+- Sorting behavior, if supported.
+
+Do not invent query parameters.
+
+Do not invent a response structure.
+
+Do not assume pagination uses page, offset or cursor without verification.
+
+Adapt the frontend to the actual contract.
+
+The backend is read-only.
+
+## 4.2 Create question
+
+POST /courses/:courseId/past-questions
+
+Create payload must follow the existing backend schema.
+
+The Stage 04 feature specification identifies these fields:
+
+{
+  "document_id": "document-uuid",
+  "question_text": "Explain the working of binary search.",
+  "question_number": "Q1",
+  "question_type": "long",
+  "marks": 10,
+  "paper_year": 2024,
+  "page_number": 2
+}
+
+Field requirements:
+
+- document_id: required on creation.
+- question_text: required, 1–5000 characters.
+- question_number: optional, maximum 40 characters.
+- question_type: short, long, mcq, numerical, unknown.
+- question_type defaults to unknown.
+- marks: optional, 0–1000.
+- paper_year: optional, 1900–2200.
+- page_number: optional, minimum 1.
+
+Use only fields accepted by the actual backend schema.
+
+Do not send course_id or user_id unless the existing contract explicitly requires them.
+
+## 4.3 Update question
+
+PATCH /past-questions/:id
+
+Inspect the actual update schema.
+
+The specification confirms that edit mode allows:
+
+- Question text.
+- Question number.
+- Question type.
+- Marks.
+- Paper year.
+- Page number.
+- Review status.
+
+Only submit supported fields.
+
+At least one update field may be required by the backend.
+
+Do not assume document_id is editable. Verify the actual contract.
+
+## 4.4 Delete question
+
+DELETE /past-questions/:id
+
+Use the question ID.
+
+Use the existing ConfirmDialog component.
+
+After successful deletion, refresh the list.
+
+## 4.5 Add topic mapping
+
+POST /past-questions/:id/topics
+
+Request:
+
+{
+  "topic_id": "topic-uuid"
+}
+
+A question can map to multiple topics.
+
+Use the existing course topic list.
+
+Do not create duplicate mappings.
+
+## 4.6 Remove topic mapping
+
+DELETE /past-questions/:id/topics/:topicId
+
+Use:
+
+- Actual question ID.
+- Actual topic ID.
+
+Do not use mapping IDs unless the endpoint contract requires them.
+
+After removal, refresh the appropriate question data.
+
+---
+
+# 5. QUESTION ENUMERATIONS
+
+Use the exact supported values.
+
+## Question type
+
+- short
+- long
+- mcq
+- numerical
+- unknown
+
+## Review status
+
+- pending
+- reviewed
+- rejected
+
+Display user-friendly labels.
+
+Do not send display labels to the backend.
+
+Always send the correct enum values.
+
+Review status colors:
+
+Pending: neutral grey.
+
+Reviewed: green.
+
+Rejected: red.
+
+Use the existing design system's semantic color tokens.
+
+Do not invent additional statuses.
+
+---
+
+# 6. FEATURE ARCHITECTURE
+
+Use the existing feature-based architecture.
+
+Recommended structure:
+
+src/features/past-papers/
+
+    services/
+        pastPaper.service.js
+
+    hooks/
+        pastPaperKeys.js
+        usePastPapers.js
+        usePastPaperMutations.js
+        usePastPaperTopicMutations.js
+
+    components/
+        PastPaperHeader.jsx
+        PastPaperFilters.jsx
+        PastPaperStats.jsx
+        PastPaperTable.jsx
+        PastPaperRow.jsx
+        PastPaperFormModal.jsx
+        PastPaperDeleteDialog.jsx
+        QuestionReviewActions.jsx
+        QuestionTopicMapping.jsx
+        QuestionTopicChips.jsx
+        PastPaperSkeleton.jsx
+
+    pages/
+        PastPapersPage.jsx
+
+    schemas.js
+
+    utils/
+        normalizePastPaper.js
+        buildPastPaperFilters.js
+
+Adjust this structure to match actual repository conventions.
+
+Do not create unnecessary files.
+
+Do not duplicate existing shared components.
+
+Responsibilities:
+
+Services:
+Axios API calls only.
+
+Hooks:
+React Query queries and mutations.
+
+Components:
+Presentation and interaction.
+
+Pages:
+Composition and page-level state.
+
+Schemas:
+Zod validation.
+
+Utilities:
+Pure transformation functions.
+
+---
+
+# 7. DESIGN REQUIREMENTS
+
+Study the Stage 04 design reference if supplied.
+
+Follow:
+
+- docs/03-design-guide.md
+- docs/reference/DESIGN.md
+- Existing Stage 02 and Stage 03 UI.
+
+Stage 04 must feel like a natural extension of the existing CourseMind AI interface.
+
+## 7.1 Visual identity
+
+Maintain the premium academic SaaS appearance.
+
+Use:
+
+- Plus Jakarta Sans.
+- Existing typography scale.
+- Existing color tokens.
+- Existing border radius.
+- Existing shadows.
+- Existing spacing system.
+- Existing button styles.
+- Existing modal styles.
+
+Reference colors:
+
+Primary ink: #11152D
+Secondary ink: #626A80
+Canvas: #FFFFFF
+Secondary canvas: #F7F8FC
+Borders: #E8EAF2
+Primary blue: #0077FE
+Secondary purple: #6366F1
+Accent purple: #9333EA
+
+Primary action gradient, where appropriate:
+
+linear-gradient(
+  135deg,
+  #0077FE 0%,
+  #6366F1 35%,
+  #9333EA 70%,
+  #E11499 100%
+)
+
+Do not create an unrelated design system.
+
+## 7.2 Page layout
+
+Create a professional Past Papers workspace.
+
+Page header:
+
+Title:
+Past Papers
+
+Supporting text:
+
+"Organize previous examination questions, review their status, and connect them to your syllabus topics."
+
+Primary action:
+
+Add Question
+
+Suggested secondary information:
+
+Total Questions
+Reviewed
+Pending Review
+Rejected
+
+IMPORTANT:
+
+Only display statistics if they can be calculated accurately from available backend data.
+
+If the list is paginated, do not calculate course-wide totals from the currently loaded page.
+
+Use backend metadata or an accurate supported query strategy.
+
+Do not introduce expensive or unsupported requests just to display statistics.
+
+## 7.3 Main question list
+
+Use a clean table or card-based list consistent with the application.
+
+Recommended desktop columns:
+
+1. Question Number.
+2. Question Text.
+3. Type.
+4. Marks.
+5. Paper Year.
+6. Review Status.
+7. Mapped Topics.
+8. Actions.
+
+Keep the table readable.
+
+Long question text must be truncated in the list.
+
+Provide a way to open the full question details.
+
+Display a clear empty value when optional information is missing.
+
+Do not display undefined or null.
+
+On mobile, adapt the table into readable stacked question cards.
+
+Do not allow horizontal overflow.
+
+---
+
+# 8. QUESTION FILTERS
+
+Implement all specified filters.
+
+## 8.1 Search
+
+Search question text.
+
+Use the backend search parameter.
+
+Provide:
+
+- Search input.
+- Clear action.
+- Debouncing if appropriate.
+- Loading indication when filters trigger a request.
+
+Do not implement client-only search over one paginated page when the backend supports server-side search.
+
+## 8.2 Review status
+
+Dropdown:
+
+- All statuses.
+- Pending.
+- Reviewed.
+- Rejected.
+
+Selecting a value should update the backend query.
+
+## 8.3 Paper year
+
+Allow filtering by paper_year.
+
+Use the exact API parameter.
+
+Avoid inventing available years.
+
+A text or select input is acceptable depending on the design.
+
+## 8.4 Source document
+
+Allow filtering by document_id.
+
+Populate the document selector using existing course document data.
+
+Show appropriate document names.
+
+Do not use hardcoded document options.
+
+## 8.5 Reset filters
+
+Provide a Clear Filters action.
+
+Reset:
+
+- Search.
+- Review status.
+- Paper year.
+- Document.
+
+Reset pagination to the first page or its actual equivalent.
+
+Preserve the course ID.
+
+## 8.6 Filter synchronization
+
+Filters must work together.
+
+Example:
+
+review_status=reviewed
+paper_year=2024
+document_id=abc
+search=binary
+
+The resulting list must reflect all selected filters.
+
+Use query parameters supported by the backend.
+
+Do not silently discard filters.
+
+---
+
+# 9. PAGINATION
+
+Implement server-side pagination.
+
+Requirements:
+
+- Respect the backend's actual pagination contract.
+- Maximum limit: 50.
+- Use a reasonable default page size, preferably 20, if supported.
+- Show current page information.
+- Show total records when provided.
+- Provide Previous and Next controls.
+- Disable unavailable navigation.
+- Reset pagination when filters change.
+- Preserve filter state while navigating.
+- Show loading state during page changes.
+
+Do not load every question into memory unnecessarily.
+
+Do not fabricate total counts.
+
+If the backend returns a different pagination format than expected, adapt the frontend to that format.
+
+---
+
+# 10. QUESTION CREATION
+
+Build a professional Add Question modal.
+
+## 10.1 Source document
+
+Field:
+
+Past Paper Document
+
+Required.
+
+Populate from the current course's documents.
+
+Restrict choices to:
+
+document_type === "past_paper"
+
+The specification requires selecting a course past-paper document.
+
+Do not allow syllabus or lecture-material documents.
+
+Display useful document information:
+
+- Document name.
+- Academic year if available.
+- Processing status if available.
+
+Only show documents actually returned by the backend.
+
+If the document has academic_year, prefill paper_year.
+
+Allow the user to change the year.
+
+Do not assume all past-paper documents have an academic year.
+
+If no suitable document exists, show:
+
+"No past-paper documents available."
+
+Provide a link to the Documents tab.
+
+If the document must be ready for a supported workflow, verify the backend requirements before enforcing that restriction.
+
+Do not invent a backend prerequisite.
+
+## 10.2 Question text
+
+Required.
+
+- Minimum: 1 character.
+- Maximum: 5000 characters.
+- Trim whitespace.
+- Comfortable multiline textarea.
+- Display character count.
+
+## 10.3 Question number
+
+Optional.
+
+Maximum: 40 characters.
+
+Example:
+Q1(a)
+
+## 10.4 Question type
+
+Options:
+
+- Short Answer.
+- Long Answer.
+- MCQ.
+- Numerical.
+- Unknown.
+
+Default:
+
+unknown
+
+## 10.5 Marks
+
+Optional.
+
+Minimum: 0.
+
+Maximum: 1000.
+
+Accept valid numeric input.
+
+Do not send an empty string when the backend expects null or an omitted optional field.
+
+Follow the actual schema.
+
+## 10.6 Paper year
+
+Optional.
+
+Minimum: 1900.
+
+Maximum: 2200.
+
+Prefill from selected document academic_year when available.
+
+## 10.7 Page number
+
+Optional.
+
+Minimum: 1.
+
+Use a valid integer.
+
+## 10.8 Creation workflow
+
+1. Open modal.
+2. Load appropriate past-paper documents.
+3. Select a source document.
+4. Prefill academic year when available.
+5. Enter question information.
+6. Validate using React Hook Form and Zod.
+7. Submit the supported payload.
+8. Show loading state.
+9. Prevent duplicate submission.
+10. Handle API errors.
+11. Invalidate the relevant question query.
+12. Reset pagination if necessary.
+13. Close the modal on success.
+14. Show success toast.
+
+If submission fails:
+
+- Keep the modal open.
+- Preserve entered information.
+- Show a useful error.
+
+Do not create fake question objects.
+
+---
+
+# 11. QUESTION EDITING
+
+Allow editing an existing question.
+
+Use the same reusable form for create and edit where practical.
+
+Prefill all available fields.
+
+Allow editing supported fields:
+
+- Question text.
+- Question number.
+- Question type.
+- Marks.
+- Paper year.
+- Page number.
+- Review status.
+
+Verify the backend update schema.
+
+Do not assume document_id can be changed.
+
+If document_id is immutable, keep it read-only in edit mode.
+
+On successful update:
+
+- Invalidate the correct query.
+- Refresh the displayed question.
+- Preserve the current filters.
+- Show success feedback.
+
+Do not close the modal on failed updates.
+
+---
+
+# 12. QUICK REVIEW ACTIONS
+
+Every question must support quick review actions.
+
+Workflow:
+
+pending -> reviewed
+
+pending -> rejected
+
+Use PATCH /past-questions/:id.
+
+Example:
+
+{
+  "review_status": "reviewed"
+}
+
+And:
+
+{
+  "review_status": "rejected"
+}
+
+Display clear actions:
+
+- Mark Reviewed.
+- Reject.
+
+For an already reviewed or rejected question, adapt available actions to prevent confusing duplicate actions.
+
+Requirements:
+
+- Do not require opening the edit modal.
+- Show loading state.
+- Prevent duplicate submissions.
+- Update the question list after success.
+- Update accurate statistics if available.
+- Preserve filters and pagination.
+- Display API error messages.
+
+Do not invent an undo endpoint.
+
+If the actual PATCH schema allows returning rejected questions to pending, the edit form may support that transition.
+
+Otherwise follow the actual backend behavior.
+
+---
+
+# 13. QUESTION DELETION
+
+Use the existing ConfirmDialog.
+
+Do not use window.confirm().
+
+Dialog:
+
+Title:
+Delete Question?
+
+Message:
+
+"Are you sure you want to delete this question? This action cannot be undone."
+
+Show the question number or a shortened question preview.
+
+After confirmation:
+
+DELETE /past-questions/:id
+
+On success:
+
+1. Invalidate question list queries.
+2. Refresh the current list.
+3. Adjust pagination if the current page becomes empty.
+4. Update accurate statistics.
+5. Show success toast.
+
+Do not issue unnecessary topic-mapping deletion requests unless the backend contract requires them.
+
+The backend remains responsible for associated database cleanup.
+
+---
+
+# 14. TOPIC MAPPING — MAJOR FEATURE
+
+This is one of the most important parts of Stage 04.
+
+Each past-paper question can be associated with multiple syllabus topics.
+
+Use the existing Stage 03 TopicSelect component.
+
+IMPORTANT:
+
+Do not create another TopicSelect implementation.
+
+Do not duplicate its styles.
+
+Do not break its existing usage in Stage 03.
+
+Inspect its actual API and reuse it correctly.
+
+## 14.1 Display mapped topics
+
+Every question row/card should show its mapped topics.
+
+Example:
+
+Question:
+Explain binary search.
+
+Mapped Topics:
+
+[Searching Algorithms]
+[Binary Search]
+[Time Complexity]
+
+Use compact topic chips.
+
+Show a reasonable number of chips in the list.
+
+If many topics are mapped, show a "+N more" indicator where useful.
+
+Do not truncate topic names so aggressively that they become unreadable.
+
+## 14.2 Mapping interface
+
+Provide a Manage Topics action for each question.
+
+Open a compact modal, popover or expandable mapping panel.
+
+Display:
+
+- Current mapped topics.
+- TopicSelect for adding another topic.
+- Remove action for existing mappings.
+
+Use the existing course syllabus topics.
+
+Do not include topics from another course.
+
+Do not allow the same topic to be mapped twice.
+
+A question can have multiple distinct topic mappings.
+
+## 14.3 Adding a mapping
+
+When a topic is selected:
+
+POST /past-questions/:id/topics
+
+Body:
+
+{
+  "topic_id": "selected-topic-id"
+}
+
+On success:
+
+1. Invalidate the appropriate question list query.
+2. Refresh the mapped topic chips.
+3. Update the mapping interface.
+4. Show success feedback.
+
+If the backend returns a duplicate conflict:
+
+- Show a clear message.
+- Do not create a fake chip.
+- Refresh actual mapping data if needed.
+
+## 14.4 Removing a mapping
+
+Each mapped topic must have a remove control.
+
+Use:
+
+DELETE /past-questions/:id/topics/:topicId
+
+On success:
+
+- Refresh the question data.
+- Remove the chip from the UI using actual server state.
+- Show success feedback.
+
+Do not delete the topic itself.
+
+Do not accidentally remove another mapping.
+
+## 14.5 Mapping data architecture
+
+Inspect how the GET question endpoint returns mapped topics.
+
+If the response includes mapped topic objects, use them.
+
+If it only includes topic IDs, join them with the cached Stage 03 topic list.
+
+Do not make one additional request for every question.
+
+Avoid N+1 API requests.
+
+Use the existing topic query where possible.
+
+Do not invent a mapping response structure.
+
+---
+
+# 15. IMPORTANT FREQUENCY DATA RULE
+
+Display the following informational hint in an appropriate place in the Past Papers workspace:
+
+"Only reviewed questions that are mapped to a topic, from ready past-paper documents, count toward topic frequency."
+
+This is an important connection between Stage 04 and Stage 05.
+
+The user must understand that:
+
+- Pending questions do not contribute.
+- Rejected questions do not contribute.
+- Unmapped questions do not contribute.
+- Questions from documents that are not ready do not contribute.
+
+Do not calculate or fabricate topic frequency in Stage 04.
+
+Stage 05 handles topic insights.
+
+Do not add AI-generated statistics.
+
+---
+
+# 16. DOCUMENT INTEGRATION
+
+Stage 04 depends on Stage 02.
+
+Reuse the existing document service and hooks.
+
+The document selector must be course-specific.
+
+Only show documents with:
+
+document_type === "past_paper"
+
+Do not display:
+
+- Syllabus documents.
+- Lecture materials.
+- Documents from other courses.
+
+Use the existing document response structure.
+
+Use academic_year for prefill where available.
+
+If there are no past-paper documents:
+
+- Show a clear empty state in the create modal.
+- Explain that a past-paper PDF must be uploaded first.
+- Provide navigation to the Documents tab.
+
+Do not create a second document upload implementation.
+
+Do not modify Stage 02.
+
+---
+
+# 17. REACT QUERY ARCHITECTURE
+
+Create a query-key factory following existing conventions.
+
+Suggested structure:
+
+pastPaperKeys = {
+  all: ['past-papers'],
+  course: (courseId) => ['past-papers', courseId],
+  list: (courseId, filters) => [
+    'past-papers',
+    courseId,
+    'list',
+    filters
+  ],
+  detail: (courseId, questionId) => [
+    'past-papers',
+    courseId,
+    'detail',
+    questionId
+  ]
+}
+
+Adapt to existing query-key conventions.
+
+The course ID must always be part of the cache key.
+
+Filter values must be represented consistently.
+
+Recommended hooks:
+
+usePastPapers(courseId, filters)
+
+useCreatePastPaper(courseId)
+
+useUpdatePastPaper(courseId)
+
+useDeletePastPaper(courseId)
+
+useReviewPastPaper(courseId)
+
+useAddQuestionTopic(courseId)
+
+useRemoveQuestionTopic(courseId)
+
+Do not duplicate existing mutation implementations.
+
+Use precise invalidation.
+
+After a successful question mutation:
+
+- Invalidate affected list queries.
+- Refresh affected detail data if applicable.
+
+After a mapping mutation:
+
+- Refresh the relevant question mapping.
+- Ensure the question list chips update.
+
+Do not invalidate unrelated course queries unnecessarily.
+
+Avoid duplicate network requests.
+
+---
+
+# 18. ZOD VALIDATION
+
+Create schemas based on the actual backend contract.
+
+Create schema:
+
+document_id:
+Required UUID.
+
+question_text:
+Required, trimmed, 1–5000 characters.
+
+question_number:
+Optional, maximum 40 characters.
+
+question_type:
+short | long | mcq | numerical | unknown.
+
+marks:
+Optional numeric value, 0–1000.
+
+paper_year:
+Optional integer, 1900–2200.
+
+page_number:
+Optional integer, minimum 1.
+
+Review status:
+
+pending | reviewed | rejected.
+
+Update schema:
+
+Only fields supported by the backend.
+
+Require at least one update field if required by backend validation.
+
+Normalize optional values appropriately.
+
+Do not send invalid numeric strings.
+
+Do not send unsupported properties.
+
+Use React Hook Form with zodResolver.
+
+---
+
+# 19. ERROR HANDLING
+
+Reuse the existing utilities:
+
+getErrorMessage()
+getErrorCode()
+getErrorStatus()
+getFieldErrors()
+getRequestId()
+
+Handle:
+
+400:
+Validation errors.
+
+404:
+Question, topic or document not found.
+
+409:
+Duplicate mapping or conflicting state.
+
+429:
+Rate limiting.
+
+503:
+Service unavailable.
+
+Network errors:
+Connection problems.
+
+Unexpected errors:
+Friendly generic message.
+
+Do not expose raw stack traces.
+
+Show field-level errors when possible.
+
+Keep form values after failed submission.
+
+Do not silently swallow exceptions.
+
+Use React Hot Toast consistently with previous stages.
+
+---
+
+# 20. REQUIRED UI STATES
+
+Every relevant screen must support:
+
+## Loading
+
+Use the existing skeleton or loader components.
+
+Avoid blank screens.
+
+## Error
+
+Use ErrorState.
+
+Provide retry functionality.
+
+## Empty
+
+If no past-paper questions exist:
+
+Title:
+No past-paper questions yet
+
+Description:
+Start building your question bank by adding questions from your previous examination papers.
+
+Action:
+Add Question
+
+If no past-paper documents exist:
+
+Explain that the user must first upload a past-paper PDF.
+
+Provide a Documents tab link.
+
+## Success
+
+Show actual questions from the backend.
+
+Also handle:
+
+- No search results.
+- No matching filter results.
+- Question with no mapped topics.
+- Question with multiple mapped topics.
+- Missing optional marks.
+- Missing paper year.
+- Missing question number.
+- No available syllabus topics.
+- A course with only one question.
+
+---
+
+# 21. ROUTING INTEGRATION
+
+Use the existing course workspace route.
+
+Expected route:
+
+/courses/:courseId/past-papers
+
+Inspect the actual routing conventions.
+
+The Past Papers tab must open the real Stage 04 page.
+
+Requirements:
+
+- Preserve existing course workspace layout.
+- Preserve the existing course ID parameter.
+- Support direct navigation.
+- Support browser refresh.
+- Preserve Documents route.
+- Preserve Syllabus route.
+- Do not create a global /past-papers route.
+- Do not modify unrelated routes.
+
+Inspect COURSE_TAB and SHIPPED_TABS.
+
+Add the appropriate tab using existing conventions.
+
+Do not duplicate an existing route constant.
+
+---
+
+# 22. RESPONSIVENESS
+
+Desktop:
+
+- Professional question table.
+- Filters arranged neatly.
+- Clear page header.
+- Readable topic chips.
+- Appropriate action menus.
+
+Tablet:
+
+- Filters wrap correctly.
+- Table adapts.
+- Important information remains visible.
+
+Mobile:
+
+- Use stacked question cards where necessary.
+- No horizontal overflow.
+- Keep actions accessible.
+- Modals fit the viewport.
+- Question text wraps correctly.
+- Topic chips wrap.
+- Filter controls remain usable.
+- Touch targets remain comfortable.
+
+Accessibility:
+
+- Every input has a label.
+- Icon-only buttons have aria-label.
+- Use proper semantic buttons.
+- Visible keyboard focus.
+- Accessible modal titles.
+- Keyboard navigation.
+- Status must not rely on color alone.
+- Descriptive action labels.
+
+---
+
+# 23. STRICTLY OUT OF SCOPE
+
+Do not implement any of the following:
+
+- AI question extraction.
+- Automatic past-paper question detection.
+- OCR.
+- AI topic suggestions.
+- AI-generated mappings.
+- Extraction confidence display.
+- AI suggested mappings.
+- Topic frequency statistics.
+- Topic accuracy statistics.
+- Topic insights.
+- Practice question generation.
+- Question bank for AI-generated MCQs.
+- Practice sessions.
+- Answer checking.
+- Exam analysis.
+- Learning paths.
+- Study plans.
+- Quiz duel.
+- Backend changes.
+- Database changes.
+- Python AI-service changes.
+
+These belong to other stages.
+
+The AI worker currently processes documents into searchable text. It does not extract past-paper questions.
+
+Therefore, all questions in Stage 04 are entered manually.
+
+Do not create fake AI extraction functionality.
+
+---
+
+# 24. PERFORMANCE AND CODE QUALITY
+
+Follow these requirements:
+
+- Use TanStack Query properly.
+- Use memoization where justified.
+- Avoid unnecessary re-renders.
+- Avoid repeated API calls.
+- Avoid N+1 requests.
+- Use stable React keys.
+- Avoid mutating API response objects.
+- Keep services free from UI logic.
+- Keep components focused.
+- Reuse existing shared components.
+- Avoid duplicate form schemas.
+- Avoid unnecessary useEffect.
+- Avoid hardcoded records.
+- Avoid unused imports.
+- Avoid console errors.
+- Avoid unfinished code.
+- Do not bypass lint rules unnecessarily.
+
+Keep the implementation maintainable for Stage 05 and Stage 07.
+
+---
+
+# 25. DOCUMENTATION — MANDATORY
+
+The project uses documentation to maintain continuity between development stages.
+
+You MUST update the existing documentation.
+
+Before implementation, read the existing documentation format.
+
+## A. docs/stages/stage-04.md
+
+Create this file if it does not exist.
+
+Document:
+
+- Stage objective.
+- Dependencies.
+- API endpoints.
+- Question listing.
+- Filtering.
+- Pagination.
+- Question creation.
+- Question editing.
+- Question deletion.
+- Review workflow.
+- Topic mapping.
+- Document integration.
+- Query architecture.
+- Validation.
+- Error handling.
+- Responsive UI.
+- Testing.
+- Acceptance criteria.
+
+Mark each feature accurately:
+
+- Completed.
+- Partially completed.
+- Not completed.
+- Blocked.
+
+Do not claim functionality that has not been implemented.
+
+## B. docs/04-stage-map.md
+
+Update the Stage 04 status.
+
+Only mark Stage 04 done after its acceptance criteria have been met.
+
+Do not mark Stage 05 complete.
+
+Do not change future-stage statuses.
+
+## C. docs/05-progress-log.md
+
+Append:
+
+## Stage 4: Past-paper questions and topic mapping
+date: YYYY-MM-DD
+
+Status:
+
+done | partial | blocked
+
+Files created:
+
+Files changed:
+
+What works (tested how):
+
+What was not finished and why:
+
+Decisions and API for later stages:
+
+Differences from the spec or backend:
+
+Lint and build result:
+
+Follow the existing documentation style.
+
+Be honest about testing.
+
+If the backend was unavailable, explicitly state that live API integration was not verified.
+
+## D. docs/01-project-map.md
+
+Update the project map if new files or feature architecture materially change it.
+
+Do not rewrite unrelated sections.
+
+## E. docs/06-backend-issues.md
+
+Only update if a genuine backend discrepancy is discovered.
+
+Do not invent backend issues.
+
+Do not modify backend code.
+
+---
+
+# 26. ACCEPTANCE CRITERIA
+
+Stage 04 is complete only when:
+
+[ ] Past Papers tab opens the actual Stage 04 page.
+
+[ ] Questions load from the backend.
+
+[ ] Questions are scoped to the correct course.
+
+[ ] Question list displays correct information.
+
+[ ] Question text is readable.
+
+[ ] Question type is displayed correctly.
+
+[ ] Marks display correctly.
+
+[ ] Paper year displays correctly.
+
+[ ] Review status displays correctly.
+
+[ ] Mapped topic chips display correctly.
+
+[ ] Search works.
+
+[ ] Review-status filter works.
+
+[ ] Paper-year filter works.
+
+[ ] Document filter works.
+
+[ ] Multiple filters work together.
+
+[ ] Clear Filters works.
+
+[ ] Server-side pagination works.
+
+[ ] Page size respects the maximum of 50.
+
+[ ] Create question works.
+
+[ ] Only past-paper documents are selectable.
+
+[ ] Academic year prefill works when available.
+
+[ ] Edit question works.
+
+[ ] Delete question uses ConfirmDialog.
+
+[ ] Mark Reviewed works.
+
+[ ] Reject works.
+
+[ ] Add topic mapping works.
+
+[ ] A question can map to multiple topics.
+
+[ ] Duplicate mappings are prevented or handled.
+
+[ ] Remove topic mapping works.
+
+[ ] Topic mapping chips update after mutations.
+
+[ ] Existing TopicSelect is reused.
+
+[ ] No N+1 API calls are introduced.
+
+[ ] Frequency eligibility hint is displayed.
+
+[ ] Loading state works.
+
+[ ] Error state works.
+
+[ ] Empty state works.
+
+[ ] Success state works.
+
+[ ] Mobile layout works.
+
+[ ] Stage 02 Documents remains functional.
+
+[ ] Stage 03 Syllabus remains functional.
+
+[ ] Stage 03 prerequisite functionality remains intact.
+
+[ ] No backend files were modified.
+
+[ ] No AI-service files were modified.
+
+[ ] No database files were modified.
+
+[ ] Documentation is updated.
+
+[ ] Lint passes or remaining warnings are documented.
+
+[ ] Build passes or remaining issues are documented.
+
+---
+
+# 27. IMPLEMENTATION EXECUTION ORDER
+
+Follow this exact sequence.
+
+## PHASE A — INSPECTION
+
+1. Read all required documentation.
+2. Inspect the frontend repository.
+3. Inspect Stage 02 implementation.
+4. Inspect Stage 03 implementation.
+5. Inspect TopicSelect.
+6. Inspect document hooks and services.
+7. Verify the Stage 04 backend endpoints in read-only mode.
+8. Determine exact request and response schemas.
+9. Inspect supplied design references.
+10. Prepare an implementation plan.
+
+Do not start coding before understanding the existing architecture.
+
+## PHASE B — DATA LAYER
+
+1. Create past-paper service.
+2. Create query-key factory.
+3. Create question query hooks.
+4. Create question mutation hooks.
+5. Create topic-mapping mutation hooks.
+6. Create Zod schemas.
+7. Implement filter normalization.
+8. Implement pagination according to the actual contract.
+
+## PHASE C — QUESTION LIST
+
+1. Create PastPapersPage.
+2. Create page header.
+3. Create filters.
+4. Create question list/table.
+5. Create question rows/cards.
+6. Display review status.
+7. Display mapped topic chips.
+8. Implement pagination.
+9. Implement loading/error/empty states.
+
+## PHASE D — QUESTION CRUD
+
+1. Implement create modal.
+2. Implement document selector.
+3. Implement question validation.
+4. Implement create request.
+5. Implement edit mode.
+6. Implement update request.
+7. Implement deletion confirmation.
+8. Implement delete request.
+
+## PHASE E — REVIEW WORKFLOW
+
+1. Implement Mark Reviewed.
+2. Implement Reject.
+3. Implement loading states.
+4. Implement precise query invalidation.
+5. Handle backend errors.
+
+## PHASE F — TOPIC MAPPING
+
+1. Integrate existing TopicSelect.
+2. Display current mapped topics.
+3. Implement adding mappings.
+4. Implement removing mappings.
+5. Prevent duplicate selections.
+6. Refresh mapped chips.
+7. Verify multiple topic relationships.
+
+## PHASE G — DESIGN AND RESPONSIVENESS
+
+1. Follow the design reference.
+2. Reuse existing design tokens.
+3. Implement desktop layout.
+4. Implement tablet layout.
+5. Implement mobile layout.
+6. Check accessibility.
+7. Check empty and error states.
+
+## PHASE H — INTEGRATION
+
+1. Register the course-scoped Past Papers route.
+2. Integrate the course workspace tab.
+3. Verify navigation.
+4. Verify document integration.
+5. Verify topic integration.
+6. Verify Stage 02 and Stage 03 still work.
+
+## PHASE I — TESTING
+
+Run:
+
+npm run lint
+
+npm run build
+
+Use the existing scripts.
+
+Do not modify package.json to bypass errors.
+
+Inspect:
+
+- Missing imports.
+- Invalid JSX.
+- Broken routes.
+- Duplicate query keys.
+- Incorrect API parameters.
+- Unused imports.
+- Console errors.
+- React key warnings.
+- Unhandled promises.
+- Form validation issues.
+
+Test functional flows if the backend is available.
+
+If it is unavailable, do not fabricate live API testing.
+
+## PHASE J — DOCUMENTATION
+
+1. Update stage-04.md.
+2. Update stage map.
+3. Append progress log.
+4. Update project map if necessary.
+5. Record genuine backend discrepancies.
+
+Do not start Stage 05.
+
+---
+
+# 28. INTERNAL IMPLEMENTATION SUBDIVISIONS
+
+You may divide Stage 04 internally into:
+
+### Stage 04A — Past-Paper Question Management
+
+- API service.
+- Queries.
+- Filters.
+- Pagination.
+- Create.
+- Edit.
+- Delete.
+- Review status.
+
+### Stage 04B — Topic Mapping
+
+- Existing TopicSelect integration.
+- Multiple topic mapping.
+- Add mapping.
+- Remove mapping.
+- Topic chips.
+- Relationship refresh.
+
+### Stage 04C — Integration and Quality
+
+- Documents integration.
+- Routing.
+- Responsive UI.
+- Error handling.
+- Testing.
+- Documentation.
+
+These are internal subdivisions.
+
+Do not add them as new roadmap stages.
+
+Do not begin Stage 05 until Stage 04 is finished and documented.
+
+---
+
+# 29. FINAL EXECUTION REPORT
+
+After completing Stage 04, provide a detailed report.
+
+Include:
+
+1. Stage 04 status.
+2. Features implemented.
+3. Files created.
+4. Files modified.
+5. API endpoints integrated.
+6. Actual request/response contract used.
+7. Components reused from Stage 02.
+8. Components reused from Stage 03.
+9. TopicSelect integration details.
+10. Filtering and pagination implementation.
+11. Question CRUD implementation.
+12. Review workflow.
+13. Topic mapping implementation.
+14. Responsive design summary.
+15. Testing performed.
+16. Lint result.
+17. Build result.
+18. Remaining limitations.
+19. Documentation updated.
+20. Confirmation that backend was not modified.
+21. Confirmation that Python AI services were not modified.
+22. Confirmation that database files were not modified.
+23. Confirmation that Stage 05 has not been started.
+
+Do not claim completion if acceptance criteria remain unmet.
+
+Your objective is to deliver a production-quality Stage 04 frontend that integrates cleanly with Stages 02 and 03 and prepares accurate question-to-topic data for Stage 05.
+
+BEGIN WITH PHASE A — INSPECTION.

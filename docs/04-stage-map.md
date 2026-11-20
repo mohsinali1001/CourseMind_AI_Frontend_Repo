@@ -14,7 +14,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage 7 Practice
 - [x] Stage 8 Agents dashboard, study plan, learning paths
 - [x] Stage 9 Quiz duel
-- [ ] Stage 10 Dashboard integration, navigation, polish, tests
+- [x] Stage 10 Dashboard integration, navigation, polish, tests
 
 ## Notes on splitting
 
@@ -34,14 +34,14 @@ Source tells you which backend provides the feature. "Node" features are databas
 | **#** | **Feature** | **Source** | **Frontend** | **Stage** |
 | --- | --- | --- | --- | --- |
 | **F1** | Register, login, refresh, logout, current user, edit profile | Node | Built | - |
-| **F2** | Course CRUD with search, sort, pagination | Node | Partly built | 1 |
-| **F3** | Course exam date (feeds study plan and urgency) | Node | To build | 1 |
+| **F2** | Course CRUD with search, sort, pagination | Node | Built | 1 |
+| **F3** | Course exam date (feeds study plan and urgency) | Node | Built | 1 |
 | **F4** | Admin stats, users list, courses list | Node | Built | - |
-| **F5** | PDF upload, list, filter, status, download, retry, delete | Node (+ AI worker processes the file) | To build | 2 |
-| **F6** | Syllabus topics tree: create, edit, reorder, review, delete | Node | To build | 3 |
-| **F7** | Topic prerequisites: add, remove, list | Node | To build | 3 |
-| **F8** | Past-paper questions: CRUD, filters, review status | Node | To build | 4 |
-| **F9** | Map past-paper questions to topics | Node | To build | 4 |
+| **F5** | PDF upload, list, filter, status, download, retry, delete | Node (+ AI worker processes the file) | Built | 2 |
+| **F6** | Syllabus topics tree: create, edit, reorder, review, delete | Node | Built | 3 |
+| **F7** | Topic prerequisites: add, remove, list | Node | Built | 3 |
+| **F8** | Past-paper questions: CRUD, filters, review status | Node | Built | 4 |
+| **F9** | Map past-paper questions to topics | Node | Built | 4 |
 | **F10** | Topic statistics (frequency, accuracy, recency, exam urgency) | AI | Built | 5 |
 | **F11** | AI chat grounded in uploaded material, with sources | AI | Built | 6 |
 | **F12** | Generate MCQ practice questions from a document and topic | AI | Built | 7 |
@@ -51,7 +51,7 @@ Source tells you which backend provides the feature. "Node" features are databas
 | **F16** | Study plan: generate, view current, tick items done | AI | Built | 8 |
 | **F17** | Prerequisite learning path (BFS) and topic subtree (DFS) | AI | Built | 8 |
 | **F18** | Quiz duel (Tic-Tac-Toe against minimax AI) | AI | Built | 9 |
-| **F19** | Global dashboard, navigation, polish, tests | Frontend | Partly built | 10 |
+| **F19** | Global dashboard, navigation, polish, tests | Frontend | Built | 10 |
 
 
 

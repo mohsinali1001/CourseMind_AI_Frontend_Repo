@@ -1,0 +1,770 @@
+
+# STAGE 10 — GLOBAL DASHBOARD, NAVIGATION, PRODUCT POLISH & FINAL TESTING
+
+You are working on CourseMind AI, an AI-powered university exam preparation platform.
+
+This is the FINAL implementation stage.
+
+Stages 0–9 are complete. Your responsibility is to integrate the completed features into one coherent product, finish the global dashboard, improve navigation, eliminate inconsistencies, and perform a thorough frontend quality audit.
+
+Do not treat this as an opportunity to rebuild the application from scratch.
+
+==================================================
+1. PROJECT ARCHITECTURE
+==================================================
+
+CourseMind AI has three separate codebases:
+
+1. Node backend:
+   - Express
+   - Zod
+   - Supabase
+   - REST API under /api/v1
+   - Authentication, courses, documents, topics, past questions, and AI request proxying.
+
+2. Python AI service:
+   - FastAPI
+   - Gemini
+   - pgvector
+   - Document processing, RAG, MCQ generation, practice scoring, agents, study plans, learning paths, and quiz duel.
+
+3. Frontend:
+   - React 19
+   - Vite 8
+   - React Router 7
+   - TanStack Query 5
+   - Axios
+   - React Hook Form
+   - Zod
+   - Bootstrap 5
+   - react-bootstrap
+   - SCSS
+   - Bootstrap Icons
+   - Plus Jakarta Sans
+   - react-hot-toast
+
+The frontend communicates with the Node backend only. Never call the Python AI service directly from the browser.
+
+IMPORTANT BOUNDARY:
+
+This is a FRONTEND-ONLY stage.
+
+Do not modify:
+- Node backend source code.
+- Python AI service source code.
+- Database schema.
+- Supabase migrations.
+- Database views or functions.
+- Backend validation schemas.
+- Existing API contracts.
+
+Do not add backend endpoints to solve frontend problems.
+
+Do not change dependencies or package-lock.json unless absolutely necessary. Prefer the libraries already installed.
+
+==================================================
+2. FIRST: READ THE PROJECT DOCUMENTATION
+==================================================
+
+Before changing any code, inspect the repository and read:
+
+- docs/README.md
+- docs/00-rules.md
+- docs/01-project-map.md
+- docs/02-api-contract.md
+- docs/03-design-guide.md
+- docs/04-stage-map.md
+- docs/05-progress-log.md
+- docs/06-backend-issues.md
+- docs/07-frontend-audit.md
+
+Also inspect:
+
+- docs/stages/stage-01.md through docs/stages/stage-09.md
+- src/app/router.jsx
+- src/constants/routes.js
+- src/constants/navigation.js (or the actual navigation configuration)
+- src/constants/courseTabs.js
+- src/services/apiClient.js
+- src/services/queryClient.js
+- src/styles/main.scss
+- src/styles/_variables.scss
+- src/styles/_base.scss
+- src/components/
+- src/features/
+
+Some documentation paths may differ. Find the actual files instead of assuming paths.
+
+Read the existing implementation before deciding what needs improvement.
+
+The progress log is append-only. Never delete or rewrite historical entries.
+
+==================================================
+3. INSPECT THE STITCH DESIGN REFERENCE
+==================================================
+
+An uploaded ZIP named:
+
+stitch_coursemind_ai_landing_page (1)(1).zip
+
+contains:
+- code.html
+- screen.png
+- DESIGN.md
+
+Inspect all three files.
+
+Use them as a visual reference for the CourseMind AI brand and design language.
+
+Important design characteristics include:
+
+- Crisp contemporary SaaS appearance.
+- Clean white workspaces.
+- Cool-neutral application backgrounds.
+- Deep navy/ink typography.
+- Plus Jakarta Sans.
+- Blue-to-indigo-to-purple-to-pink primary gradient.
+- Subtle borders and restrained shadows.
+- Refined card layouts.
+- Consistent rounded corners.
+- Generous spacing.
+- Strong responsive layouts.
+- Clear visual hierarchy.
+
+Reference colors include:
+- Primary ink: #11152D
+- Secondary ink: #626A80
+- Border: #E8EAF2
+- Secondary canvas: #F7F8FC
+- Primary blue: #0077FE
+- Indigo: #6366F1
+- Purple: #9333EA
+- Pink: #E11499
+
+Do not blindly replace the existing design tokens.
+
+First compare DESIGN.md with the actual existing design system and docs/03-design-guide.md.
+
+Preserve existing tokens where they are already appropriate. Make only deliberate, consistent improvements.
+
+Do not paste the entire Stitch HTML into the React application.
+
+Do not introduce Tailwind or another styling framework.
+
+The reference should guide visual consistency, not override the established frontend architecture.
+
+==================================================
+4. VERIFY THE COMPLETED FEATURES
+==================================================
+
+Stages 0–9 are complete.
+
+Do not rebuild or unnecessarily rewrite them.
+
+Verify the actual implementation of:
+
+STAGE 1:
+- Course workspace.
+- Nested course routes.
+- Course tabs.
+- Exam date.
+
+STAGE 2:
+- Document upload.
+- Document list and filters.
+- Document processing states.
+- Retry, download, delete.
+- Document statistics.
+
+STAGE 3:
+- Syllabus topic tree.
+- Topic CRUD.
+- Topic prerequisites.
+- Topic selection.
+
+STAGE 4:
+- Past-paper questions.
+- Question CRUD.
+- Topic mapping.
+- Review status.
+
+STAGE 5:
+- Topic insights.
+- Frequency and accuracy.
+- Weak topic indicators.
+- Search, filters, sorting.
+
+STAGE 6:
+- AI chat.
+- Chat sessions.
+- Grounded responses.
+- Citation cards.
+- Error handling.
+
+STAGE 7:
+- MCQ generation.
+- Question bank.
+- Practice sessions.
+- Answer submission.
+- Explanations.
+- Results.
+
+STAGE 8:
+- AI agent dashboard.
+- Alerts and reminders.
+- Next best action.
+- Revision order.
+- Study plan.
+- Plan completion.
+- BFS learning paths.
+- DFS topic subtree.
+
+STAGE 9:
+- Quiz duel.
+- Tic-Tac-Toe board.
+- Student vs Minimax AI.
+- Question answering.
+- Game results.
+- Session persistence.
+
+Check that all these features are actually registered in the router and integrated into the navigation.
+
+Do not assume that documentation means implementation is correct. Verify the real files.
+
+==================================================
+5. GLOBAL DASHBOARD — MAIN PRIORITY
+==================================================
+
+The global dashboard currently has:
+- Welcome header.
+- Basic stat cards.
+- Roadmap banner.
+
+It is not yet properly connected to the completed platform features.
+
+Turn it into a useful, data-driven student dashboard.
+
+First inspect existing backend endpoints and frontend services.
+
+Reuse existing APIs and query hooks wherever possible.
+
+Do not invent dashboard endpoints or request fields.
+
+The dashboard should help a student quickly understand:
+
+A. OVERVIEW HEADER
+
+Display:
+- Personalized welcome message using the authenticated user's available name.
+- Short academic motivation or contextual message.
+- Current date if useful.
+- Quick action to create a course.
+- Clear access to the student's courses.
+
+Do not display fake names or hardcoded student data.
+
+B. SUMMARY METRICS
+
+Use real available data to show meaningful metrics such as:
+
+- Total courses.
+- Total uploaded documents.
+- Documents ready for study.
+- Total syllabus topics.
+- Weak topics, where available.
+- Practice activity or accuracy, where supported.
+- Upcoming exam urgency, where available.
+
+IMPORTANT:
+Only display metrics supported by existing API responses.
+
+Do not invent totals, percentages, accuracy, streaks, or completion statistics.
+
+If an existing API does not provide a metric, omit it or display an honest unavailable state.
+
+Use SQL-backed statistics as the source of truth where applicable. Do not independently fabricate analytics in the frontend.
+
+C. MY COURSES
+
+Create a polished course overview section.
+
+Each course card should show available information such as:
+
+- Course name.
+- Course code.
+- Semester or other existing metadata.
+- Exam date.
+- Days remaining, computed from exam_date when appropriate.
+- Document count.
+- Topic count if already available without excessive requests.
+- Course progress only if a real supported metric exists.
+
+Each card should have a clear action to open the course workspace.
+
+Provide:
+- Loading skeleton.
+- Error state with retry.
+- Empty state with Create Course CTA.
+- Success state.
+
+Use existing course hooks and query-key conventions.
+
+D. UPCOMING EXAMS
+
+If courses have exam_date, show upcoming exams in chronological order.
+
+Display:
+- Course name.
+- Exam date.
+- Days remaining.
+- Appropriate urgency styling.
+
+Do not display past exams as upcoming.
+
+Handle missing exam dates gracefully.
+
+E. STUDY RECOMMENDATIONS
+
+Where existing Stage 8 agent data is available, surface a concise next-best action or recommendation.
+
+Examples:
+- Practise a weak topic.
+- Review an important topic.
+- Continue an incomplete study plan.
+- Upload a missing document.
+
+Use actual returned recommendation data.
+
+Do not duplicate the full Stage 8 advisor dashboard.
+
+Provide a direct link to the relevant course and feature.
+
+F. RECENT ACTIVITY
+
+Only implement this section if an existing endpoint or reliable existing frontend data source supports it.
+
+Do not invent activity history.
+
+If there is no reliable activity source, leave this section out rather than filling it with fake entries.
+
+==================================================
+6. GLOBAL NAVIGATION AND ROUTING
+==================================================
+
+Audit the entire navigation system.
+
+Inspect:
+- Sidebar.
+- Navbar.
+- Mobile navigation.
+- Navigation constants.
+- Protected routes.
+- Guest routes.
+- Admin routes.
+- Course workspace tabs.
+- Dashboard routes.
+
+Make navigation consistent and predictable.
+
+GLOBAL NAVIGATION SHOULD PROVIDE ACCESS TO:
+
+- Dashboard.
+- My Courses.
+- Profile/account.
+- Admin area for authorized users only, if applicable.
+
+COURSE WORKSPACE SHOULD PROVIDE ACCESS TO:
+
+- Overview.
+- Documents.
+- Syllabus.
+- Past Papers.
+- Topic Insights.
+- AI Chat.
+- Practice.
+- Study Plan.
+- Quiz Duel.
+
+Use existing COURSE_TAB, coursePath(), COURSE_TABS, and SHIPPED_TABS conventions.
+
+Do not create a second competing routing system.
+
+Verify every navigation item points to a real route.
+
+Remove or replace obsolete "Coming soon" actions for features that are already implemented.
+
+Do not expose inaccessible or unimplemented functionality as if it were ready.
+
+Preserve the existing route structure unless a verified issue requires a change.
+
+Check:
+- Direct URL navigation.
+- Browser refresh on nested routes.
+- Back and forward navigation.
+- Invalid course IDs.
+- Missing course handling.
+- Protected route redirects.
+- Admin access restrictions.
+- Unknown route handling.
+
+Ensure users can move between global dashboard, course workspace, and individual tools without getting lost.
+
+==================================================
+7. GLOBAL UI CONSISTENCY AND POLISH
+==================================================
+
+Review the application visually and technically.
+
+The goal is a cohesive, production-quality academic SaaS platform.
+
+A. DESIGN TOKENS
+
+Review:
+- Colors.
+- Typography.
+- Spacing.
+- Border radii.
+- Shadows.
+- Focus rings.
+- Button sizes.
+- Form control heights.
+- Card styles.
+- Status badges.
+- Responsive breakpoints.
+
+Use existing SCSS variables and CSS variables.
+
+Avoid introducing duplicate design tokens.
+
+B. COMPONENT CONSISTENCY
+
+Audit shared and feature components for inconsistent:
+
+- Page headers.
+- Card padding.
+- Section spacing.
+- Buttons.
+- Badges.
+- Modals.
+- Form controls.
+- Tables.
+- Empty states.
+- Error states.
+- Loading skeletons.
+
+Prefer improving shared components when the improvement is genuinely reusable.
+
+Do not force every feature into an identical layout when the content requires a different structure.
+
+C. RESPONSIVE DESIGN
+
+Test at approximately:
+
+- 1440px desktop.
+- 1280px desktop.
+- 1024px tablet landscape.
+- 768px tablet.
+- 390px mobile.
+- 360px small mobile.
+
+Check:
+- No accidental horizontal scrolling.
+- No clipped cards or buttons.
+- No overlapping navigation.
+- No broken tables.
+- No inaccessible modal controls.
+- No oversized headings.
+- No broken board layouts.
+- No form controls extending beyond their containers.
+
+Pay particular attention to the analytics grid, practice runner, quiz duel board, AI chat workspace, and course tabs.
+
+D. ACCESSIBILITY
+
+Improve:
+- Semantic HTML.
+- Button labels.
+- Form labels.
+- Keyboard navigation.
+- Focus visibility.
+- Modal focus behavior.
+- ARIA labels where needed.
+- Color contrast.
+- Loading announcements where appropriate.
+
+Do not make clickable divs when a button or link is appropriate.
+
+E. FEEDBACK
+
+Ensure mutations provide appropriate success and failure feedback.
+
+Use the existing react-hot-toast conventions.
+
+Prevent duplicate submissions while requests are pending.
+
+Never show a success toast before the server confirms success.
+
+==================================================
+8. ERROR HANDLING AND DATA RELIABILITY
+==================================================
+
+Use the existing helpers:
+
+- getErrorMessage()
+- getErrorCode()
+- getFieldErrors()
+- unwrap()
+- unwrapList()
+
+Read request IDs from:
+
+error?.response?.data?.error?.request_id
+
+Use the existing Axios client.
+
+Do not create a second HTTP client.
+
+Respect strict backend Zod schemas.
+
+Send only documented fields.
+
+AI-backed operations may require longer timeouts. Use the established feature-specific timeout patterns where appropriate. Do not change the global timeout unnecessarily.
+
+Handle:
+- 401 authentication expiration.
+- 403 permission errors.
+- 404 missing resources.
+- 422 validation errors.
+- 503 AI service errors.
+- Network failures.
+- Timeouts.
+- Empty API responses.
+
+Do not silently swallow errors.
+
+Do not show fake data when a request fails.
+
+Avoid unnecessary duplicate requests.
+
+Use TanStack Query cache effectively and invalidate only the relevant query keys.
+
+==================================================
+9. PERFORMANCE
+==================================================
+
+Audit the application for:
+
+- Unnecessary re-renders.
+- Duplicate API requests.
+- Missing query caching.
+- Incorrect query keys.
+- Excessive refetching.
+- Large initial bundles.
+- Unnecessary eager imports.
+- Repeated expensive calculations.
+- Unnecessary component state.
+
+Preserve React Router lazy loading.
+
+Use React.memo, useMemo, and useCallback only where they provide a real benefit.
+
+Do not over-optimize or introduce unnecessary complexity.
+
+Avoid changing established feature behavior merely to reduce a few lines of code.
+
+==================================================
+10. TESTING — CRITICAL
+==================================================
+
+This is the final stage. Do not stop after making the dashboard look good.
+
+First inspect package.json and discover the actual available scripts and test framework.
+
+Run the appropriate checks.
+
+A. STATIC CHECKS
+
+Run:
+- npm run lint
+- npm run build
+
+If the repository uses a different lint command, use the actual configured script.
+
+Fix newly introduced errors and warnings.
+
+Do not claim pre-existing warnings were introduced by Stage 10.
+
+B. ROUTE AUDIT
+
+Verify every registered route.
+
+Check:
+- Guest routes.
+- Protected routes.
+- Admin routes.
+- Course routes.
+- All nine completed feature routes.
+- Unknown routes.
+
+C. FEATURE REGRESSION AUDIT
+
+Verify that Stages 1–9 remain functional.
+
+At minimum, inspect:
+- Service imports.
+- Hook imports.
+- Route imports.
+- Component imports.
+- Query keys.
+- Navigation targets.
+- API request payloads.
+- Loading, error, empty, and success states.
+
+D. TESTS
+
+If a test framework already exists, add meaningful tests for the Stage 10 dashboard and navigation.
+
+Test:
+- Dashboard loading.
+- Dashboard API errors.
+- Empty course list.
+- Course card rendering.
+- Upcoming exam calculation.
+- Missing exam dates.
+- Navigation links.
+- Protected routes.
+- Admin route access.
+- Error and empty states.
+
+Do not introduce an entirely new testing framework without a compelling reason.
+
+If browser testing tools are available, use them.
+
+If live backend access is unavailable, clearly state which checks were not performed.
+
+Do not claim live API verification without actually performing it.
+
+==================================================
+11. DOCUMENTATION
+==================================================
+
+Update project documentation after implementation.
+
+Create or update:
+
+docs/stages/stage-10.md
+
+Document:
+- Stage objectives.
+- Dashboard implementation.
+- API endpoints reused.
+- Query hooks reused.
+- Navigation changes.
+- Components created or modified.
+- Responsive improvements.
+- Accessibility improvements.
+- Tests performed.
+- Build and lint results.
+- Known limitations.
+
+Update:
+
+docs/01-project-map.md
+docs/04-stage-map.md
+docs/05-progress-log.md
+docs/06-backend-issues.md (only if a verified issue is discovered)
+
+The progress log is append-only.
+
+Add a new Stage 10 entry using the established template.
+
+Do not delete or rewrite previous stage entries.
+
+Update the project map to reflect the actual final state.
+
+Only mark Stage 10 done when the work is genuinely complete.
+
+If an item cannot be completed, mark the stage partial and explain why.
+
+==================================================
+12. STRICT SCOPE CONTROL
+==================================================
+
+Do not:
+
+- Rebuild completed features.
+- Change the backend.
+- Change the Python AI service.
+- Modify the database schema.
+- Invent new endpoints.
+- Invent fake analytics.
+- Add fake activity history.
+- Replace working routes unnecessarily.
+- Replace the entire design system.
+- Introduce a new UI framework.
+- Remove existing functionality.
+- Rewrite the application from scratch.
+- Mark untested functionality as verified.
+
+Keep the implementation focused on Stage 10.
+
+If you discover a bug in an earlier stage:
+1. Confirm it is real.
+2. Determine whether it blocks Stage 10.
+3. Fix it only if necessary and safe.
+4. Document the change.
+5. Avoid unrelated refactoring.
+
+==================================================
+13. FINAL ACCEPTANCE CRITERIA
+==================================================
+
+Stage 10 can be marked DONE only when:
+
+[ ] Global dashboard uses real available data.
+[ ] Course overview cards work.
+[ ] Upcoming exams work where exam dates exist.
+[ ] Dashboard recommendations use existing Stage 8 data where supported.
+[ ] Global navigation is consistent.
+[ ] Course navigation exposes all completed tools.
+[ ] All navigation links point to valid routes.
+[ ] Protected and admin routes remain secure.
+[ ] No obsolete Coming Soon actions remain for shipped features.
+[ ] Shared UI is visually consistent.
+[ ] Responsive layouts work across desktop, tablet, and mobile.
+[ ] Loading, error, empty, and success states are handled.
+[ ] Existing Stages 1–9 have no regressions.
+[ ] No fake metrics or placeholder activity data are presented as real.
+[ ] Lint passes without new errors.
+[ ] Production build passes.
+[ ] Relevant tests pass.
+[ ] Documentation is updated.
+[ ] Progress log contains the Stage 10 entry.
+
+==================================================
+14. FINAL RESPONSE REQUIRED
+==================================================
+
+When finished, provide a clear implementation report containing:
+
+1. Summary of what was completed.
+2. Dashboard features implemented.
+3. Navigation and routing improvements.
+4. Shared UI and responsive improvements.
+5. Files created.
+6. Files modified.
+7. Existing APIs and hooks reused.
+8. Tests executed and their results.
+9. Lint result.
+10. Build result.
+11. Known limitations or incomplete work.
+12. Confirmation that backend, AI service, and database were not modified.
+13. Final Stage 10 status: DONE, PARTIAL, or BLOCKED.
+
+Be honest about what was actually tested.
+
+Do not mark the stage complete merely because the application compiles.
+
+The goal is to deliver a cohesive, reliable, polished CourseMind AI application without breaking the nine completed stages.
+
+START BY AUDITING THE DOCUMENTATION AND EXISTING IMPLEMENTATION. THEN IMPLEMENT STAGE 10 IN SMALL, SAFE STEPS.

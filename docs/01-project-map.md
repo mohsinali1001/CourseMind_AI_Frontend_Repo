@@ -34,9 +34,9 @@ Database: Supabase Postgres, schema v2 (see `Schema/` in the backend repo, read 
 | --- | --- | --- |
 | **Landing page** | Built | Hero, problem, features, steps, CTA |
 | **Register, login, logout, profile edit** | Built | Token storage, silent refresh, guest and protected route guards |
-| **Dashboard** | Partly built | Welcome header, stat cards, roadmap banner; not yet connected to AI data |
-| **My Courses (list, search, sort, paginate, create, edit, delete)** | Partly built | The course form does not yet include exam_date (needed for study plans) |
-| **Course detail page** | Partly built | Overview and tab state with "Coming soon" modal for study tools; no nested routes yet |
+| **Dashboard** | Built | Personalized welcome, live metrics, upcoming exams countdown, course-scoped AI advisor, recent courses shelf, 8-tool ecosystem guide (Stage 10) |
+| **My Courses (list, search, sort, paginate, create, edit, delete)** | Built | Includes exam_date for study plan urgency and countdowns |
+| **Course workspace & nested routes** | Built | Overview and 8 core study tool tabs with real routes, zero placeholder modals |
 | **Admin (stats, users, courses)** | Built | Admin-only route guard |
 | **Documents, syllabus, past papers, topic insights, AI chat, practice, study plan** | Built | Stages 2, 3, 4, 5, 6, 7, and 8 shipped |
 | **Quiz duel** | Built | Stage 9 |

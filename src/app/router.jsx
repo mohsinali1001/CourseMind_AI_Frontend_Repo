@@ -144,11 +144,6 @@ export const router = createBrowserRouter([
                 ],
             },
 
-            // Temporary check page, development only. Removed in Part D.
-            ...(import.meta.env.DEV
-                ? [{ path: '/__foundation', lazy: page(() => import('@/app/FoundationCheck')) }]
-                : []),
-
             { path: '*', lazy: page(() => import('@/features/errors/pages/NotFoundPage')) },
         ],
     },

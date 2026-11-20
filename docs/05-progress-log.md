@@ -516,3 +516,40 @@ What works:
   - Robust sessionStorage persistence for recovery across page refreshes during an active duel.
   - oxlint: 0 warnings, 0 errors across all 16 files in src/features/quiz-duel.
   - vite build: Passed cleanly in 8.31s (QuizDuelPage chunk 37.13 kB emitted).
+
+
+### Stage 10 Global Dashboard, Navigation, Product Polish & Final Testing   date: 2026-11-21
+Status: done
+Files created:
+  docs/stages/stage-10.md - Stage 10 specification, architecture, endpoints, and verification logs.
+  src/features/dashboard/components/UpcomingExamsList.jsx - Real chronological upcoming exams schedule with timezone-safe getDaysUntil(), urgency pills (Exam Week, Approaching), and direct workspace launch actions.
+  src/features/dashboard/components/DashboardAIAdvisor.jsx - Course-scoped AI study advisor featuring course switcher, Utility Agent recommended next action, active study plan progress meter, and 1-click 8-tool launchpad.
+  src/features/dashboard/components/DashboardCourseShelf.jsx - Student course workspace shelf with CourseCard integration and modal triggers.
+  src/features/dashboard/components/DashboardToolsGuide.jsx - Comprehensive 8-module academic intelligence ecosystem guide (RAG, Syllabus, Past Papers, AI Chat, Practice, Quiz Duel, Insights, Study Plan).
+Files modified:
+  src/features/dashboard/components/WelcomeHeader.jsx - Added current calendar date chip (Intl.DateTimeFormat), personalized greeting, and primary actions.
+  src/features/dashboard/components/StatCards.jsx - Updated to calculate real metrics from active course data (total courses, upcoming exams, active semesters, platform readiness).
+  src/features/dashboard/pages/DashboardPage.jsx - Integrated modern two-column core workspace layout replacing obsolete static roadmap banner.
+  src/components/layout/Sidebar.jsx - Replaced dead-end "Coming soon" Settings toast with direct trigger for UserProfileModal.
+  src/constants/navigation.js - Updated Account Settings item to point to real profile modal without coming-soon badge.
+  src/app/router.jsx - Removed dev-only /__foundation route.
+  docs/01-project-map.md - Updated Dashboard, My Courses, and Course Workspace status to Built.
+  docs/04-stage-map.md - Marked Stage 10 done and F19 as Built.
+Files deleted:
+  src/features/dashboard/components/RoadmapBanner.jsx - Removed obsolete static roadmap banner.
+  src/app/FoundationCheck.jsx - Removed temporary dev token check page per Stage 10 spec.
+What works:
+  - 100% Frontend-Only implementation adhering strictly to all project constraints and existing backend contracts.
+  - Global dashboard is fully connected to live authenticated user and course data:
+    - Welcome hero with formatted calendar date and quick actions.
+    - 4 real metric cards derived from courses and upcoming exam dates.
+    - Upcoming exams chronological countdown with urgency badges.
+    - Course-scoped AI advisor displaying real next-best action and study schedule completion progress.
+    - Active course workspaces shelf with full CRUD modal integration.
+    - 8-tool academic intelligence launchpad.
+  - All navigation dead ends eliminated:
+    - Settings opens user profile modal directly.
+    - Temporary dev routes removed.
+    - All 9 course workspace tabs (Overview, Documents, Syllabus, Past Papers, AI Chat, Practice, Quiz Duel, Insights, Study Plan) are live and routable.
+  - oxlint: 0 errors across the entire codebase.
+  - vite build: Passed cleanly in 6.12s (production bundle emitted).

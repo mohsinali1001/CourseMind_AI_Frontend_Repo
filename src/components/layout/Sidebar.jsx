@@ -1,13 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { NavLink, useLocation, useMatch, useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useLogout';
-import { getNavigationGroups, NAVIGATION_STATUS } from '@/constants/navigation';
+import { getNavigationGroups } from '@/constants/navigation';
 import { getInitials } from '@/utils/getInitials';
 import { ROLES } from '@/constants/roles';
 import BrandLogo from '@/components/shared/BrandLogo';
 import CoursePicker from '@/components/shared/CoursePicker';
+import UserProfileModal from '@/features/auth/components/UserProfileModal';
 import { COURSE_TAB, coursePath, isCourseTab } from '@/constants/routes';
 
 export default function Sidebar({
@@ -20,6 +20,7 @@ export default function Sidebar({
     const { logout, isPending: isLoggingOut } = useLogout();
     const location = useLocation();
     const navigate = useNavigate();
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
     // Inside a course workspace the sidebar offers a course switcher that keeps the current tab.
     const courseMatch = useMatch('/courses/:courseId/*');
@@ -41,14 +42,6 @@ export default function Sidebar({
             return location.pathname === path;
         }
         return location.pathname.startsWith(path);
-    };
-
-    const handleComingSoonClick = (e, label) => {
-        e.preventDefault();
-        toast(`${label} is scheduled for an upcoming week!`, {
-            icon: '🚀',
-            id: `coming-soon-${label}`,
-        });
     };
 
     const handleLinkClick = () => {
@@ -117,38 +110,35 @@ export default function Sidebar({
                         <ul className="list-unstyled mb-0 d-flex flex-column gap-1">
                             {items.map((item) => {
                                 const isActive = isItemActive(item.path);
-                                const isComingSoon = item.status === NAVIGATION_STATUS.COMING_SOON;
 
-                                if (isComingSoon) {
+                                if (item.path === '#profile') {
                                     return (
                                         <li key={item.id}>
                                             <button
                                                 type="button"
-                                                onClick={(e) => handleComingSoonClick(e, item.label)}
-                                                className={`app-sidebar__link app-sidebar__link--disabled w-100 btn text-start d-flex align-items-center border-0 ${isCollapsed && !isMobile
-                                                    ? 'justify-content-center px-2 py-2'
-                                                    : 'justify-content-between px-3 py-2'
-                                                    }`}
-                                                title={isCollapsed && !isMobile ? `${item.label} (Coming Soon)` : undefined}
-                                                aria-label={`${item.label} - Coming Soon`}
+                                                onClick={() => {
+                                                    setIsProfileModalOpen(true);
+                                                    onNavigate?.();
+                                                }}
+                                                className={`app-sidebar__link w-100 btn text-start d-flex align-items-center rounded-3 border-0 ${
+                                                    isCollapsed && !isMobile
+                                                        ? 'justify-content-center px-2 py-2'
+                                                        : 'justify-content-between px-3 py-2'
+                                                }`}
+                                                title={isCollapsed && !isMobile ? item.label : undefined}
+                                                aria-label={item.label}
                                             >
                                                 <div className="d-flex align-items-center gap-3 overflow-hidden">
                                                     <i
-                                                        className={`bi ${item.icon} app-sidebar__icon fs-6 flex-shrink-0 text-muted`}
+                                                        className={`bi ${item.icon} app-sidebar__icon fs-6 flex-shrink-0 text-secondary`}
                                                         aria-hidden="true"
                                                     />
                                                     {(!isCollapsed || isMobile) && (
-                                                        <span className="app-sidebar__label text-sm text-secondary text-truncate">
+                                                        <span className="app-sidebar__label text-sm fw-medium text-secondary text-truncate">
                                                             {item.label}
                                                         </span>
                                                     )}
                                                 </div>
-
-                                                {(!isCollapsed || isMobile) && item.badge && (
-                                                    <span className="badge badge-soft-neutral px-2 py-0 text-xs">
-                                                        {item.badge}
-                                                    </span>
-                                                )}
                                             </button>
                                         </li>
                                     );
@@ -242,6 +232,12 @@ export default function Sidebar({
                     )}
                 </div>
             </div>
+
+            {/* Profile & Account Settings Modal */}
+            <UserProfileModal
+                show={isProfileModalOpen}
+                onHide={() => setIsProfileModalOpen(false)}
+            />
         </aside>
     );
 }

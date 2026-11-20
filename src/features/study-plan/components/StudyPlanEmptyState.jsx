@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import { COURSE_TAB, coursePath } from '@/constants/routes';
+import { getDaysUntil, formatExamDate } from '@/utils/examDate';
 
 /**
  * StudyPlanEmptyState - Modern, informative empty state for Study Plan.
@@ -14,17 +15,12 @@ export default function StudyPlanEmptyState({
     onGenerate,
     isGenerating = false,
 }) {
-    const hasExamDate = Boolean(examDate);
-    const isExamInFuture = hasExamDate && new Date(examDate) > new Date();
+    const daysUntil = getDaysUntil(examDate);
+    const hasExamDate = Boolean(examDate && daysUntil !== null);
+    const isExamInFuture = hasExamDate && daysUntil >= 0;
     const canGenerate = isExamInFuture && hasTopics;
 
-    const formattedExamDate = examDate
-        ? new Date(examDate).toLocaleDateString(undefined, {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-          })
-        : null;
+    const formattedExamDate = formatExamDate(examDate);
 
     return (
         <div className="card border border-light-subtle shadow-2xs rounded-4 p-4 p-md-5 bg-white text-center mb-4 study-plan-empty-card">

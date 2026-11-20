@@ -16,9 +16,12 @@ export function useGenerateStudyPlan(courseId, options = {}) {
         mutationFn: () => studyPlanService.generatePlan(courseId),
         onSuccess: (data, variables) => {
             // Optimistically populate the active plan in React Query cache
-            queryClient.setQueryData(studyPlanKeys.current(courseId), data);
+            if (data?.plan) {
+                queryClient.setQueryData(studyPlanKeys.current(courseId), data);
+            }
+            // Invalidate agent advisor to reflect newly scheduled topics and urgency
             queryClient.invalidateQueries({
-                queryKey: studyPlanKeys.course(courseId),
+                queryKey: studyPlanKeys.advisor(courseId),
             });
             toast.success(
                 `Created your study plan covering ${

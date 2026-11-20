@@ -86,10 +86,15 @@ export default function StudyPlanPage() {
     const completeItemMutation = useCompletePlanItem(courseId);
 
     // Data extraction
-    const currentPlan = activePlan || rawPlanData?.plan || planData?.plan || null;
+    const currentPlan =
+        activePlan || rawPlanData?.plan || planData?.plan || generateMutation.data?.plan || null;
     const currentItems = useMemo(() => {
-        return planItems.length > 0 ? planItems : (rawPlanData?.items || planData?.items || []);
-    }, [planItems, rawPlanData?.items, planData?.items]);
+        if (planItems.length > 0) return planItems;
+        if (rawPlanData?.items?.length > 0) return rawPlanData.items;
+        if (planData?.items?.length > 0) return planData.items;
+        if (generateMutation.data?.items?.length > 0) return generateMutation.data.items;
+        return [];
+    }, [planItems, rawPlanData?.items, planData?.items, generateMutation.data?.items]);
 
     const completedCount = currentItems.filter((i) => i.is_done).length;
     const totalCount = currentItems.length;

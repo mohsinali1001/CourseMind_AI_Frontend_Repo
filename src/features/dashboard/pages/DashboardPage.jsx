@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import WelcomeHeader from '../components/WelcomeHeader';
 import StatCards from '../components/StatCards';
-import RoadmapBanner from '../components/RoadmapBanner';
+import UpcomingExamsList from '../components/UpcomingExamsList';
+import DashboardCourseShelf from '../components/DashboardCourseShelf';
+import DashboardAIAdvisor from '../components/DashboardAIAdvisor';
+import DashboardToolsGuide from '../components/DashboardToolsGuide';
 import CourseFormModal from '@/features/courses/components/CourseFormModal';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import ErrorState from '@/components/shared/ErrorState';
@@ -10,8 +13,8 @@ import { useCourses } from '@/features/courses/hooks/useCourses';
 import { useCreateCourse, useUpdateCourse, useDeleteCourse } from '@/features/courses/hooks/useCourseMutations';
 
 /**
- * DashboardPage - Integrated student dashboard reflecting actual authenticated user
- * data and enrolled courses from GET /courses.
+ * DashboardPage - Integrated student dashboard connecting course workspaces,
+ * upcoming exams countdown, course-scoped AI study advisor, and platform launchpad.
  */
 export default function DashboardPage() {
     const { user } = useAuth();
@@ -31,7 +34,7 @@ export default function DashboardPage() {
         refetch,
     } = useCourses({
         page: 1,
-        limit: 6,
+        limit: 8,
         sort_by: 'created_at',
         order: 'desc',
     });
@@ -57,8 +60,8 @@ export default function DashboardPage() {
     };
 
     return (
-        <div className="dashboard-page">
-            {/* Personalized Welcome Banner */}
+        <div className="dashboard-page pb-5">
+            {/* 1. Personalized Welcome Banner */}
             <WelcomeHeader
                 user={user}
                 totalCourses={meta?.total || courses.length}
@@ -77,21 +80,42 @@ export default function DashboardPage() {
                 </div>
             ) : (
                 <>
-                    {/* Live Metric Statistics */}
+                    {/* 2. Live Metric Statistics */}
                     <StatCards
                         courses={courses}
                         meta={meta}
                         isLoading={isLoading}
                     />
 
-                    {/* Recent Courses Shelf & Upcoming Roadmap */}
-                    <RoadmapBanner
-                        courses={courses}
-                        isLoading={isLoading}
-                        onCreateCourse={() => setIsCreateModalOpen(true)}
-                        onEditCourse={(c) => setCourseToEdit(c)}
-                        onDeleteCourse={(c) => setCourseToDelete(c)}
-                    />
+                    {/* 3. Core Workspace Layout: 2 Columns */}
+                    <div className="row g-4 align-items-start mb-4">
+                        {/* Left column: Upcoming Exams & Course Workspaces Shelf */}
+                        <div className="col-12 col-xl-8">
+                            {/* Upcoming Exams Chronological Schedule */}
+                            <UpcomingExamsList
+                                courses={courses}
+                                isLoading={isLoading}
+                                onSetExamDate={(course) => setCourseToEdit(course)}
+                            />
+
+                            {/* Active Course Workspaces Shelf */}
+                            <DashboardCourseShelf
+                                courses={courses}
+                                isLoading={isLoading}
+                                onCreateCourse={() => setIsCreateModalOpen(true)}
+                                onEditCourse={(c) => setCourseToEdit(c)}
+                                onDeleteCourse={(c) => setCourseToDelete(c)}
+                            />
+                        </div>
+
+                        {/* Right column: Course-Scoped AI Advisor & Quick Launchpad */}
+                        <div className="col-12 col-xl-4">
+                            <DashboardAIAdvisor courses={courses} />
+                        </div>
+                    </div>
+
+                    {/* 4. Complete Platform Study Modules Guide */}
+                    <DashboardToolsGuide courses={courses} />
                 </>
             )}
 
@@ -112,14 +136,14 @@ export default function DashboardPage() {
                 isLoading={updateMutation.isPending}
             />
 
-            {/* Delete Confirmation Dialog */}
+            {/* Delete Course Confirmation Dialog */}
             <ConfirmDialog
                 show={Boolean(courseToDelete)}
                 onHide={() => setCourseToDelete(null)}
                 onConfirm={handleDeleteConfirm}
-                title="Delete Course"
-                message="Are you sure you want to delete this course? All associated documents and study materials will be affected. This action cannot be undone."
-                itemTitle={courseToDelete ? `${courseToDelete.course_code ? `[${courseToDelete.course_code}] ` : ''}${courseToDelete.title}` : ''}
+                title="Delete Course Workspace"
+                itemTitle={courseToDelete?.title}
+                message="Are you sure you want to delete this course workspace? All associated documents, syllabus topics, and practice questions will be permanently removed."
                 confirmText="Delete Course"
                 confirmVariant="danger"
                 isLoading={deleteMutation.isPending}

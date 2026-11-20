@@ -70,12 +70,11 @@ export const NAVIGATION_ITEMS = Object.freeze([
     // ---- ACCOUNT ----
     {
         id: 'settings',
-        label: 'Settings',
-        path: '/settings',
-        icon: 'bi-gear',
+        label: 'Account Profile',
+        path: '#profile',
+        icon: 'bi-person-gear',
         group: 'ACCOUNT',
-        status: NAVIGATION_STATUS.COMING_SOON,
-        badge: 'Soon',
+        status: NAVIGATION_STATUS.AVAILABLE,
     },
 ]);
 

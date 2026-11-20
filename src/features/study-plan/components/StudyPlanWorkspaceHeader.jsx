@@ -1,5 +1,6 @@
 import Button from '@/components/ui/Button';
 import { STUDY_VIEW_MODE } from '../constants';
+import { formatExamDate } from '@/utils/examDate';
 
 /**
  * StudyPlanWorkspaceHeader - Hero workspace header for Study Plan & AI Agents.
@@ -19,13 +20,7 @@ export default function StudyPlanWorkspaceHeader({
     onRefresh,
     isFetching = false,
 }) {
-    const formattedExamDate = examDate
-        ? new Date(examDate).toLocaleDateString(undefined, {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-          })
-        : null;
+    const formattedExamDate = formatExamDate(examDate);
 
     return (
         <div className="card border-0 rounded-4 p-4 p-md-4.5 bg-white shadow-2xs mb-4 study-plan-workspace-header position-relative overflow-hidden">

@@ -772,3 +772,37 @@ What works:
   - ExamCountdownCard shows clear guidance when exam date is missing: "Add an exam date to enable your personalized study plan."
   - oxlint: 0 errors, 0 warnings across all courses files.
   - vite build: Passed cleanly in 6.30s.
+
+
+### Stage F4 Notifications Bell   date: 2026-11-23
+Status: done
+Files created:
+  src/features/notifications/services/notification.service.js - Axios service for GET /notifications?limit= and PATCH /notifications/:id/read.
+  src/features/notifications/hooks/notificationKeys.js - Centralized TanStack Query key factory for notifications.
+  src/features/notifications/hooks/useNotifications.js - Query hook with 30s visible-tab polling (refetchIntervalInBackground: false) and error pause.
+  src/features/notifications/hooks/useMarkNotificationRead.js - Mutation hook with optimistic update, single decrement protection for already-read items, and rollback on error.
+  src/features/notifications/components/NotificationBell.jsx - Bell trigger with unread badge (1-9, 9+, hidden on 0), click-outside closing popover, and 4 states (Loading skeleton, Error with retry, Empty "You are all caught up", and Success list).
+  src/features/notifications/components/NotificationItem.jsx - Individual notification card with type icons (document_ready, document_failed), relative time, unread dot, and deep-link click handler.
+  docs/reports/stage-F4-implementation-report.md - Comprehensive Stage F4 implementation and verification report.
+  docs/prompts/stage-F4-prompt.md - Prompt documentation for Stage F4.
+Files modified:
+  src/components/layout/Navbar.jsx - Mounted NotificationBell in authenticated navbar alongside profile menu.
+  docs/04-stage-map.md - Marked Stage F4 done ([x]).
+  docs/08-implementation-roadmap.md - Marked Stage F4 as [COMPLETED].
+  docs/05-progress-log.md - Appended Stage F4 progress log.
+What works:
+  - Notification bell placed in authenticated navbar with accessible aria attributes.
+  - Unread badge displays exact count up to 9, '9+' when > 9, and hides when 0 unread.
+  - Dropdown popover handles all 4 states: Loading skeleton, Error with working Retry, Empty state ("You are all caught up"), and Success list.
+  - Auto-refetches notifications every 30 seconds while browser tab is active; background polling disabled.
+  - Click-outside and Escape key close the dropdown.
+  - Clicking unread notification optimistically updates item state to read and decrements unread count immediately.
+  - Single decrement protection: clicking an already-read notification never decrements the unread count again.
+  - Mutation failure cleanly rolls back the optimistic update to previous cache snapshot.
+  - Deep-link navigation: clicking a notification with document_id queries GET /documents/:id, extracts course_id, closes dropdown, and navigates to coursePath(courseId, COURSE_TAB.DOCUMENTS).
+  - 404 deleted document handling: shows descriptive toast ("The document related to this notification was deleted."), keeps notification marked as read, and avoids navigation.
+  - Notification with null document_id marks as read without navigation.
+  - Duplicate click protection during in-flight document navigation.
+  - Strictly no mark-all-read endpoint added or called.
+  - oxlint: 0 warnings, 0 errors across notifications and navbar.
+  - vite build: Passed cleanly in 6.25s.

@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import UserProfileModal from '@/features/auth/components/UserProfileModal';
 import { getInitials } from '@/utils/getInitials';
+import NotificationBell from '@/features/notifications/components/NotificationBell';
 import { ROLES } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 
@@ -64,13 +65,16 @@ export default function Navbar({ onOpenMobileDrawer }) {
             </div>
 
             {/* Right: Role indicator & User Menu */}
-            <div className="d-flex align-items-center gap-3">
+            <div className="d-flex align-items-center gap-2 gap-md-3">
                 {user?.role === ROLES.ADMIN && (
                     <span className="badge badge-soft-violet rounded-pill px-2.5 py-1 text-xs d-none d-md-inline-flex align-items-center gap-1">
                         <i className="bi bi-shield-fill text-purple" aria-hidden="true" />
                         <span>Administrator</span>
                     </span>
                 )}
+
+                {/* Notification Bell */}
+                {user && <NotificationBell />}
 
                 {/* User Profile Dropdown */}
                 <div className="position-relative" ref={dropdownRef}>

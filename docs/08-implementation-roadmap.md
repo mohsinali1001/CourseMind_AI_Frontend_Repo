@@ -254,7 +254,8 @@ Change. features/courses/schemas.js, components/CourseFormModal.jsx, components/
 Behaviour. Number input with step 0.5, helper text Used by your study plan. Default is 2 hours. Show Daily study time on the overview. When exam_date is empty, show a hint that the study plan needs an exam date. On edit send the field only if it changed and is a valid number.
 Acceptance. Values below 0.5 or above 12 are rejected in the form; the value survives a reload; the study plan stage later reads it from the course.
 Prompt: Read docs/00-rules.md and Stage F3 of docs/08-implementation-roadmap.md. Implement only that stage.
-Stage F4: Notifications bell
+Stage F4: Notifications bell [COMPLETED]
+Status: Completed
 Purpose. The worker creates a notification when a document becomes ready or fails. The frontend has no way to show them.
 Endpoints. GET /notifications?limit= (1 to 100, default 30) returns the latest notifications and the total unread count. PATCH /notifications/:id/read marks one as read. Each notification has id, document_id, notification_type (document_ready or document_failed), title, message, is_read, read_at, metadata, created_at. There is no mark-all-read endpoint, so do not build one.
 Contract source (read first). src/modules/notifications/notification.service.js in the backend, to confirm the wrapper key names of the list response.

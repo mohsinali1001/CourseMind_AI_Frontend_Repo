@@ -28,4 +28,10 @@ export const authService = {
             .patch('/auth/me', payload)
             .then(unwrap)
             .then((data) => data.user),
+
+    forgotPassword: (email) =>
+        apiClient.post('/auth/forgot-password', { email }, NO_REFRESH).then(unwrap),
+
+    resetPassword: (token_hash, password) =>
+        apiClient.post('/auth/reset-password', { token_hash, password }, NO_REFRESH).then(unwrap),
 };

@@ -53,6 +53,14 @@ export const router = createBrowserRouter([
                 children: [
                     { path: ROUTES.LOGIN, lazy: page(() => import('@/features/auth/pages/LoginPage')) },
                     { path: ROUTES.REGISTER, lazy: page(() => import('@/features/auth/pages/RegisterPage')) },
+                    {
+                        path: ROUTES.FORGOT_PASSWORD,
+                        lazy: page(() => import('@/features/auth/pages/ForgotPasswordPage')),
+                    },
+                    {
+                        path: ROUTES.RESET_PASSWORD,
+                        lazy: page(() => import('@/features/auth/pages/ResetPasswordPage')),
+                    },
                 ],
             },
 

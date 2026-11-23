@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CourseMind AI — Student Authentication</title>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#0077FE',
+              indigo: '#6366F1',
+              purple: '#9333EA',
+              magenta: '#E11499',
+              dark: '#11152D',
+              slate: '#626A80',
+              muted: '#8E95A9',
+              border: '#E8EAF2',
+              surface: '#F7F8FC'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+    }
+    .brand-gradient {
+      background: linear-gradient(135deg, #0077FE 0%, #6366F1 38%, #9333EA 72%, #E11499 100%);
+    }
+    .brand-gradient-hover:hover {
+      background: linear-gradient(135deg, #006ce6 0%, #585be6 38%, #852ed6 72%, #cd1089 100%);
+    }
+    .brand-gradient-text {
+      background: linear-gradient(135deg, #0077FE 0%, #6366F1 35%, #9333EA 70%, #E11499 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    @keyframes ambientFloat {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(0.5deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 0.15; transform: scale(1); }
+      50% { opacity: 0.28; transform: scale(1.08); }
+    }
+    .animate-float {
+      animation: ambientFloat 5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: ambientFloat 6s ease-in-out infinite 1.5s;
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 8s ease-in-out infinite;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(232, 234, 242, 0.9);
+      box-shadow: 0 16px 36px -8px rgba(17, 21, 45, 0.08), 0 4px 12px -2px rgba(17, 21, 45, 0.04);
+    }
+  </style>
+<meta content="web_blank" name="shell-type"></head>
+<body class="min-h-screen antialiased flex flex-col justify-between overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
+<!-- Main Container -->
+<main class="relative w-full flex-1 flex flex-col justify-between min-h-screen bg-[#F8FAFC] overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900"><div class="pointer-events-none fixed inset-0 overflow-hidden z-0"><div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-gradient-to-br from-blue-400/15 via-indigo-400/10 to-transparent rounded-full blur-3xl animate-pulse-slow"></div><div class="absolute top-1/3 -right-40 w-[550px] h-[550px] bg-gradient-to-bl from-purple-400/15 via-pink-400/10 to-transparent rounded-full blur-3xl"></div><div class="absolute -bottom-40 left-1/4 w-[500px] h-[500px] bg-gradient-to-tr from-sky-400/15 via-indigo-300/10 to-transparent rounded-full blur-3xl"></div></div><header class="relative z-10 w-full px-6 py-5 sm:px-12 flex items-center justify-between border-b border-slate-200/60 bg-white/70 backdrop-blur-md"><div class="flex items-center gap-3"><a href="/login" class="flex items-center"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIyj4vcZjSIFtkonTr0J-j-Kzsj2AlZL2ifeBLJtkktDcJyTq_S5KFkhSXhKdrnIS6exZ2UnGZZzr51JzKX4MRXB7AhWXM5DF7KCV4Hv5EPAZPWXQAfnvQ57RvIjjxR8BQ07gLrHrFWuz82AkTOPrC-T6EY_J-bzC86nufapEe1Bic_c68EZbtltgP8CJAlfU3iZaYTqbuw9i8j2S6gTBlDBzbFxN73a1cerYrZDCox3Selis1PFIV" alt="CourseMind AI" class="h-9 sm:h-10 w-auto object-contain"></a></div><a href="/login" class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white/90 hover:bg-slate-50 border border-slate-200/80 rounded-full shadow-sm hover:shadow transition-all duration-200"><span class="material-symbols-outlined text-base text-slate-500">arrow_back</span><span>Back to Sign In</span></a></header><div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-10 sm:py-16"><div class="w-full max-w-[460px] bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/80 shadow-2xl shadow-slate-200/60 p-8 sm:p-10 flex flex-col items-center text-center"><div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center mb-6 shadow-sm"><span class="material-symbols-outlined text-3xl">history_toggle_off</span></div><h1 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight mb-2.5 font-headline-md">Reset Link Expired</h1><p class="text-sm text-slate-500 leading-relaxed max-w-sm mb-6">For your security, CourseMind AI password reset links expire after 15 minutes or become invalid once used.</p><div class="w-full bg-amber-50/70 border border-amber-200/60 rounded-2xl p-4 text-left mb-6 flex items-start gap-3"><span class="material-symbols-outlined text-amber-600 text-lg flex-shrink-0 mt-0.5">shield_lock</span><div class="text-xs leading-relaxed text-slate-600"><strong class="font-semibold text-slate-900 block mb-0.5">Why did this happen?</strong>Security tokens are strictly single-use and time-bound to protect your university academic records and research data.</div></div><div class="w-full flex flex-col gap-3"><button onclick="if (typeof openForgotModal === 'function') { openForgotModal(); }" type="button" class="w-full py-3.5 px-6 rounded-xl brand-gradient brand-gradient-hover text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/35 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"><span>Request a New Link</span><span class="material-symbols-outlined text-lg">arrow_forward</span></button><a href="/login" class="w-full py-3 px-6 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium text-sm transition-colors duration-200 flex items-center justify-center gap-2"><span class="material-symbols-outlined text-base text-slate-500">arrow_back</span><span>Back to Login</span></a></div></div><div class="mt-8 flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100/80 border border-slate-200/80 text-[11px] font-medium text-slate-600"><span class="material-symbols-outlined text-sm text-indigo-600">verified_user</span><span>256-Bit SSL Encrypted • Single-Use Security Tokens Expire in 15 Minutes</span></div></div><footer class="relative z-10 w-full px-6 py-5 sm:px-12 border-t border-slate-200/60 bg-white/50 backdrop-blur-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500"><div class="flex items-center gap-2"><span>© 2025 CourseMind AI Inc. Academic Computing &amp; Learning Systems.</span></div><div class="flex items-center gap-4"><a href="#" class="hover:text-slate-800 transition-colors">Institutional Support</a><span>•</span><a href="#" class="hover:text-slate-800 transition-colors">Security &amp; Privacy</a></div></footer></main>
+<!-- PASSWORD RECOVERY MODAL SHEET (Non-destructive overlay) -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm transition-opacity" id="forgotModal">
+<div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-100 p-6 sm:p-8 transform transition-all">
+<!-- Modal Header -->
+<div class="flex items-center justify-between mb-4">
+<div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors" onclick="closeForgotModal()" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</div>
+<!-- State 1: Input Request Form -->
+<div id="resetFormContainer">
+<h3 class="text-xl font-bold text-brand-dark">Reset your password</h3>
+<p class="text-xs sm:text-sm text-brand-slate mt-1.5 leading-relaxed">
+          Enter your registered university or personal email, and we'll send you an encrypted password recovery link.
+        </p>
+<form class="mt-5 space-y-4" onsubmit="handleResetSubmit(event)">
+<div>
+<label class="block text-xs font-semibold text-brand-dark uppercase tracking-wider mb-2" for="resetEmail">
+              Email Address
+            </label>
+<input class="w-full px-3.5 py-2.5 text-sm text-brand-dark bg-[#FBFBFE] border border-[#E8EAF2] rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all" id="resetEmail" placeholder="student@university.edu" required="" type="email">
+</div>
+<div class="flex items-center gap-3 pt-2">
+<button class="w-1/2 py-2.5 px-4 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors" onclick="closeForgotModal()" type="button">
+              Cancel
+            </button>
+<button class="w-1/2 py-2.5 px-4 text-xs font-semibold text-white brand-gradient brand-gradient-hover rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5" id="resetSubmitBtn" type="submit">
+<span>Send Instructions</span>
+</button>
+</div>
+</form>
+</div>
+<!-- State 2: Confirmation / Success State -->
+<div class="hidden text-center py-4" id="resetSuccessContainer">
+<div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+<h4 class="text-lg font-bold text-brand-dark">Check your inbox</h4>
+<p class="text-xs sm:text-sm text-brand-slate mt-2">
+          We've sent an encrypted recovery link to <span class="font-semibold text-brand-dark" id="sentEmailPlaceholder">your email</span>.
+        </p>
+<button class="mt-6 w-full py-2.5 text-xs font-semibold text-white brand-gradient rounded-xl" onclick="closeForgotModal()" type="button">
+          Return to Sign In
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive Logic & Supabase Simulation -->
+<script>
+    // Password show/hide toggle
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eyeIcon');
+      const eyeOffIcon = document.getElementById('eyeOffIcon');
+      
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.classList.add('hidden');
+        eyeOffIcon.classList.remove('hidden');
+      } else {
+        passwordInput.type = 'password';
+        eyeIcon.classList.remove('hidden');
+        eyeOffIcon.classList.add('hidden');
+      }
+    }
+
+    // Email validation
+    function validateEmailField(input) {
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const validBadge = document.getElementById('emailValidBadge');
+      const errorMsg = document.getElementById('emailError');
+      
+      if (emailPattern.test(input.value)) {
+        validBadge.classList.remove('hidden');
+        errorMsg.classList.add('hidden');
+        input.classList.remove('border-red-500', 'focus:ring-red-500/10');
+        input.classList.add('border-emerald-400');
+        return true;
+      } else {
+        validBadge.classList.add('hidden');
+        input.classList.remove('border-emerald-400');
+        return false;
+      }
+    }
+
+    // Password validation
+    function validatePasswordField(input) {
+      const errorMsg = document.getElementById('passwordError');
+      if (input.value.length >= 8) {
+        errorMsg.classList.add('hidden');
+        input.classList.remove('border-red-500');
+        return true;
+      }
+      return false;
+    }
+
+    // Submit handler
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const emailError = document.getElementById('emailError');
+      const passwordError = document.getElementById('passwordError');
+      const submitBtn = document.getElementById('submitBtn');
+      const btnText = document.getElementById('btnText');
+      const btnArrow = document.getElementById('btnArrow');
+      const btnSpinner = document.getElementById('btnSpinner');
+      const alertBanner = document.getElementById('authAlert');
+
+      let isValid = true;
+
+      // Check email
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(emailInput.value)) {
+        emailError.classList.remove('hidden');
+        emailInput.classList.add('border-red-500');
+        isValid = false;
+      } else {
+        emailError.classList.add('hidden');
+        emailInput.classList.remove('border-red-500');
+      }
+
+      // Check password
+      if (!passwordInput.value || passwordInput.value.length < 8) {
+        passwordError.classList.remove('hidden');
+        passwordInput.classList.add('border-red-500');
+        isValid = false;
+      } else {
+        passwordError.classList.add('hidden');
+        passwordInput.classList.remove('border-red-500');
+      }
+
+      if (!isValid) return;
+
+      // Enter Loading State
+      alertBanner.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-90', 'cursor-not-allowed');
+      btnText.innerText = "Signing in...";
+      btnArrow.classList.add('hidden');
+      btnSpinner.classList.remove('hidden');
+
+      // Simulate Auth Verification & Success redirection
+      setTimeout(() => {
+        btnSpinner.classList.add('hidden');
+        btnText.innerText = "Welcome back, Student!";
+        submitBtn.classList.remove('brand-gradient');
+        submitBtn.classList.add('bg-emerald-600');
+        
+        // Show success indicator icon
+        const checkIcon = document.createElement('span');
+        checkIcon.innerHTML = '✓';
+        checkIcon.className = 'font-bold text-lg';
+        submitBtn.prepend(checkIcon);
+
+        setTimeout(() => {
+          // In real app, redirects to /app/workspace or /admin/workspace
+          alertBanner.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-800');
+          alertBanner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+          document.getElementById('authAlertText').innerHTML = '<strong>Authenticated successfully!</strong> Routing to your academic workspace...';
+        }, 600);
+      }, 1200);
+    }
+
+    // Google SSO simulation
+    function handleGoogleSignIn() {
+      const alertBanner = document.getElementById('authAlert');
+      alertBanner.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-800');
+      alertBanner.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800');
+      document.getElementById('authAlertText').innerHTML = 'Connecting to Google Academic Single Sign-On...';
+    }
+
+    // Modal handlers
+    function openForgotModal() {
+      const emailVal = document.getElementById('email').value;
+      if (emailVal) {
+        document.getElementById('resetEmail').value = emailVal;
+      }
+      document.getElementById('resetFormContainer').classList.remove('hidden');
+      document.getElementById('resetSuccessContainer').classList.add('hidden');
+      document.getElementById('forgotModal').classList.remove('hidden');
+    }
+
+    function closeForgotModal() {
+      document.getElementById('forgotModal').classList.add('hidden');
+    }
+
+    function handleResetSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('resetEmail').value;
+      document.getElementById('sentEmailPlaceholder').innerText = email;
+      document.getElementById('resetFormContainer').classList.add('hidden');
+      document.getElementById('resetSuccessContainer').classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

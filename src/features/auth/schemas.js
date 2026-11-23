@@ -40,6 +40,20 @@ export const registerSchema = z
         path: ['confirm_password'],
     });
 
+export const forgotPasswordSchema = z.object({
+    email: emailSchema,
+});
+
+export const resetPasswordSchema = z
+    .object({
+        password: passwordSchema,
+        confirm_password: z.string().min(1, 'Please confirm your password'),
+    })
+    .refine((data) => data.password === data.confirm_password, {
+        message: 'Passwords do not match',
+        path: ['confirm_password'],
+    });
+
 /**
  * Calculates password strength score (0 to 4) and checks requirements.
  */

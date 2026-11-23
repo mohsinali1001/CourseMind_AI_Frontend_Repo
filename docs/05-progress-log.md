@@ -553,3 +553,78 @@ What works:
     - All 9 course workspace tabs (Overview, Documents, Syllabus, Past Papers, AI Chat, Practice, Quiz Duel, Insights, Study Plan) are live and routable.
   - oxlint: 0 errors across the entire codebase.
   - vite build: Passed cleanly in 6.12s (production bundle emitted).
+
+
+### Stage F0 Baseline Check, Documentation Refresh and Shared Helpers   date: 2026-11-23
+Status: done
+Files created:
+  docs/prompts/stage-F0-prompt.md - Preserved Stage F0 prompt.
+  docs/08-implementation-roadmap.md - Extracted authoritative CourseMind AI Frontend Implementation Roadmap from docx.
+  src/utils/aiErrors.js - getAiErrorMessage(error) handling 429 daily limit, 503 AI unavailable, AI_SERVICE_4xx backend message passthrough, and standard error fallback.
+  src/services/aiQuota.js - Subscribable singleton store for daily AI quota remaining count (remaining: number | null) with getRemaining, setRemaining, subscribe, and reset.
+  src/hooks/useAiQuota.js - React hook using useSyncExternalStore to subscribe to AI quota store updates.
+  src/utils/formatMinutes.js - formatMinutes(minutes) formatting duration into '30 min', '1 h', '1 h 30 min', '2 h', safely handling zero ('0 min') and invalid/empty inputs ('').
+  src/utils/formatPercent.js - formatPercent(value, options) formatting percentage safely (0 -> '0%', 42.5 -> '42.5%', 33.3333 -> '33.33%'), preventing NaN/Infinity.
+Files modified:
+  src/services/apiClient.js - Added response interceptor case-insensitive sync for x-ai-requests-remaining header to update aiQuotaStore, with safe fallback when header is absent.
+  docs/04-stage-map.md - Preserved historical stages 0–10; added Stages F0–F18 with F0 marked done and F1–F18 marked not started.
+  docs/06-backend-issues.md - Closed superseded gaps G2–G5 (chat history, extraction, AI error passthrough verified resolved in backend); documented 8 updated Section 5 backend findings (password reset missing reset endpoint, CORS exposing no headers and blocking PUT/quota header, practice/generate body idempotency, practice/questions explanation concealment, notification deep-link course resolution, dual chat sources normalization, analytics never_assessed gap, and usePlatformHealth stub).
+What works (tested how):
+  - npm ci: 144 packages audited, 0 vulnerabilities in 40s.
+  - Baseline lint (oxlint): 23 pre-existing warnings, 0 errors in 295ms.
+  - Baseline build (vite build): Passed cleanly in 7.96s.
+  - Final lint (oxlint): 23 pre-existing warnings, 0 errors in 286ms.
+  - Final build (vite build): Passed cleanly in 6.08s.
+  - Node verification script: Tested getAiErrorMessage (429, 503, AI_SERVICE_4xx, 404, network error, timeout), formatMinutes (0, 30, 60, 90, 120, null, negative), formatPercent (0, 50, 42.5, decimals, fallback, null), and aiQuotaStore (subscribe, notify, unsubscribe, reset) — all assertions passed.
+  - No UI components or screens modified; existing authentication and API request handling remains completely unchanged.
+
+
+### Stage F1 Password Recovery (Frontend + Required Backend Integration)   date: 2026-11-23
+Status: done
+Files created (Frontend):
+  src/features/auth/pages/ForgotPasswordPage.jsx - Stitch-styled request reset email page wrapped in AuthLayout.
+  src/features/auth/pages/ResetPasswordPage.jsx - Stitch-styled reset password page handling token_hash URL capture & replacement, invalid/expired link states, form rendering, and success confirmation.
+  src/features/auth/components/ForgotPasswordForm.jsx - Request form with email input, loading/disabled states, 429 rate limit banner, and anti-enumeration generic confirmation panel ("Check your inbox").
+  src/features/auth/components/ResetPasswordForm.jsx - New password form with PasswordInput, PasswordStrength meter, confirm password match validation, and backend error alerts.
+  src/features/auth/hooks/useForgotPassword.js - TanStack Query mutation hook for POST /auth/forgot-password with 429 toast handling.
+  src/features/auth/hooks/useResetPassword.js - TanStack Query mutation hook for POST /auth/reset-password with INVALID_TOKEN, ACCOUNT_SUSPENDED, and VALIDATION_ERROR mapping.
+  docs/prompts/stage-F1-prompt.md - Preserved Stage F1 prompt.
+Files modified (Frontend):
+  src/constants/routes.js - Added FORGOT_PASSWORD: '/forgot-password' and RESET_PASSWORD: '/reset-password'.
+  src/features/auth/schemas.js - Added forgotPasswordSchema and resetPasswordSchema (8-72 chars, min 1 letter, 1 number, matching confirmPassword).
+  src/features/auth/services/auth.service.js - Added forgotPassword(email) and resetPassword(token_hash, password) with skipAuthRefresh: true.
+  src/features/auth/components/LoginForm.jsx - Connected "Forgot password?" link to ROUTES.FORGOT_PASSWORD.
+  src/app/router.jsx - Registered FORGOT_PASSWORD and RESET_PASSWORD as public GuestRoute pages.
+  docs/04-stage-map.md - Marked Stage F1 as completed ([x]).
+  docs/06-backend-issues.md - Marked auth/password reset issue as RESOLVED in Stage F1.
+  docs/08-implementation-roadmap.md - Updated Stage F1 status to completed.
+Files created (Backend):
+  tests/integration/passwordRecovery.test.js - 10 integration tests covering valid/unknown email, rate limiting, token verification, weak/mismatched passwords, suspended accounts, and Supabase password updates.
+Files modified (Backend):
+  src/config/env.js - Added auth.passwordResetRedirectUrl with fallback to `${CLIENT_URL}/reset-password`.
+  .env.example - Documented PASSWORD_RESET_REDIRECT_URL.
+  src/modules/auth/auth.validation.js - Added resetPasswordSchema validating token_hash and password criteria.
+  src/modules/auth/auth.service.js - Updated forgotPassword (swallowing unknown user errors to prevent enumeration, honoring rate limits) and implemented resetPassword (verifying OTP via Supabase verifyOtp, verifying account_status !== SUSPENDED, updating password via supabaseAdmin).
+  src/modules/auth/auth.controller.js - Added resetPassword controller returning standardized envelope with { message: 'Password updated. Please log in with your new password.' }.
+  src/modules/auth/auth.routes.js - Registered POST /reset-password with authLimiter and validation middleware.
+What works (tested how):
+  - Backend integration tests (tests/integration/passwordRecovery.test.js): 10/10 tests passed (5.42s).
+    - POST /auth/forgot-password:
+      - Valid email returns generic anti-enumeration success message.
+      - Unknown email returns the exact same generic message (anti-enumeration verified).
+      - Invalid email format rejected with 400 VALIDATION_ERROR.
+      - Rate limiting rejects excessive requests with 429 RATE_LIMIT_EXCEEDED.
+    - POST /auth/reset-password:
+      - Valid token_hash and password updates password in Supabase and returns success.
+      - Invalid or expired token_hash rejected with 401 INVALID_TOKEN.
+      - Suspended accounts rejected with 403 ACCOUNT_SUSPENDED.
+      - Passwords shorter than 8 chars, lacking digits, or lacking letters rejected with 400 VALIDATION_ERROR.
+      - Missing or empty token_hash rejected with 400 VALIDATION_ERROR.
+  - Frontend code quality:
+    - oxlint: 0 errors across entire frontend codebase.
+    - vite build: Built cleanly in 10.89s, emitting ForgotPasswordPage (4.22 kB) and ResetPasswordPage (7.23 kB).
+  - Security requirements verified:
+    - token_hash is immediately stripped from browser URL on mount via router replace, preventing history and referrer leakage.
+    - Token held exclusively in React state, never written to localStorage or sessionStorage.
+    - Both forgotPassword and resetPassword API calls use skipAuthRefresh: true.
+    - Logged-in users navigating to /forgot-password or /reset-password are redirected to /dashboard via GuestRoute.

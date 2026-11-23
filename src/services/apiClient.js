@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { tokenStorage } from '@/services/tokenStorage';
+import { aiQuotaStore } from './aiQuota';
 
 const baseURL = import.meta.env.VITE_API_URL;
 
@@ -56,9 +57,34 @@ apiClient.interceptors.request.use((config) => {
     return config;
 });
 
+function syncAiQuotaHeader(headers) {
+    if (!headers) return;
+    let rawValue;
+    if (typeof headers.get === 'function') {
+        rawValue = headers.get('x-ai-requests-remaining');
+    } else {
+        const key = Object.keys(headers).find(
+            (k) => k.toLowerCase() === 'x-ai-requests-remaining'
+        );
+        if (key) rawValue = headers[key];
+    }
+    if (rawValue !== undefined && rawValue !== null && rawValue !== '') {
+        const parsed = Number(rawValue);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+            aiQuotaStore.setRemaining(parsed);
+        }
+    }
+}
+
 apiClient.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        syncAiQuotaHeader(response?.headers);
+        return response;
+    },
     async (error) => {
+        if (error?.response?.headers) {
+            syncAiQuotaHeader(error.response.headers);
+        }
         const { config, response } = error;
 
         const canRefresh =

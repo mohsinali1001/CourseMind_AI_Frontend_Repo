@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation } from 'react-router-dom';
-import toast from 'react-hot-toast';
 import { loginSchema } from '../schemas';
 import { useLogin } from '../hooks/useLogin';
 import Input from '@/components/ui/Input';
@@ -14,9 +12,6 @@ import { getErrorMessage } from '@/utils/getErrorMessage';
 export default function LoginForm() {
     const location = useLocation();
     const { login, isPending, error: apiError } = useLogin();
-    const [forgotModalOpen, setForgotModalOpen] = useState(false);
-    const [forgotEmail, setForgotEmail] = useState('');
-    const [forgotSubmitted, setForgotSubmitted] = useState(false);
 
     const initialEmail = location.state?.registeredEmail || '';
 
@@ -39,13 +34,6 @@ export default function LoginForm() {
         } catch {
             // Error notification and state are handled in useLogin
         }
-    };
-
-    const handleForgotSubmit = (e) => {
-        e.preventDefault();
-        if (!forgotEmail) return;
-        setForgotSubmitted(true);
-        toast.success(`Recovery link dispatched to ${forgotEmail}`);
     };
 
     const errorMessage = apiError ? getErrorMessage(apiError) : null;
@@ -84,16 +72,12 @@ export default function LoginForm() {
                         >
                             Password
                         </label>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setForgotSubmitted(false);
-                                setForgotModalOpen(true);
-                            }}
-                            className="btn btn-link p-0 text-xs text-primary fw-semibold text-decoration-none shadow-none"
+                        <Link
+                            to={ROUTES.FORGOT_PASSWORD}
+                            className="text-xs text-primary fw-semibold text-decoration-none"
                         >
                             Forgot password?
-                        </button>
+                        </Link>
                     </div>
                     <PasswordInput
                         id="password"
@@ -152,91 +136,6 @@ export default function LoginForm() {
                     </Link>
                 </p>
             </form>
-
-            {/* Forgot Password Modal */}
-            {forgotModalOpen && (
-                <div
-                    className="modal show d-block"
-                    tabIndex="-1"
-                    role="dialog"
-                    style={{ backgroundColor: 'rgba(17, 21, 45, 0.45)', backdropFilter: 'blur(4px)' }}
-                >
-                    <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '420px' }}>
-                        <div className="modal-content rounded-4 border-0 shadow-lg p-3">
-                            <div className="modal-header border-0 pb-0">
-                                <div className="badge-soft-primary p-2 rounded-3 me-2">
-                                    <i className="bi bi-key-fill" aria-hidden="true" />
-                                </div>
-                                <button
-                                    type="button"
-                                    className="btn-close"
-                                    aria-label="Close"
-                                    onClick={() => setForgotModalOpen(false)}
-                                />
-                            </div>
-
-                            <div className="modal-body pt-2">
-                                {!forgotSubmitted ? (
-                                    <>
-                                        <h3 className="h5 fw-bold text-dark mb-1">Reset your password</h3>
-                                        <p className="text-secondary text-xs mb-3">
-                                            Enter your registered university or personal email, and we'll send you a password recovery link.
-                                        </p>
-                                        <form onSubmit={handleForgotSubmit}>
-                                            <Input
-                                                label="Email Address"
-                                                type="email"
-                                                value={forgotEmail}
-                                                onChange={(e) => setForgotEmail(e.target.value)}
-                                                placeholder="student@university.edu"
-                                                required
-                                            />
-                                            <div className="d-flex align-items-center gap-2 mt-3">
-                                                <Button
-                                                    variant="white"
-                                                    className="w-50"
-                                                    onClick={() => setForgotModalOpen(false)}
-                                                >
-                                                    Cancel
-                                                </Button>
-                                                <Button
-                                                    type="submit"
-                                                    variant="gradient"
-                                                    className="w-50"
-                                                    disabled={!forgotEmail}
-                                                >
-                                                    Send Link
-                                                </Button>
-                                            </div>
-                                        </form>
-                                    </>
-                                ) : (
-                                    <div className="text-center py-3">
-                                        <div
-                                            className="badge-soft-success mx-auto rounded-circle d-flex align-items-center justify-content-center mb-3"
-                                            style={{ width: 48, height: 48 }}
-                                        >
-                                            <i className="bi bi-check-lg fs-4" aria-hidden="true" />
-                                        </div>
-                                        <h4 className="h6 fw-bold text-dark mb-1">Check your inbox</h4>
-                                        <p className="text-secondary text-xs mb-4">
-                                            If an account exists for <span className="fw-semibold text-dark">{forgotEmail}</span>,
-                                            you will receive instructions shortly.
-                                        </p>
-                                        <Button
-                                            variant="white"
-                                            className="w-100"
-                                            onClick={() => setForgotModalOpen(false)}
-                                        >
-                                            Return to Sign In
-                                        </Button>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
         </>
     );
 }

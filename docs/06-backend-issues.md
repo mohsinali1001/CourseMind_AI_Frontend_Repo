@@ -102,19 +102,48 @@ Format: `[Stage N] file: problem / what the frontend needs / workaround in use`.
   but POST /documents/:id/retry still accepts them (any failed document). Retrying a scanned PDF fails again.
   Frontend still shows Retry (spec) and adds the hint to upload a text-based PDF.
 
+[Stage F0] auth/password reset (Section 5): RESOLVED in Stage F1.
+  POST /auth/reset-password endpoint implemented and registered in auth.routes.js with authLimiter and resetPasswordSchema validation.
+  PASSWORD_RESET_REDIRECT_URL added to env.js and .env.example, falling back to `${CLIENT_URL}/reset-password`.
+  Full flow covered with 10 passing integration tests in tests/integration/passwordRecovery.test.js.
+
+[Stage F0] app.js / CORS & Quota header (Section 5): CORS allows only GET, POST, PATCH, DELETE, OPTIONS, allows only
+  Content-Type and Authorization, and exposes no response headers. Consequences: x-ai-requests-remaining is unreadable
+  by the browser, PUT /priority/weights is blocked by the browser, and ai.client.js has no put method. Stage B2 fixes this.
+  Frontend handles absent quota header gracefully without failing.
+
+[Stage F0] practice/generate idempotency (Section 5): Only practice/generate supports idempotency.
+  The frontend must send idempotency_key (a UUID) in the request body, not as an HTTP header.
+
+[Stage F0] practice/questions explanations (Section 5): POST /practice/questions returns each question with its explanation.
+  The UI must strictly not display the explanation before the student answers the question.
+
+[Stage F0] notifications metadata (Section 5): Notification metadata carries only document_id, not course_id.
+  Deep links must first call GET /documents/:id to learn the course before navigating.
+
+[Stage F0] chat sources shape mismatch (Section 5): Stored chat sources use {document_id, page_number, source_rank, excerpt};
+  live chat sources use {rank, document_id, document_title, page_start, page_end, similarity, excerpt}.
+  Frontend must normalise both formats in a single shared mapper.
+
+[Stage F0] analytics gaps (Section 5): The backend report omits gap type 'never_assessed', which the gaps endpoint also returns.
+  Frontend must render unknown gap types with a clean, generic style.
+
+[Stage F0] platform health check (Section 5): usePlatformHealth is hardcoded to healthy and calls /health, not /health/full.
+  Frontend will integrate real health reporting once Stage F17 is reached.
+
 ## Known gaps from the specification (workarounds apply)
 
 These are limits of the current backends. The frontend should work around them as shown; none requires changes to proceed except the first.
 
-| **#** | **Gap** | **Effect on the frontend** | **Workaround or fix** |
-| --- | --- | --- | --- |
-| **G1** | Chat route not registered in the Node AI router | Chat returns 404 | Frontend frozen rule: do not fix. Build UI, handle 404 (see D-01). Developer may fix by hand. |
-| **G2** | Node maps every AI service error to a generic 503 | Cannot show real reasons (no exam date, no ready document) | Check preconditions in the UI. (Passing 400 messages through in the Node AI client would be a backend change, so it is not done by the model.) |
-| **G3** | No endpoints for chat history or session list | Conversations vanish on reload | Keep state in memory and sessionStorage |
-| **G4** | No endpoint to resume or list practice sessions or quiz duels | Leaving mid-session loses it | Keep active session in state; warn before leaving |
-| **G5** | AI worker only processes documents; no topic or question extraction | Topics and past-paper questions are manual | Build full manual CRUD; skip AI badges except origin |
-| **G6** | Scanned PDFs are not supported (no OCR) | Such uploads end as failed | Show a clear hint on failed documents |
-| **G7** | Gemini calls can exceed the 20 s Axios timeout | False timeouts on chat and generation | Per-request timeout of 60 s and progress UI |
-| **G8** | Course form lacks exam_date though the API supports it | Study plan cannot be generated | Add the field in Stage 1 |
-| **G9** | Sidebar study-tool links are global, not per course | Links lead nowhere meaningful | Decide in Stage 1: course picker or remove |
-| **G10** | The shape of POST /practice/questions was not fixed by a schema | Possible mismatch | Verify with one real call before building Step B |
+| **#** | **Gap** | **Status** | **Effect on the frontend** | **Workaround or fix** |
+| --- | --- | --- | --- | --- |
+| **G1** | Chat route not registered in the Node AI router | **RESOLVED** (Stage 6) | Chat returns 404 | Resolved in Stage 6: route registered in ai.routes.js with chatSchema. |
+| **G2** | Node maps every AI service error to a generic 503 | **RESOLVED** (Stage F0) | Cannot show real reasons (no exam date, no ready document) | Superseded by updated backend: real AI error passthrough (AI_SERVICE_4xx) is now implemented; frontend handles friendly 429/503/4xx via getAiErrorMessage. |
+| **G3** | No endpoints for chat history or session list | **RESOLVED** (Stage F0) | Conversations vanish on reload | Superseded: backend now implements chat history and sessions; frontend integrates in Stage F8. |
+| **G4** | No endpoint to resume or list practice sessions or quiz duels | **RESOLVED** (Stage F0) | Leaving mid-session loses it | Superseded: backend supports practice session listing and resume; frontend integrates in Stages F10-F11. |
+| **G5** | AI worker only processes documents; no topic or question extraction | **RESOLVED** (Stage F0) | Topics and past-paper questions are manual | Superseded: backend now supports syllabus and past-paper extraction jobs; frontend integrates review in Stages F5-F6. |
+| **G6** | Scanned PDFs are not supported (no OCR) | Open | Such uploads end as failed | Show a clear hint on failed documents. |
+| **G7** | Gemini calls can exceed the 20 s Axios timeout | Open | False timeouts on chat and generation | Per-request timeout of 60 s and progress UI. |
+| **G8** | Course form lacks exam_date though the API supports it | **RESOLVED** (Stage 1) | Study plan cannot be generated | Added exam_date in Stage 1 courses/schemas.js. |
+| **G9** | Sidebar study-tool links are global, not per course | **RESOLVED** (Stage 1) | Links lead nowhere meaningful | Resolved: course workspace tabs are course-scoped. |
+| **G10** | The shape of POST /practice/questions was not fixed by a schema | **RESOLVED** (Stage 0) | Possible mismatch | Confirmed resolved: schema is strict and matches spec. |

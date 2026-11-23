@@ -22,7 +22,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 
 - [x] Stage F0 Baseline check, documentation refresh and shared helpers
 - [x] Stage F1 Password recovery screens
-- [ ] Stage F2 Full profile and delete account (not started)
+- [x] Stage F2 Full profile and delete account
 - [ ] Stage F3 Course hours per day (not started)
 - [ ] Stage F4 Notifications bell (not started)
 - [ ] Stage F5 Extraction retry and extraction hints (not started)

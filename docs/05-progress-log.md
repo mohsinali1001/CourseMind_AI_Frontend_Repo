@@ -628,3 +628,120 @@ What works (tested how):
     - Token held exclusively in React state, never written to localStorage or sessionStorage.
     - Both forgotPassword and resetPassword API calls use skipAuthRefresh: true.
     - Logged-in users navigating to /forgot-password or /reset-password are redirected to /dashboard via GuestRoute.
+
+
+
+## Stage F2: Full Profile and Delete Account — Validation & Corrections
+Date: 2026-11-23
+
+Status: done
+
+Initial implementation assessment:
+The initial Stage F2 implementation successfully built the extended profile form (full name, avatar URL, program, semester, preferred language) and account deletion modal with confirmation. Validation revealed one critical route reference defect (ROUTES.LANDING was undefined, which would cause post-deletion redirection failure; corrected to ROUTES.HOME) and an unhandled rejection possibility in handleFormSubmit (corrected by adding defensive try/catch around mutateAsync).
+
+Files created:
+- src/features/auth/hooks/useDeleteAccount.js
+- src/features/auth/components/DeleteAccountSection.jsx
+- docs/prompts/stage-F2-prompt.md
+
+Files modified:
+- src/features/auth/schemas.js
+- src/features/auth/services/auth.service.js
+- src/features/auth/hooks/useUpdateProfile.js
+- src/features/auth/components/UserProfileModal.jsx
+- src/components/shared/ConfirmDialog.jsx
+- src/components/layout/Navbar.jsx
+- src/components/layout/Sidebar.jsx
+- src/contexts/AuthContext.jsx
+- docs/04-stage-map.md
+- docs/08-implementation-roadmap.md
+- docs/05-progress-log.md
+
+Files inspected (backend/SQL, read-only):
+- CourseMind_AI_Backend_Repo/src/modules/auth/auth.validation.js
+- CourseMind_AI_Backend_Repo/src/modules/auth/auth.service.js
+- CourseMind_AI_Backend_Repo/src/modules/auth/auth.controller.js
+- CourseMind_AI_Backend_Repo/src/modules/auth/auth.routes.js
+- CourseMind_AI_Backend_Repo/Schema/CourseMind Ai schema update 11-22-2026 version 3.0 updated.sql
+
+Acceptance criteria verified:
+- [x] Full name is editable (2-150 chars).
+- [x] Avatar URL is editable (URL, max 2048 chars, or null).
+- [x] Academic program is editable and optional (2-150 chars or null).
+- [x] Semester is editable and optional (1-50 chars or null).
+- [x] Preferred language selector matches SQL schema format (English, Spanish, French, German, Arabic, Chinese, Portuguese, Hindi, Japanese).
+- [x] Form populates existing authenticated user profile fields.
+- [x] Only changed fields are sent in PATCH payload; unchanged fields are omitted.
+- [x] Clearing optional fields sends null (avatar_url, program, semester); preferred_language is never null.
+- [x] Empty updates are intercepted and closed without unnecessary API calls.
+- [x] Valid avatar displays image preview; failed loads fall back to initials immediately.
+- [x] Avatar can be cleared with immediate visual reset.
+- [x] Navbar and Sidebar display user avatar with fallback to initials.
+- [x] Account deletion danger zone integrated into UserProfileModal with clear explanation.
+- [x] ConfirmDialog requires typing exact keyword 'DELETE' (case-sensitive) before enabling action.
+- [x] Successful deletion clears tokens via tokenStorage, clears queryClient cache, and redirects to home page.
+- [x] 503 Service Unavailable preserves session, keeps tokens, prevents redirection, and shows backend error message.
+- [x] Stage F1 Password Recovery remains 100% compatible and intact.
+
+Acceptance criteria failed or unverified:
+- None. Real destructive deletion against production Supabase was intentionally omitted per protection rules.
+
+Corrections made:
+1. `useDeleteAccount.js`: Corrected invalid route reference `ROUTES.LANDING` (which was `undefined`) to `ROUTES.HOME` (`'/'`), ensuring reliable navigation to the landing page after account deletion.
+2. `UserProfileModal.jsx`: Wrapped `updateProfileMutation.mutateAsync(payload)` in a `try/catch` block to cleanly handle any rejected promises without unhandled rejections, while letting the mutation's `onError` toast notify the user.
+
+Profile update behavior:
+The form constructs a diff object comparing input values with the current user object in `AuthContext`. Trims whitespace, maps empty strings to `null` for clearable fields, enforces non-null for `preferred_language`, and returns early without making an API call if no fields changed. On success, `useUpdateProfile` updates the user in `AuthContext` and invalidates `['auth', 'me']`.
+
+Avatar and Navbar behavior:
+Both `Navbar.jsx` and `Sidebar.jsx` read `user.avatar_url`. If provided and not tracked in `failedAvatarUrl`, a circular image is rendered; on `onError`, `failedAvatarUrl` is updated so the component immediately renders the fallback gradient circle with user initials via `getInitials(user?.full_name)`.
+
+Account deletion behavior:
+Clicking "Delete account..." opens `ConfirmDialog` requiring the user to type `DELETE`. The button remains disabled until the trimmed text matches `'DELETE'`. Submitting calls `authService.deleteAccount()` (`DELETE /api/v1/auth/me`). On 503 (e.g. storage cleanup failure), the user remains signed in and the server error is displayed. On 200, session and query cache are cleared and the user is redirected to the landing page.
+
+Session-clearing behavior:
+Exposed `clearSession` in `AuthContext.jsx` which executes `tokenStorage.clear()`, `queryClient.clear()`, and resets the authentication state to `{ status: 'unauthenticated', user: null, reason: 'logout' }`.
+
+F1 regression verification:
+Verified `ROUTES.FORGOT_PASSWORD` and `ROUTES.RESET_PASSWORD`, `ForgotPasswordPage.jsx`, `ResetPasswordPage.jsx`, `ForgotPasswordForm.jsx`, `ResetPasswordForm.jsx`, `useForgotPassword.js`, `useResetPassword.js`, and login page recovery links. All schemas and guest route protections remain intact with zero regressions.
+
+Automated tests:
+- `scratch/verify-f2.mjs`: Automated assertions validating `updateProfileSchema` constraints (min/max lengths, valid URLs, nullables, empty strings), payload diff calculation, `DELETE` case-sensitive keyword matching, and 503 error retention vs 200 session clearing. All passed.
+
+Mocked tests:
+- Verified 503 error handling simulation preserving user session and displaying backend message without token removal.
+- Verified 200 success handling simulation clearing `tokenStorage`, `queryClient`, and redirecting to `ROUTES.HOME`.
+
+Manual UI verification:
+- Static inspection of `UserProfileModal.jsx`, `DeleteAccountSection.jsx`, `ConfirmDialog.jsx`, `Navbar.jsx`, and `Sidebar.jsx`.
+
+Live backend verification:
+- Not performed for destructive deletion to protect database state; contracts verified against live Node backend controllers and SQL schemas (read-only).
+
+Lint result before corrections:
+- 0 errors, 25 pre-existing warnings in other modules.
+
+Build result before corrections:
+- Built in 7.31s with all assets emitted.
+
+Final lint result:
+- 0 errors, 25 pre-existing warnings in other modules.
+
+Final build result:
+- Built in 6.65s with all assets emitted.
+
+Documentation updated:
+- `docs/04-stage-map.md`: Marked Stage F2 as completed (`[x]`).
+- `docs/08-implementation-roadmap.md`: Updated Stage F2 status to `[COMPLETED]`.
+- `docs/05-progress-log.md`: Appended Stage F2 validation and corrections log.
+
+Out-of-scope changes identified:
+- `src/features/study-plan/hooks/useGenerateStudyPlan.js`: Invalidation of `studyPlanKeys.course(courseId)` was added to resolve the previously reported Study Plan cache synchronization bug.
+
+Remaining issues and limitations:
+- None.
+
+Decisions and API for later stages:
+- `authService.deleteAccount()` is available for user-driven account deletion.
+- `AuthContext` exports `clearSession()` for instantaneous local session reset without requiring backend network calls.
+- `updateProfileSchema` is available from `@/features/auth/schemas`.

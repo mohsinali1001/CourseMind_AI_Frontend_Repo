@@ -236,7 +236,7 @@ Reset page: read token_hash from the query string with useSearchParams. Remove i
 On success show a toast and go to login. On 401 INVALID_TOKEN show the expired-link state. Show field errors from VALIDATION_ERROR.
 Acceptance. Both routes reachable when logged out and redirect logged-in users; every state is reachable; no token remains in the address bar after load.
 Prompt: Read docs/00-rules.md and Stage F1 of docs/08-implementation-roadmap.md. Implement only that stage by copying the structure of LoginPage and LoginForm.
-Stage F2: Full profile and delete account
+Stage F2: Full profile and delete account [COMPLETED]
 Purpose. The profile modal edits only the name. The backend also stores avatar, program, semester and language, and supports account deletion.
 Endpoints. PATCH /auth/me (any of full_name 2 to 150, avatar_url valid URL up to 2048 or null, program 2 to 150 or null, semester 1 to 50 or null, preferred_language 2 to 30, never null; at least one field). DELETE /auth/me.
 Change. features/auth/components/UserProfileModal.jsx, schemas.js, hooks/useUpdateProfile.js, services/auth.service.js, components/layout/Navbar.jsx (show avatar when present, initials otherwise), contexts/AuthContext.jsx (add a clearSession path if none exists). Create hooks/useDeleteAccount.js and components/DeleteAccountSection.jsx.

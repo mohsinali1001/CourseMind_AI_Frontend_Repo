@@ -30,7 +30,7 @@ export function useDeleteAccount(options = {}) {
             toast.success(
                 data?.message || 'Account and associated data deleted successfully.'
             );
-            navigate(ROUTES.LANDING, { replace: true });
+            navigate(ROUTES.HOME, { replace: true });
             options.onSuccess?.(data, variables, context);
         },
         onError: (error, variables, context) => {

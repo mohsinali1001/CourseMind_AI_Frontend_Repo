@@ -113,7 +113,11 @@ export default function UserProfileModal({ show, onHide }) {
             return;
         }
 
-        await updateProfileMutation.mutateAsync(payload);
+        try {
+            await updateProfileMutation.mutateAsync(payload);
+        } catch {
+            // Error notification is handled by mutation onError callback
+        }
     };
 
     const isPending = updateProfileMutation.isPending;

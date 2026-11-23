@@ -46,6 +46,10 @@ export default function CourseCard({
                                 {semester}
                             </Badge>
                         )}
+                        <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2 py-0.5">
+                            <i className="bi bi-clock-history me-1 text-primary" aria-hidden="true" />
+                            {course.hours_per_day != null ? Number(course.hours_per_day) : 2} hrs/day
+                        </span>
                     </div>
 
                     <Dropdown align="end">

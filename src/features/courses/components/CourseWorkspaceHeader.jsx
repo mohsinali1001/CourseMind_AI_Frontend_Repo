@@ -101,7 +101,12 @@ export default function CourseWorkspaceHeader({ course, onEdit, onDelete }) {
                 </div>
 
                 <div className="col-12 col-lg-4">
-                    <ExamCountdownCard examDate={exam_date} daysToExam={days_to_exam} onEdit={onEdit} />
+                    <ExamCountdownCard
+                        examDate={exam_date}
+                        daysToExam={days_to_exam}
+                        hoursPerDay={course.hours_per_day}
+                        onEdit={onEdit}
+                    />
                 </div>
             </div>
         </header>

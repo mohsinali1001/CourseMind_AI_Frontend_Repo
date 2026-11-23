@@ -70,6 +70,14 @@ export default function CourseOverview({ course, onEdit }) {
                             <dd>{exam_date ? formatExamDate(exam_date) : 'Not set'}</dd>
                         </div>
                         <div>
+                            <dt>Daily study time</dt>
+                            <dd>
+                                <span className="fw-semibold text-dark">
+                                    {course.hours_per_day != null ? `${Number(course.hours_per_day)} hrs/day` : '2 hrs/day'}
+                                </span>
+                            </dd>
+                        </div>
+                        <div>
                             <dt>Created</dt>
                             <dd>{formatDate(created_at)}</dd>
                         </div>

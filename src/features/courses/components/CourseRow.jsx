@@ -44,12 +44,18 @@ export default function CourseRow({
                     )}
                 </div>
 
-                {/* Semester */}
+                {/* Semester & Pacing */}
                 <div className="col-6 col-md-3">
-                    <span className="text-secondary text-xs">
-                        <i className="bi bi-calendar3 me-1 text-muted" aria-hidden="true" />
-                        {semester || 'No semester specified'}
-                    </span>
+                    <div className="d-flex flex-column gap-0.5">
+                        <span className="text-secondary text-xs">
+                            <i className="bi bi-calendar3 me-1 text-muted" aria-hidden="true" />
+                            {semester || 'No semester specified'}
+                        </span>
+                        <span className="text-muted text-2xs">
+                            <i className="bi bi-clock-history me-1 text-primary" aria-hidden="true" />
+                            {course.hours_per_day != null ? Number(course.hours_per_day) : 2} hrs/day
+                        </span>
+                    </div>
                 </div>
 
                 {/* Updated timestamp */}

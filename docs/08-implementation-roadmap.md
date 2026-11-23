@@ -246,7 +246,8 @@ Avatar is a URL field with a small preview that falls back to initials on load e
 Danger zone: Delete account opens ConfirmDialog; the user must type DELETE. On success clear tokens and the query cache and go to the landing page with a toast. On 503 show the backend message (stored files could not be removed) and keep the account.
 Acceptance. Edits persist after reload; clearing a field works; deletion requires typed confirmation and signs the user out.
 Prompt: Read docs/00-rules.md and Stage F2 of docs/08-implementation-roadmap.md. Implement only that stage.
-Stage F3: Course hours per day
+Stage F3: Course hours per day [COMPLETED]
+Status: Completed
 Purpose. The study planner budgets each day from hours_per_day. The course form has no field for it.
 Endpoints. POST /courses and PATCH /courses/:id accept hours_per_day (number 0.5 to 12, optional, never null).
 Change. features/courses/schemas.js, components/CourseFormModal.jsx, components/CourseOverview.jsx, components/ExamCountdownCard.jsx, components/CourseCard.jsx (optional small line), and pages/CourseOverviewPage.jsx only if data wiring needs it.

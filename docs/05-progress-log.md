@@ -745,3 +745,30 @@ Decisions and API for later stages:
 - `authService.deleteAccount()` is available for user-driven account deletion.
 - `AuthContext` exports `clearSession()` for instantaneous local session reset without requiring backend network calls.
 - `updateProfileSchema` is available from `@/features/auth/schemas`.
+
+
+### Stage F3 Course Hours Per Day   date: 2026-11-23
+Status: done
+Files created:
+  docs/reports/stage-F3-implementation-report.md - Comprehensive Stage F3 implementation and verification report.
+  docs/prompts/stage-F3-prompt.md - Prompt documentation for Stage F3.
+Files modified:
+  src/features/courses/schemas.js - Added hours_per_day validation (0.5 to 12.0 hours, default 2.0) and smart create/edit diffing in sanitizeCoursePayload.
+  src/features/courses/components/CourseFormModal.jsx - Added Daily Study Time number input (step 0.5, min 0.5, max 12), preset buttons (1h, 2h, 3h, 4h), helper text, and study plan calibration info banner.
+  src/features/courses/components/CourseOverview.jsx - Added "Daily study time" display item to Course details definition list.
+  src/features/courses/components/ExamCountdownCard.jsx - Added study pacing badge and updated empty exam date hint to "Add an exam date to enable your personalized study plan." with Set exam date CTA.
+  src/features/courses/components/CourseWorkspaceHeader.jsx - Wired hours_per_day through to ExamCountdownCard.
+  src/features/courses/components/CourseCard.jsx - Added subtle daily study hours badge to course header pills.
+  src/features/courses/components/CourseRow.jsx - Added daily study hours indicator in list view.
+  docs/04-stage-map.md - Marked Stage F3 done ([x]).
+  docs/08-implementation-roadmap.md - Marked Stage F3 as [COMPLETED].
+  docs/05-progress-log.md - Appended Stage F3 progress log.
+What works:
+  - Form validation strictly enforces 0.5 <= hours_per_day <= 12, rejecting values below 0.5, above 12, non-numeric, or null.
+  - Defaults to 2.0 hours on course creation if not specified.
+  - Smart PATCH diffing: In edit mode, hours_per_day is sent if and only if changed from the existing course value.
+  - Course overview displays configured daily study time (e.g. "2 hrs/day").
+  - Course card and row display subtle study pacing indicators.
+  - ExamCountdownCard shows clear guidance when exam date is missing: "Add an exam date to enable your personalized study plan."
+  - oxlint: 0 errors, 0 warnings across all courses files.
+  - vite build: Passed cleanly in 6.30s.

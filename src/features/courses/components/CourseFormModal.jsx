@@ -37,12 +37,14 @@ export default function CourseFormModal({
             semester: '',
             description: '',
             exam_date: '',
+            hours_per_day: 2,
         },
     });
 
     const examDateValue = useWatch({ control, name: 'exam_date' }) || '';
     const descriptionValue = useWatch({ control, name: 'description' }) || '';
     const titleValue = useWatch({ control, name: 'title' }) || '';
+    const hoursPerDayValue = useWatch({ control, name: 'hours_per_day' });
 
     // Synchronize form values whenever modal opens or active course changes
     useEffect(() => {
@@ -54,6 +56,7 @@ export default function CourseFormModal({
                     semester: course.semester || '',
                     description: course.description || '',
                     exam_date: toDateOnly(course.exam_date) || '',
+                    hours_per_day: course.hours_per_day != null ? Number(course.hours_per_day) : 2,
                 });
             } else {
                 reset({
@@ -62,13 +65,17 @@ export default function CourseFormModal({
                     semester: '',
                     description: '',
                     exam_date: '',
+                    hours_per_day: 2,
                 });
             }
         }
     }, [show, course, reset]);
 
     const handleFormSubmit = async (values) => {
-        const payload = sanitizeCoursePayload(values);
+        const payload = sanitizeCoursePayload(values, {
+            isEdit: isEditMode,
+            originalCourse: course,
+        });
 
         try {
             await onSubmit(payload);
@@ -183,12 +190,56 @@ export default function CourseFormModal({
                         )}
                     </div>
 
-                    <div className="col-12 col-md-6 d-flex">
-                        <div className="p-3 rounded-3 bg-light border text-xs text-secondary w-100 d-flex gap-2 align-items-start">
-                            <i className="bi bi-lightbulb text-primary fs-6" aria-hidden="true" />
+                    {/* Daily Study Hours */}
+                    <div className="col-12 col-md-6">
+                        <Input
+                            label="Daily Study Time (Hours)"
+                            id="course-hours-per-day"
+                            type="number"
+                            step="0.5"
+                            min="0.5"
+                            max="12"
+                            placeholder="2"
+                            disabled={processing}
+                            error={errors.hours_per_day?.message}
+                            helperText="Used by your study plan. (0.5 to 12 hrs/day)"
+                            leftIcon={<i className="bi bi-clock-history" aria-hidden="true" />}
+                            {...register('hours_per_day')}
+                        />
+                        <div className="d-flex align-items-center gap-1.5 mt-1 flex-wrap">
+                            <span className="text-2xs text-muted me-1">Presets:</span>
+                            {[1, 2, 3, 4].map((preset) => {
+                                const isCurrent = Number(hoursPerDayValue) === preset;
+                                return (
+                                    <button
+                                        key={preset}
+                                        type="button"
+                                        className={`btn btn-xs py-0.5 px-2 rounded-2 text-2xs ${
+                                            isCurrent
+                                                ? 'btn-primary fw-semibold'
+                                                : 'btn-outline-secondary border-light-subtle bg-light text-secondary'
+                                        }`}
+                                        onClick={() =>
+                                            setValue('hours_per_day', preset, {
+                                                shouldDirty: true,
+                                                shouldValidate: true,
+                                            })
+                                        }
+                                        disabled={processing}
+                                    >
+                                        {preset} {preset === 1 ? 'hr' : 'hrs'}{preset === 2 ? ' (Default)' : ''}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Study Plan Calibration Info */}
+                    <div className="col-12">
+                        <div className="p-3 rounded-3 bg-light border text-xs text-secondary d-flex gap-2 align-items-start">
+                            <i className="bi bi-lightbulb text-primary fs-6 flex-shrink-0 mt-0.5" aria-hidden="true" />
                             <span>
-                                With an exam date, CourseMind can build a day-by-day study plan and show
-                                how many days you have left.
+                                CourseMind uses your <strong>exam date</strong> and <strong>daily study time</strong> to pace your syllabus revision and calculate an adaptive day-by-day study plan.
                             </span>
                         </div>
                     </div>

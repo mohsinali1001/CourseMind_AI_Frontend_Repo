@@ -34,4 +34,7 @@ export const authService = {
 
     resetPassword: (token_hash, password) =>
         apiClient.post('/auth/reset-password', { token_hash, password }, NO_REFRESH).then(unwrap),
+
+    deleteAccount: () =>
+        apiClient.delete('/auth/me').then(unwrap),
 };

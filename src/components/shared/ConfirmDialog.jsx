@@ -15,6 +15,8 @@ export default function ConfirmDialog({
     cancelText = 'Cancel',
     confirmVariant = 'danger',
     isLoading = false,
+    confirmDisabled = false,
+    children,
 }) {
     return (
         <Modal
@@ -42,6 +44,7 @@ export default function ConfirmDialog({
                         {itemTitle}
                     </div>
                 )}
+                {children}
                 <div className="d-flex align-items-center justify-content-center gap-2 pt-2">
                     <Button
                         variant="white"
@@ -57,6 +60,7 @@ export default function ConfirmDialog({
                         size="sm"
                         onClick={onConfirm}
                         isLoading={isLoading}
+                        disabled={confirmDisabled || isLoading}
                         loadingText="Deleting..."
                         className="px-3 py-2"
                     >

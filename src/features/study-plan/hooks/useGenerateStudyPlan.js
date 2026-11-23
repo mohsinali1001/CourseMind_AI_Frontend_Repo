@@ -19,9 +19,9 @@ export function useGenerateStudyPlan(courseId, options = {}) {
             if (data?.plan) {
                 queryClient.setQueryData(studyPlanKeys.current(courseId), data);
             }
-            // Invalidate agent advisor to reflect newly scheduled topics and urgency
+            // Invalidate all study plan queries for this course (current plan + advisor)
             queryClient.invalidateQueries({
-                queryKey: studyPlanKeys.advisor(courseId),
+                queryKey: studyPlanKeys.course(courseId),
             });
             toast.success(
                 `Created your study plan covering ${

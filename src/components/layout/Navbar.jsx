@@ -13,7 +13,10 @@ export default function Navbar({ onOpenMobileDrawer }) {
     const location = useLocation();
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+    const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
     const dropdownRef = useRef(null);
+
+    const hasAvatar = Boolean(user?.avatar_url && failedAvatarUrl !== user?.avatar_url);
 
     // Close dropdown on click outside
     useEffect(() => {
@@ -79,16 +82,26 @@ export default function Navbar({ onOpenMobileDrawer }) {
                         aria-haspopup="true"
                         aria-label="User account menu"
                     >
-                        <div
-                            className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
-                            style={{
-                                width: 34,
-                                height: 34,
-                                background: 'linear-gradient(135deg, #0077fe, #6366f1)',
-                            }}
-                        >
-                            {getInitials(user?.full_name)}
-                        </div>
+                        {hasAvatar ? (
+                            <img
+                                src={user.avatar_url}
+                                alt={user.full_name || 'User'}
+                                className="rounded-circle shadow-sm object-fit-cover flex-shrink-0"
+                                style={{ width: 34, height: 34 }}
+                                onError={() => setFailedAvatarUrl(user?.avatar_url)}
+                            />
+                        ) : (
+                            <div
+                                className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
+                                style={{
+                                    width: 34,
+                                    height: 34,
+                                    background: 'linear-gradient(135deg, #0077fe, #6366f1)',
+                                }}
+                            >
+                                {getInitials(user?.full_name)}
+                            </div>
+                        )}
 
                         <span className="text-xs fw-semibold d-none d-sm-inline text-truncate" style={{ maxWidth: 120 }}>
                             {user?.full_name || 'Student'}
@@ -106,13 +119,37 @@ export default function Navbar({ onOpenMobileDrawer }) {
                         >
                             {/* Profile Header */}
                             <div className="px-3 py-2 border-bottom border-slate-100 mb-1">
-                                <div className="text-xs fw-bold text-dark text-truncate">
-                                    {user?.full_name || 'Student'}
+                                <div className="d-flex align-items-center gap-2 mb-1.5">
+                                    {hasAvatar ? (
+                                        <img
+                                            src={user.avatar_url}
+                                            alt={user.full_name || 'User'}
+                                            className="rounded-circle border shadow-2xs object-fit-cover flex-shrink-0"
+                                            style={{ width: 34, height: 34 }}
+                                            onError={() => setFailedAvatarUrl(user?.avatar_url)}
+                                        />
+                                    ) : (
+                                        <div
+                                            className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
+                                            style={{
+                                                width: 34,
+                                                height: 34,
+                                                background: 'linear-gradient(135deg, #0077fe, #6366f1)',
+                                            }}
+                                        >
+                                            {getInitials(user?.full_name)}
+                                        </div>
+                                    )}
+                                    <div className="min-w-0 flex-grow-1">
+                                        <div className="text-xs fw-bold text-dark text-truncate">
+                                            {user?.full_name || 'Student'}
+                                        </div>
+                                        <div className="text-2xs text-muted text-truncate">
+                                            {user?.email || ''}
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="text-xs text-muted text-truncate">
-                                    {user?.email || ''}
-                                </div>
-                                <div className="mt-1">
+                                <div>
                                     <span
                                         className={`badge ${user?.role === ROLES.ADMIN
                                             ? 'badge-soft-violet'

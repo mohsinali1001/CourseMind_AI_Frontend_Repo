@@ -78,6 +78,12 @@ export function AuthProvider({ children }) {
         setState({ status: 'authenticated', user, reason: null });
     }, []);
 
+    const clearSession = useCallback(() => {
+        tokenStorage.clear();
+        queryClient.clear();
+        setState({ ...SIGNED_OUT, reason: 'logout' });
+    }, []);
+
     const signOut = useCallback(async () => {
         const accessToken = tokenStorage.getAccessToken();
 
@@ -111,10 +117,11 @@ export function AuthProvider({ children }) {
             isAdmin: state.user?.role === ROLES.ADMIN,
             signIn,
             signOut,
+            clearSession,
             updateUser,
             retry: loadCurrentUser,
         }),
-        [state, signIn, signOut, updateUser, loadCurrentUser]
+        [state, signIn, signOut, clearSession, updateUser, loadCurrentUser]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

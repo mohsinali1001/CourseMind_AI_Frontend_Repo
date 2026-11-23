@@ -54,6 +54,43 @@ export const resetPasswordSchema = z
         path: ['confirm_password'],
     });
 
+export const updateProfileSchema = z.object({
+    full_name: z
+        .string()
+        .trim()
+        .min(2, 'Full name must be at least 2 characters')
+        .max(150, 'Full name must be at most 150 characters'),
+    avatar_url: z
+        .string()
+        .trim()
+        .url('Avatar must be a valid URL')
+        .max(2048, 'Avatar URL must be at most 2048 characters')
+        .nullable()
+        .optional()
+        .or(z.literal('')),
+    program: z
+        .string()
+        .trim()
+        .min(2, 'Program must be at least 2 characters')
+        .max(150, 'Program must be at most 150 characters')
+        .nullable()
+        .optional()
+        .or(z.literal('')),
+    semester: z
+        .string()
+        .trim()
+        .min(1, 'Semester must be at least 1 character')
+        .max(50, 'Semester must be at most 50 characters')
+        .nullable()
+        .optional()
+        .or(z.literal('')),
+    preferred_language: z
+        .string()
+        .trim()
+        .min(2, 'Language must be at least 2 characters')
+        .max(30, 'Language must be at most 30 characters'),
+});
+
 /**
  * Calculates password strength score (0 to 4) and checks requirements.
  */

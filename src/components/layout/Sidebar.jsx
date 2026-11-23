@@ -21,6 +21,9 @@ export default function Sidebar({
     const location = useLocation();
     const navigate = useNavigate();
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+    const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
+
+    const hasAvatar = Boolean(user?.avatar_url && failedAvatarUrl !== user?.avatar_url);
 
     // Inside a course workspace the sidebar offers a course switcher that keeps the current tab.
     const courseMatch = useMatch('/courses/:courseId/*');
@@ -190,17 +193,27 @@ export default function Sidebar({
                         }`}
                 >
                     <div className="d-flex align-items-center gap-2 overflow-hidden">
-                        <div
-                            className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
-                            style={{
-                                width: 36,
-                                height: 36,
-                                background: 'linear-gradient(135deg, #0077fe, #6366f1)',
-                            }}
-                            title={user?.full_name || 'User'}
-                        >
-                            {getInitials(user?.full_name)}
-                        </div>
+                        {hasAvatar ? (
+                            <img
+                                src={user.avatar_url}
+                                alt={user.full_name || 'User'}
+                                className="rounded-circle shadow-sm object-fit-cover flex-shrink-0"
+                                style={{ width: 36, height: 36 }}
+                                onError={() => setFailedAvatarUrl(user?.avatar_url)}
+                            />
+                        ) : (
+                            <div
+                                className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
+                                style={{
+                                    width: 36,
+                                    height: 36,
+                                    background: 'linear-gradient(135deg, #0077fe, #6366f1)',
+                                }}
+                                title={user?.full_name || 'User'}
+                            >
+                                {getInitials(user?.full_name)}
+                            </div>
+                        )}
 
                         {(!isCollapsed || isMobile) && (
                             <div className="overflow-hidden">

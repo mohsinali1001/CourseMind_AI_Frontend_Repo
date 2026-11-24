@@ -839,3 +839,48 @@ What works:
   - Contextual upload hints: DocumentUploadModal displays "After processing, CourseMind extracts topics for you to review." for syllabus, and "After processing, CourseMind extracts questions for you to review." for past papers; omitted for lecture material.
   - oxlint: 0 errors across all documents feature files.
   - vite build: Passed cleanly in 11.32s.
+
+---
+
+## Session: Stage F6 — AI-Extracted Data Review Experience
+
+Date: 2026-11-24
+Status: done
+Files created:
+  src/components/shared/ExtractionBadge.jsx - Shared badge component displaying whether an item is AI-extracted (with sparkles icon and soft purple badge styling) or manual (with neutral pill styling).
+  src/components/shared/ConfidenceBadge.jsx - Shared confidence badge component handling normalization (0..1 and 0..100), thresholds (<0.5 Low, <0.8 Medium, >=0.8 High with check icon), and plain-text percentage labeling. Returns null if confidence is absent.
+Files modified:
+  src/features/syllabus/components/TopicTreeNode.jsx - Added source page indicator (e.g. p. 4), ExtractionBadge, and review status indicator ('Verified ✓' vs 'Needs Review') with high visual alignment to Stitch designs.
+  src/features/syllabus/components/TopicTree.jsx - Added unit & node count display in header, filter support for 'Needs Review Only' topics (preserving hierarchical branch context), and search filtering.
+  src/features/syllabus/components/TopicDetailsPanel.jsx - Added top review status badges ('NEEDS REVIEW' vs 'VERIFIED'), source document & page citation, ConfidenceBadge, synthesized scope card, identified prerequisites badges, exam question impact, and sticky bottom confirmation bar with 'Confirm Topic' mutation trigger.
+  src/features/syllabus/pages/SyllabusPage.jsx - Added Stitch-aligned review banner ("N AI-extracted topics need review") with quick filter toggle ("Needs Review" vs "All Topics"), top summary verification pills ("X/Y Topics Verified", "A/B Questions Verified"), and wired documents resolution.
+  src/features/past-papers/components/QuestionTopicChips.jsx - Added '(AI Suggested ✨)' indicator badge on topics mapped via AI (mapping_method === 'ai'), matching the Stitch design.
+  src/features/past-papers/components/QuestionReviewActions.jsx - Upgraded review actions with quick 'Confirm Question' and 'Reject' controls for pending items, confirmed indicator for reviewed items with rollback trigger, and reconsider trigger for rejected items.
+  src/features/past-papers/components/PastPaperRow.jsx - Integrated ConfidenceBadge, upgraded QuestionTopicChips with AI badges, and compact review actions.
+  src/features/past-papers/components/PastPaperCard.jsx - Integrated ConfidenceBadge in card header, upgraded QuestionTopicChips with AI badges, and quick review actions.
+  src/features/past-papers/components/PastPaperDetailModal.jsx - Added ConfidenceBadge, upgraded QuestionTopicChips, and QuestionReviewActions.
+  src/features/past-papers/pages/PastPapersPage.jsx - Added Stitch-aligned review banner ("Past-Paper Question Extraction Review - N to review - Only reviewed questions are used for practice drills & insights") and quick status filter tabs ("All", "Needs Review", "Reviewed", "Rejected").
+  docs/04-stage-map.md - Marked Stage F6 done ([x]).
+  docs/08-implementation-roadmap.md - Marked Stage F6 as [COMPLETED].
+What works:
+  - Extraction and Confidence badges adhere strictly to requirements:
+    - ExtractionBadge renders purple AI pill with bi-stars for origin === 'ai', and neutral pill for origin === 'manual'.
+    - ConfidenceBadge gracefully returns null when confidence is undefined/null/NaN; normalizes 0..1 and 0..100; renders danger/warning/success classes with plain text labels and percentages.
+  - Syllabus Review experience (6A):
+    - Review banner displays exact count of unreviewed AI topics and provides one-click filter "Needs Review (N)" vs "All Topics (Total)".
+    - TopicTree filters cleanly to only show unreviewed topics while preserving parent branch context.
+    - TopicTreeNode shows source page numbers (e.g. p. 4), origin badge, and Verified vs Needs Review status.
+    - TopicDetailsPanel shows verified/needs-review badges, source document and page citation, ConfidenceBadge (if present), synthesized scope card, prerequisites, and primary "Confirm Topic" action.
+    - Confirming topic triggers PATCH /topics/:id with { reviewed: true } and updates tree and stats optimistically and via cache invalidation.
+  - Past-Paper Review experience (6B):
+    - Review banner clearly states: "Past-Paper Question Extraction Review - Only reviewed questions are used for practice drills & insights."
+    - Quick filter tabs allow one-click switching between All, Needs Review, Reviewed, and Rejected.
+    - Topic chips clearly badge AI-suggested mappings with '(AI Suggested ✨)'.
+    - Question cards, table rows, and details modal provide one-click 'Confirm Question' and 'Reject' actions with optimistic feedback.
+  - Verification & Safety:
+    - Zero modifications to backend routes, models, repositories, or services.
+    - Zero modifications to database SQL schemas.
+    - Zero new npm packages.
+    - Automated tests in scratch/verify-f6.mjs passed completely.
+    - oxlint: 0 errors across all affected files.
+    - vite build: Passed cleanly with production asset bundle in 12.52s.

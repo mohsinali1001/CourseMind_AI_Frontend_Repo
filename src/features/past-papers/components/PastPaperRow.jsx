@@ -1,6 +1,7 @@
 import { QUESTION_TYPE_CONFIG, REVIEW_STATUS_CONFIG } from '../constants';
 import QuestionTopicChips from './QuestionTopicChips';
 import QuestionReviewActions from './QuestionReviewActions';
+import ConfidenceBadge from '@/components/shared/ConfidenceBadge';
 
 /**
  * Single desktop table row for a past-paper question.
@@ -30,7 +31,7 @@ export default function PastPaperRow({
 
             {/* Prompt & Source citation */}
             <td className="py-3 px-3 align-top" style={{ minWidth: 280 }}>
-                <div className="d-flex flex-column gap-1">
+                <div className="d-flex flex-column gap-1.5">
                     <p
                         className="mb-0 text-dark text-sm fw-medium line-clamp-2"
                         style={{ cursor: 'pointer', lineHeight: 1.45 }}
@@ -45,11 +46,7 @@ export default function PastPaperRow({
                             {docTitle}
                             {question.page_number ? ` • p. ${question.page_number}` : ''}
                         </span>
-                        {question.extraction_confidence != null && (
-                            <span className="text-muted text-2xs">
-                                Confidence: {Math.round(question.extraction_confidence * 100)}%
-                            </span>
-                        )}
+                        <ConfidenceBadge confidence={question.extraction_confidence} />
                     </div>
                 </div>
             </td>
@@ -93,20 +90,19 @@ export default function PastPaperRow({
             </td>
 
             {/* Actions */}
-            <td className="py-3 px-3 align-top text-end" style={{ width: 140 }}>
+            <td className="py-3 px-3 align-top text-end" style={{ width: 160 }}>
                 <div className="d-inline-flex align-items-center gap-1">
-                    <QuestionReviewActions courseId={courseId} question={question} />
+                    <QuestionReviewActions courseId={courseId} question={question} compact />
 
                     <button
                         type="button"
                         className="btn btn-ghost btn-sm p-1 text-muted"
                         onClick={() => onViewDetail(question)}
-                        title="View details"
-                        aria-label="View question details"
+                        title="View question details"
+                        aria-label="View details"
                     >
-                        <i className="bi bi-arrows-angle-expand text-muted" style={{ fontSize: '0.8125rem' }} />
+                        <i className="bi bi-eye" />
                     </button>
-
                     <button
                         type="button"
                         className="btn btn-ghost btn-sm p-1 text-muted"
@@ -114,9 +110,8 @@ export default function PastPaperRow({
                         title="Edit question"
                         aria-label="Edit question"
                     >
-                        <i className="bi bi-pencil" style={{ fontSize: '0.8125rem' }} />
+                        <i className="bi bi-pencil" />
                     </button>
-
                     <button
                         type="button"
                         className="btn btn-ghost btn-sm p-1 text-danger"
@@ -124,7 +119,7 @@ export default function PastPaperRow({
                         title="Delete question"
                         aria-label="Delete question"
                     >
-                        <i className="bi bi-trash3" style={{ fontSize: '0.8125rem' }} />
+                        <i className="bi bi-trash3" />
                     </button>
                 </div>
             </td>

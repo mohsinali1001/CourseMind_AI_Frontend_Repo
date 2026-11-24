@@ -1,6 +1,6 @@
 /**
- * Compact topic chips for question table rows and cards.
- * Shows up to maxVisible topics and "+N more" badge if more exist.
+ * Compact topic chips for question table rows, cards, and review panels.
+ * Shows resolved topic titles and clearly distinguishes AI-suggested topic mappings.
  */
 export default function QuestionTopicChips({
     questionTopics = [],
@@ -8,7 +8,7 @@ export default function QuestionTopicChips({
     onManageTopics,
     maxVisible = 2,
 }) {
-    // Resolve topic titles from course topics list
+    // Resolve topic titles and mapping method from course topics list
     const resolvedTopics = questionTopics.map((qt) => {
         const found = courseTopics.find((t) => t.id === qt.topic_id);
         return {
@@ -37,16 +37,24 @@ export default function QuestionTopicChips({
 
     return (
         <div className="d-flex flex-wrap align-items-center gap-1">
-            {visibleTopics.map((t) => (
-                <span
-                    key={t.topic_id}
-                    className="badge badge-soft-primary fw-medium text-truncate"
-                    style={{ maxWidth: 160, fontSize: '0.6875rem', padding: '0.2rem 0.45rem' }}
-                    title={t.title}
-                >
-                    {t.title}
-                </span>
-            ))}
+            {visibleTopics.map((t) => {
+                const isAi = t.mapping_method === 'ai';
+                return (
+                    <span
+                        key={t.topic_id}
+                        className={`badge ${isAi ? 'badge-soft-primary border border-primary-subtle' : 'badge-soft-primary'} fw-medium d-inline-flex align-items-center gap-1`}
+                        style={{ maxWidth: 220, fontSize: '0.6875rem', padding: '0.2rem 0.45rem' }}
+                        title={`${t.title}${isAi ? ' (AI Suggested)' : ''}`}
+                    >
+                        <span className="text-truncate">{t.title}</span>
+                        {isAi && (
+                            <span className="text-primary fw-semibold" style={{ fontSize: '0.625rem' }}>
+                                (AI Suggested ✨)
+                            </span>
+                        )}
+                    </span>
+                );
+            })}
 
             {hiddenCount > 0 && (
                 <button

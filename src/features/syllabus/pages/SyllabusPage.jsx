@@ -11,11 +11,13 @@ import TopicFormModal from '../components/TopicFormModal';
 import TopicDeleteDialog from '../components/TopicDeleteDialog';
 import { useTopics } from '../hooks/useTopics';
 import { usePrerequisites } from '../hooks/usePrerequisites';
+import { useDocuments } from '@/features/documents/hooks/useDocuments';
+import { usePastPaperStats } from '@/features/past-papers/hooks/usePastPapers';
 import { useDeleteTopic, useReorderTopic } from '../hooks/useTopicMutations';
 import { buildTopicTree, getSiblings } from '../utils/buildTopicTree';
 
 /**
- * SyllabusPage — main syllabus feature page.
+ * SyllabusPage — main syllabus feature page with AI review workflows.
  * Composed inside CourseWorkspaceLayout (nested route).
  */
 export default function SyllabusPage() {
@@ -34,12 +36,16 @@ export default function SyllabusPage() {
         isLoading: prereqLoading,
     } = usePrerequisites(courseId);
 
+    const { documents = [] } = useDocuments(courseId);
+    const { stats: pastPaperStats } = usePastPaperStats(courseId);
+
     // ── Mutations ─────────────────────────────────────────────────────────────
     const deleteTopic = useDeleteTopic(courseId);
     const reorderTopic = useReorderTopic(courseId);
 
     // ── Local state ───────────────────────────────────────────────────────────
     const [selectedTopicId, setSelectedTopicId] = useState(null);
+    const [filterNeedsReview, setFilterNeedsReview] = useState(false);
 
     // Modal: create / edit
     const [modal, setModal] = useState({ show: false, editingTopic: null, initialParentId: null });
@@ -50,14 +56,25 @@ export default function SyllabusPage() {
     // ── Derived data ──────────────────────────────────────────────────────────
     const treeNodes = useMemo(() => buildTopicTree(topics), [topics]);
 
+    const reviewedTopicsCount = useMemo(() => topics.filter((t) => t.reviewed).length, [topics]);
+    const unreviewedAiTopics = useMemo(
+        () => topics.filter((t) => (t.origin === 'ai' || t.origin === 'ai_extracted') && !t.reviewed),
+        [topics]
+    );
+    const unreviewedAiCount = unreviewedAiTopics.length;
+
     // Active selection: user choice if valid, otherwise first available topic
     const effectiveSelectedId = useMemo(() => {
         if (!topics.length) return null;
         if (selectedTopicId && topics.some((t) => t.id === selectedTopicId)) {
             return selectedTopicId;
         }
+        // If filterNeedsReview is active, prefer selecting first unreviewed topic
+        if (filterNeedsReview && unreviewedAiTopics.length > 0) {
+            return unreviewedAiTopics[0].id;
+        }
         return topics[0].id;
-    }, [topics, selectedTopicId]);
+    }, [topics, selectedTopicId, filterNeedsReview, unreviewedAiTopics]);
 
     const selectedTopic = useMemo(
         () => (effectiveSelectedId ? topics.find((t) => t.id === effectiveSelectedId) ?? null : null),
@@ -178,35 +195,92 @@ export default function SyllabusPage() {
             {/* Page header */}
             <div className="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
                 <div>
-                    <h1 className="h4 fw-bold text-dark mb-0">Syllabus</h1>
+                    <h1 className="h4 fw-bold text-dark mb-1">Curriculum Knowledge &amp; Extraction Review</h1>
                     <p className="text-secondary text-sm mb-0">
-                        Manage your course curriculum, topic hierarchy, and prerequisites.
+                        Manage course topics, review AI-extracted curriculum nodes, and configure prerequisites.
                     </p>
                 </div>
-                <div className="d-flex gap-2">
-                    <Button
-                        variant="white"
-                        size="sm"
-                        className="px-3 py-2"
-                        onClick={() => openCreateModal(effectiveSelectedId)}
-                        title={effectiveSelectedId ? 'Add a child topic under the selected topic' : 'Add a top-level topic'}
-                    >
-                        <i className="bi bi-plus-lg me-1" aria-hidden="true" />
-                        {effectiveSelectedId ? 'Add Child' : 'Add Topic'}
-                    </Button>
-                    <Button
-                        variant="gradient"
-                        size="sm"
-                        className="px-3 py-2"
-                        onClick={() => openCreateModal(null)}
-                    >
-                        <i className="bi bi-plus-lg me-1" aria-hidden="true" />
-                        Add Top-Level Topic
-                    </Button>
+
+                <div className="d-flex align-items-center gap-2.5 flex-wrap">
+                    {/* Top status pills matching Stitch design */}
+                    <div className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-light border text-xs font-medium text-secondary">
+                        <span className="rounded-circle d-inline-block bg-success" style={{ width: 8, height: 8 }} />
+                        <span>{reviewedTopicsCount}/{topics.length} Topics Verified</span>
+                    </div>
+
+                    {pastPaperStats && pastPaperStats.total > 0 && (
+                        <div className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-light border text-xs font-medium text-secondary">
+                            <span className="rounded-circle d-inline-block" style={{ width: 8, height: 8, backgroundColor: '#7c3aed' }} />
+                            <span>{pastPaperStats.reviewed}/{pastPaperStats.total} Questions Verified</span>
+                        </div>
+                    )}
+
+                    <div className="d-flex gap-2 ms-sm-2">
+                        <Button
+                            variant="white"
+                            size="sm"
+                            className="px-3 py-2"
+                            onClick={() => openCreateModal(effectiveSelectedId)}
+                            title={effectiveSelectedId ? 'Add a child topic under the selected topic' : 'Add a top-level topic'}
+                        >
+                            <i className="bi bi-plus-lg me-1" aria-hidden="true" />
+                            {effectiveSelectedId ? 'Add Child' : 'Add Topic'}
+                        </Button>
+                        <Button
+                            variant="gradient"
+                            size="sm"
+                            className="px-3 py-2"
+                            onClick={() => openCreateModal(null)}
+                        >
+                            <i className="bi bi-plus-lg me-1" aria-hidden="true" />
+                            Add Top-Level Topic
+                        </Button>
+                    </div>
                 </div>
             </div>
 
-            {/* Stats */}
+            {/* AI Review Banner */}
+            {unreviewedAiCount > 0 && (
+                <div className="card border-0 shadow-2xs rounded-4 p-3 bg-white mb-4">
+                    <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                        <div className="d-flex align-items-center gap-3">
+                            <div
+                                className="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0"
+                                style={{ width: 42, height: 42 }}
+                            >
+                                <i className="bi bi-stars fs-5" aria-hidden="true" />
+                            </div>
+                            <div>
+                                <h6 className="fw-bold text-dark mb-0.5">
+                                    {unreviewedAiCount} AI-extracted topic{unreviewedAiCount === 1 ? '' : 's'} need review
+                                </h6>
+                                <p className="text-secondary text-xs mb-0">
+                                    Verify extracted syllabus units to activate exam readiness tracking and practice generation.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                            <button
+                                type="button"
+                                className={`btn btn-sm ${filterNeedsReview ? 'btn-primary' : 'btn-outline-secondary'} text-xs fw-semibold px-3 py-1.5 rounded-3`}
+                                onClick={() => setFilterNeedsReview(true)}
+                            >
+                                Needs Review ({unreviewedAiCount})
+                            </button>
+                            <button
+                                type="button"
+                                className={`btn btn-sm ${!filterNeedsReview ? 'btn-primary' : 'btn-outline-secondary'} text-xs fw-semibold px-3 py-1.5 rounded-3`}
+                                onClick={() => setFilterNeedsReview(false)}
+                            >
+                                All Topics ({topics.length})
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Stats summary cards */}
             <SyllabusStats topics={topics} />
 
             {/* Two-panel layout */}
@@ -221,6 +295,7 @@ export default function SyllabusPage() {
                         onMoveUp={handleMoveUp}
                         onMoveDown={handleMoveDown}
                         isReorderPending={reorderTopic.isPending}
+                        filterNeedsReview={filterNeedsReview}
                     />
                 </div>
 
@@ -231,6 +306,7 @@ export default function SyllabusPage() {
                         topic={selectedTopic}
                         topics={topics}
                         prerequisites={prerequisites}
+                        documents={documents}
                         onEdit={openEditModal}
                         onDelete={openDeleteDialog}
                     />

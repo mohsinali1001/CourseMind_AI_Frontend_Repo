@@ -4,13 +4,14 @@ import TopicTreeNode from './TopicTreeNode';
 /**
  * TopicTree — renders the hierarchical topic list.
  *
- * @param {object[]}   treeNodes      – pre-built tree (nodes with .children)
- * @param {string|null} selectedId     – currently selected topic id
- * @param {function}   onSelect        – (topicId) => void
- * @param {object[]}   flatTopics      – flat list (for reordering logic)
- * @param {function}   onMoveUp        – (topic) => void
- * @param {function}   onMoveDown      – (topic) => void
+ * @param {object[]}   treeNodes        – pre-built tree (nodes with .children)
+ * @param {string|null} selectedId       – currently selected topic id
+ * @param {function}   onSelect          – (topicId) => void
+ * @param {object[]}   flatTopics        – flat list (for reordering logic)
+ * @param {function}   onMoveUp          – (topic) => void
+ * @param {function}   onMoveDown        – (topic) => void
  * @param {boolean}    isReorderPending
+ * @param {boolean}    filterNeedsReview – only show nodes needing review
  */
 export default function TopicTree({
     treeNodes = [],
@@ -20,6 +21,7 @@ export default function TopicTree({
     onMoveUp,
     onMoveDown,
     isReorderPending = false,
+    filterNeedsReview = false,
 }) {
     const [search, setSearch] = useState('');
     const [expanded, setExpanded] = useState(new Set());
@@ -28,7 +30,11 @@ export default function TopicTree({
     // ── Expand / Collapse all ──────────────────────────────────────────────────
     const allIds = useMemo(() => {
         const ids = new Set();
-        const walk = (nodes) => nodes.forEach((n) => { ids.add(n.id); walk(n.children ?? []); });
+        const walk = (nodes) =>
+            nodes.forEach((n) => {
+                ids.add(n.id);
+                walk(n.children ?? []);
+            });
         walk(treeNodes);
         return ids;
     }, [treeNodes]);
@@ -73,30 +79,57 @@ export default function TopicTree({
             return next;
         });
 
-    // ── Search filtering ──────────────────────────────────────────────────────
+    // ── Filtering (Search & Review Status) ────────────────────────────────────
     const q = search.trim().toLowerCase();
 
-    const matchesSearch = (node) => {
-        if (!q) return true;
-        if (node.title.toLowerCase().includes(q)) return true;
-        return (node.children ?? []).some(matchesSearch);
-    };
+    const filteredNodes = useMemo(() => {
+        if (!q && !filterNeedsReview) return treeNodes;
 
-    const filteredNodes = q ? treeNodes.filter(matchesSearch) : treeNodes;
+        // Recursive filter function that preserves parent paths if children match
+        const filterNode = (node) => {
+            const hasChildren = node.children && node.children.length > 0;
+            const filteredChildren = hasChildren
+                ? node.children.map(filterNode).filter(Boolean)
+                : [];
 
-    const topicCount = flatTopics.length;
+            // Check search match
+            const matchesQuery = !q || node.title.toLowerCase().includes(q);
+
+            // Check review status filter
+            const matchesReview = !filterNeedsReview || !node.reviewed;
+
+            // Keep node if it matches both conditions, OR if any child matched
+            if ((matchesQuery && matchesReview) || filteredChildren.length > 0) {
+                return {
+                    ...node,
+                    children: filteredChildren,
+                };
+            }
+            return null;
+        };
+
+        return treeNodes.map(filterNode).filter(Boolean);
+    }, [treeNodes, q, filterNeedsReview]);
+
+    const unitCount = treeNodes.length;
+    const nodeCount = flatTopics.length;
 
     return (
         <div className="topic-tree-panel card border-0 shadow-sm rounded-4 h-100 d-flex flex-column">
             {/* Header */}
             <div className="p-3 border-bottom">
                 <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-                    <span className="fw-bold text-dark text-sm">
-                        Curriculum Hierarchy
-                        {topicCount > 0 && (
-                            <span className="ms-2 badge badge-soft-neutral fw-normal">{topicCount}</span>
-                        )}
-                    </span>
+                    <div>
+                        <span className="fw-bold text-dark text-sm d-block">Syllabus Structure</span>
+                        <span className="text-secondary text-xs">
+                            {unitCount} Unit{unitCount === 1 ? '' : 's'} • {nodeCount} Node{nodeCount === 1 ? '' : 's'}
+                            {filterNeedsReview && (
+                                <span className="ms-1.5 badge badge-soft-warning py-0.5 px-1.5" style={{ fontSize: '0.625rem' }}>
+                                    Needs Review Only
+                                </span>
+                            )}
+                        </span>
+                    </div>
                     <div className="d-flex gap-1">
                         <button
                             type="button"
@@ -131,10 +164,10 @@ export default function TopicTree({
                     <input
                         type="search"
                         className="form-control form-control-sm ps-5"
-                        placeholder="Search topics…"
+                        placeholder="Filter topics…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        aria-label="Search topics"
+                        aria-label="Filter topics"
                     />
                 </div>
             </div>
@@ -143,7 +176,11 @@ export default function TopicTree({
             <div className="flex-grow-1 overflow-y-auto p-2" style={{ minHeight: 0 }}>
                 {filteredNodes.length === 0 ? (
                     <div className="text-center text-secondary text-sm py-4">
-                        {q ? 'No topics match your search.' : 'No topics yet.'}
+                        {filterNeedsReview
+                            ? 'All topics in this view have been verified!'
+                            : q
+                              ? 'No topics match your search.'
+                              : 'No topics yet.'}
                     </div>
                 ) : (
                     <ul className="list-unstyled mb-0">

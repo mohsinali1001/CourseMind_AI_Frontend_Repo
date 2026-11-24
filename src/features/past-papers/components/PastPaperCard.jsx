@@ -1,6 +1,7 @@
 import { QUESTION_TYPE_CONFIG, REVIEW_STATUS_CONFIG } from '../constants';
 import QuestionTopicChips from './QuestionTopicChips';
 import QuestionReviewActions from './QuestionReviewActions';
+import ConfidenceBadge from '@/components/shared/ConfidenceBadge';
 
 /**
  * Mobile responsive stacked card for a single question (< 992px).
@@ -21,10 +22,10 @@ export default function PastPaperCard({
     const docTitle = doc?.title || doc?.original_filename || 'Past Paper Document';
 
     return (
-        <div className="card border shadow-2xs rounded-4 p-3 bg-white mb-2">
+        <div className="card border shadow-2xs rounded-4 p-3.5 bg-white mb-2.5">
             {/* Top row: Q# & badges */}
             <div className="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
-                <div className="d-flex align-items-center gap-2">
+                <div className="d-flex align-items-center gap-2 flex-wrap">
                     <span className="fw-bold text-primary font-monospace text-sm">
                         {question.question_number || 'Question'}
                     </span>
@@ -41,6 +42,7 @@ export default function PastPaperCard({
                             ({question.paper_year})
                         </span>
                     )}
+                    <ConfidenceBadge confidence={question.extraction_confidence} />
                 </div>
 
                 <span className={`badge ${statusConfig.badgeClass} text-2xs d-inline-flex align-items-center gap-1`}>
@@ -62,7 +64,7 @@ export default function PastPaperCard({
             </p>
 
             {/* Citation */}
-            <div className="mb-2 text-xs text-muted text-truncate" title={docTitle}>
+            <div className="mb-2.5 text-xs text-muted text-truncate" title={docTitle}>
                 <i className="bi bi-file-earmark-pdf me-1" />
                 {docTitle}
                 {question.page_number ? ` • p. ${question.page_number}` : ''}
@@ -79,7 +81,7 @@ export default function PastPaperCard({
             </div>
 
             {/* Bottom action bar */}
-            <div className="d-flex align-items-center justify-content-between pt-2 border-top">
+            <div className="d-flex align-items-center justify-content-between pt-2 border-top flex-wrap gap-2">
                 <QuestionReviewActions courseId={courseId} question={question} />
 
                 <div className="d-flex align-items-center gap-1">
@@ -101,8 +103,9 @@ export default function PastPaperCard({
                         type="button"
                         className="btn btn-ghost btn-sm py-1 px-2 text-xs text-danger"
                         onClick={() => onDelete(question)}
+                        aria-label="Delete question"
                     >
-                        Delete
+                        <i className="bi bi-trash3" />
                     </button>
                 </div>
             </div>

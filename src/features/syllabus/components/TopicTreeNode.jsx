@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { getSiblings } from '../utils/buildTopicTree';
+import ExtractionBadge from '@/components/shared/ExtractionBadge';
 
 /**
  * A single node (and its subtree) in the topic tree.
@@ -47,7 +48,7 @@ export default function TopicTreeNode({
     return (
         <li>
             <div
-                className={`topic-tree-node d-flex align-items-center gap-1 px-2 py-1.5 rounded-3 mb-0.5
+                className={`topic-tree-node d-flex align-items-center gap-1.5 px-2 py-1.5 rounded-3 mb-0.5
                     ${isSelected ? 'topic-tree-node--selected' : 'topic-tree-node--idle'}`}
                 style={{ paddingLeft: `${0.5 + depth * 1.25}rem` }}
                 onClick={() => onSelect(node.id)}
@@ -94,20 +95,42 @@ export default function TopicTreeNode({
 
                 {/* Title */}
                 <span
-                    className="flex-grow-1 text-truncate"
+                    className="flex-grow-1 text-truncate me-1"
                     style={{ fontSize: '0.8125rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#0058be' : '#11152d' }}
                     title={node.title}
                 >
                     {highlight(node.title)}
                 </span>
 
-                {/* Reviewed badge */}
-                <span
-                    className={`badge flex-shrink-0 ${node.reviewed ? 'badge-soft-success' : 'badge-soft-warning'}`}
-                    style={{ fontSize: '0.6rem', padding: '0.15rem 0.4rem' }}
-                >
-                    {node.reviewed ? '✓' : '…'}
-                </span>
+                {/* Page indicator (if present) */}
+                {node.source_page_start != null && (
+                    <span className="text-secondary text-2xs flex-shrink-0">
+                        p. {node.source_page_start}
+                    </span>
+                )}
+
+                {/* Origin badge (AI vs Manual) */}
+                <ExtractionBadge origin={node.origin} size="sm" className="flex-shrink-0" />
+
+                {/* Review status badge */}
+                {node.reviewed ? (
+                    <span
+                        className="badge badge-soft-success text-2xs d-inline-flex align-items-center gap-0.5 flex-shrink-0"
+                        style={{ padding: '0.15rem 0.4rem' }}
+                        title="Topic verified"
+                    >
+                        <i className="bi bi-check" aria-hidden="true" />
+                        Verified
+                    </span>
+                ) : (
+                    <span
+                        className="badge badge-soft-warning text-2xs fw-semibold flex-shrink-0"
+                        style={{ padding: '0.15rem 0.4rem' }}
+                        title="Topic needs review"
+                    >
+                        Needs Review
+                    </span>
+                )}
 
                 {/* Child count */}
                 {hasChildren && (

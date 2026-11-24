@@ -280,7 +280,7 @@ On 409 show the backend message. On 429 show the daily-limit message from getAiE
 For ready syllabus and past-paper rows add a link to the Syllabus or Past papers tab respectively. In the upload modal add a hint under those types: After processing, CourseMind extracts topics or questions for you to review.
 Acceptance. The action is hidden for lecture material and for non-ready documents; the retry updates the related tabs without a page reload.
 Prompt: Read docs/00-rules.md and Stage F5 of docs/08-implementation-roadmap.md. Implement only that stage.
-Stage F6: AI-extracted data review experience
+Stage F6: AI-extracted data review experience [COMPLETED]
 Purpose. Extracted topics and past-paper questions are unreviewed until the student confirms them, and only reviewed questions feed analytics and past-paper practice. The UI should make that obvious and make reviewing fast.
 Contract source (read first). The select lists in topic.repository.js and pastQuestion.repository.js, and the topics and past_questions tables in the SQL schema. Confirm the exact names of origin, reviewed, extraction confidence, source page and mapping-origin fields before coding.
 Endpoints already wired. PATCH /topics/:id with { reviewed: true }; PATCH /past-questions/:id with { review_status } (pending, reviewed, rejected); POST /past-questions/:id/topics; DELETE /past-questions/:id/topics/:topicId. No bulk endpoint exists.

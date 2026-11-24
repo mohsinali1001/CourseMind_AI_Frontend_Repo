@@ -3,9 +3,10 @@ import Button from '@/components/ui/Button';
 import { QUESTION_TYPE_CONFIG, REVIEW_STATUS_CONFIG } from '../constants';
 import QuestionTopicChips from './QuestionTopicChips';
 import QuestionReviewActions from './QuestionReviewActions';
+import ConfidenceBadge from '@/components/shared/ConfidenceBadge';
 
 /**
- * Full details modal for a single past-paper question.
+ * Full details modal for a single past-paper question with AI extraction review controls.
  */
 export default function PastPaperDetailModal({
     show,
@@ -34,7 +35,7 @@ export default function PastPaperDetailModal({
         >
             {/* Header info */}
             <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
-                <div className="d-flex align-items-center gap-2">
+                <div className="d-flex align-items-center gap-2 flex-wrap">
                     <span className="h5 fw-bold text-dark mb-0">
                         {question.question_number || 'Question'}
                     </span>
@@ -45,9 +46,10 @@ export default function PastPaperDetailModal({
                         <i className={`bi ${statusConfig.icon}`} style={{ fontSize: '0.75rem' }} />
                         {statusConfig.label}
                     </span>
+                    <ConfidenceBadge confidence={question.extraction_confidence} />
                 </div>
 
-                <div className="d-flex align-items-center gap-2">
+                <div className="d-flex align-items-center gap-2 flex-wrap">
                     <QuestionReviewActions courseId={courseId} question={question} />
                     <Button
                         variant="white"
@@ -79,7 +81,7 @@ export default function PastPaperDetailModal({
             <div className="mb-4">
                 <div className="label-sm text-muted mb-1">Question Prompt</div>
                 <div
-                    className="p-3 rounded-4 bg-light text-dark border text-sm"
+                    className="p-3.5 rounded-4 bg-light text-dark border text-sm"
                     style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}
                 >
                     {question.question_text}

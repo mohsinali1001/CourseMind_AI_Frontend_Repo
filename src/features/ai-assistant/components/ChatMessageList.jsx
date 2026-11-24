@@ -15,6 +15,7 @@ export default function ChatMessageList({
     courseId,
     onSelectPrompt,
     onRetry,
+    onRate,
 }) {
     const bottomRef = useRef(null);
 
@@ -46,7 +47,9 @@ export default function ChatMessageList({
                     <ChatMessage
                         key={message.id}
                         message={message}
+                        courseId={courseId}
                         onRetry={onRetry}
+                        onRate={onRate}
                     />
                 ))}
 

@@ -14,10 +14,6 @@ export function renderInlineFormattedText(text, onCitationClick) {
     if (!text) return null;
 
     // Pattern for citations [1], inline code `...`, and bold **...**
-    // Captures:
-    // 1: citation number from \[\s*(\d+)\s*\]
-    // 2: inline code from `([^`]+)`
-    // 3: bold text from \*\*([^*]+)\*\*
     const tokenRegex = /(\[\s*\d+\s*\])|(`[^`]+`)|(\*\*[^*]+\*\*)/g;
 
     const parts = [];
@@ -25,7 +21,6 @@ export function renderInlineFormattedText(text, onCitationClick) {
     let match;
 
     while ((match = tokenRegex.exec(text)) !== null) {
-        // Plain text before this token
         if (match.index > lastIndex) {
             parts.push(text.slice(lastIndex, match.index));
         }
@@ -33,7 +28,6 @@ export function renderInlineFormattedText(text, onCitationClick) {
         const token = match[0];
 
         if (token.startsWith('[') && token.endsWith(']')) {
-            // Citation reference, e.g. [1]
             const numStr = token.replace(/\D/g, '');
             const rank = parseInt(numStr, 10);
 
@@ -54,7 +48,6 @@ export function renderInlineFormattedText(text, onCitationClick) {
                 parts.push(token);
             }
         } else if (token.startsWith('`') && token.endsWith('`')) {
-            // Inline code
             const codeContent = token.slice(1, -1);
             parts.push(
                 <code key={`code-${match.index}`} className="chat-inline-code">
@@ -62,7 +55,6 @@ export function renderInlineFormattedText(text, onCitationClick) {
                 </code>
             );
         } else if (token.startsWith('**') && token.endsWith('**')) {
-            // Bold text
             const boldContent = token.slice(2, -2);
             parts.push(
                 <strong key={`bold-${match.index}`} className="fw-semibold text-dark">
@@ -83,7 +75,7 @@ export function renderInlineFormattedText(text, onCitationClick) {
 
 /**
  * Formats multi-line assistant chat messages safely into React elements.
- * Handles paragraphs, bullet lists, numbered lists, and fenced code blocks.
+ * Handles paragraphs, lists, fenced code blocks, and AI-generated example callouts.
  *
  * @param {string} content
  * @param {(rank: number) => void} [onCitationClick]
@@ -140,7 +132,7 @@ export function formatChatMessage(content, onCitationClick) {
                     );
                 }
 
-                // Process regular text blocks into paragraphs and lists
+                // Process regular text blocks into paragraphs, lists, and callout blocks
                 const paragraphs = block.content.split(/\n\s*\n/);
 
                 return (
@@ -151,7 +143,43 @@ export function formatChatMessage(content, onCitationClick) {
 
                             const lines = trimmedPara.split('\n').map((l) => l.trim());
 
-                            // Check if lines form an unordered list
+                            // 1. Check for AI-Generated Example Callout Card
+                            const isAiExample =
+                                trimmedPara.includes('Example added by CourseMind AI') ||
+                                trimmedPara.includes('[[AI-EXAMPLE]]');
+
+                            if (isAiExample) {
+                                const cleanLines = lines
+                                    .map((l) =>
+                                        l
+                                            .replace(/^>\s*/, '')
+                                            .replace(/\[\[\/?AI-EXAMPLE\]\]/g, '')
+                                            .replace(/\*\*Example added by CourseMind AI.*?\*\*:\s*/g, '')
+                                    )
+                                    .filter((l) => !l.includes('Example added by CourseMind AI') && l.trim().length > 0);
+
+                                return (
+                                    <div
+                                        key={`ai-example-${pIdx}`}
+                                        className="chat-ai-example-callout my-3 p-3.5 rounded-3 border"
+                                        style={{ backgroundColor: '#f8f9fe', borderColor: '#e0e4f6' }}
+                                    >
+                                        <div className="d-flex align-items-center gap-1.5 fw-bold text-primary text-xs mb-2">
+                                            <i className="bi bi-stars" aria-hidden="true" />
+                                            <span>Example added by CourseMind AI (not from your course material)</span>
+                                        </div>
+                                        <div className="text-secondary text-xs" style={{ lineHeight: 1.6 }}>
+                                            {cleanLines.map((cLine, cIdx) => (
+                                                <p key={`cl-${cIdx}`} className="mb-1.5 last-mb-0">
+                                                    {renderInlineFormattedText(cLine, onCitationClick)}
+                                                </p>
+                                            ))}
+                                        </div>
+                                    </div>
+                                );
+                            }
+
+                            // 2. Check if lines form an unordered list
                             const isBulletList = lines.length > 1 && lines.every((l) => /^[-*]\s+/.test(l));
                             if (isBulletList) {
                                 return (
@@ -168,7 +196,7 @@ export function formatChatMessage(content, onCitationClick) {
                                 );
                             }
 
-                            // Check if lines form an ordered list
+                            // 3. Check if lines form an ordered list
                             const isNumberedList = lines.length > 1 && lines.every((l) => /^\d+\.\s+/.test(l));
                             if (isNumberedList) {
                                 return (
@@ -185,7 +213,21 @@ export function formatChatMessage(content, onCitationClick) {
                                 );
                             }
 
-                            // Regular paragraph
+                            // 4. Standard Blockquote (non-example)
+                            const isBlockquote = lines.length > 0 && lines.every((l) => /^>\s*/.test(l));
+                            if (isBlockquote) {
+                                const quoteContent = lines.map((l) => l.replace(/^>\s*/, '')).join(' ');
+                                return (
+                                    <blockquote
+                                        key={`quote-${pIdx}`}
+                                        className="border-start border-3 border-primary-subtle ps-3 my-2 text-secondary text-sm fst-italic"
+                                    >
+                                        {renderInlineFormattedText(quoteContent, onCitationClick)}
+                                    </blockquote>
+                                );
+                            }
+
+                            // 5. Regular paragraph
                             return (
                                 <p key={`p-${pIdx}`} className="chat-para mb-2 text-sm leading-relaxed">
                                     {renderInlineFormattedText(trimmedPara, onCitationClick)}

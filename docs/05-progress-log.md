@@ -884,3 +884,46 @@ What works:
     - Automated tests in scratch/verify-f6.mjs passed completely.
     - oxlint: 0 errors across all affected files.
     - vite build: Passed cleanly with production asset bundle in 12.52s.
+
+---
+
+## Session: Stage F7 — Chat Options and Evidence Rating
+
+Date: 2026-11-24
+Status: done
+Files created:
+  src/features/ai-assistant/components/ChatOptionsBar.jsx - Compact tactile options toolbar positioned directly above the message composer. Includes Answer Depth segmented control ('Short', 'Detailed', 'Step by step'), Simplify toggle switch, Include examples toggle switch, and course-scoped persistence indicator ('Preferences saved for [CourseCode]').
+  src/features/ai-assistant/components/EvidenceBadge.jsx - Accessible retrieval evidence strength indicator on assistant responses. Maps 'strong' -> 'Well supported' (emerald), 'partial' -> 'Partly supported' (blue/info), and 'insufficient' -> 'Not enough evidence' (amber/warning), with explanatory guidance tooltip.
+  scratch/verify-f7.mjs - Automated unit and integration test suite verifying preferences defaults, payload schema validation, storage key generation, AI example callout detection, and evidence badge mapping.
+Files modified:
+  src/constants/storageKeys.js - Added CHAT_PREFERENCES storage key and getChatPreferencesStorageKey(courseId) helper.
+  src/features/ai-assistant/constants.js - Added CHAT_DEPTHS, CHAT_DEPTH_OPTIONS, EVIDENCE_STRENGTH, DEFAULT_CHAT_PREFERENCES, and AI_EXAMPLE_LABEL.
+  src/features/ai-assistant/schemas.js - Added chatPayloadSchema validating question (3–4000 chars), depth, simplify, and include_examples.
+  src/features/ai-assistant/services/chat.service.js - Updated sendMessage to forward depth, simplify, and include_examples to POST /courses/:id/ai/chat.
+  src/features/ai-assistant/hooks/useSendMessage.js - Updated mutation function signature to accept and forward depth, simplify, and include_examples.
+  src/features/ai-assistant/hooks/useChatSession.js - Updated sendMessage to pass active preferences; stored assistant response metadata (depth, simplified, include_examples, evidence_strength, insufficient_evidence, contains_ai_examples, ai_examples, rating); added rateMessage(messageId, rating) handler for session feedback.
+  src/features/ai-assistant/utils/formatChatMessage.jsx - Added parsing of AI-generated example callout segments into distinct styled callout cards labelled "Example added by CourseMind AI (not from your course material)", and added blockquote parsing.
+  src/features/ai-assistant/components/ChatMessage.jsx - Integrated EvidenceBadge in response header; added dedicated "Not enough course material" card when insufficient_evidence is true with direct "Go to Documents" link; added copy button and interactive thumbs up / thumbs down evidence rating controls.
+  src/features/ai-assistant/components/ChatMessageList.jsx - Forwarded courseId and onRate handler to ChatMessage components.
+  src/features/ai-assistant/components/ChatComposer.jsx - Embedded ChatOptionsBar above the message input dock; wired preference change handlers and active course code.
+  src/features/ai-assistant/pages/AIChatPage.jsx - Managed course-scoped preferences state with localStorage persistence; retrieved active course code via useCourse; wired preferences to composer and sendMessage.
+  src/styles/_chat.scss - Added styling for .chat-options-bar and .chat-ai-example-callout.
+  docs/04-stage-map.md - Marked Stage F7 done ([x]).
+  docs/08-implementation-roadmap.md - Marked Stage F7 as [COMPLETED].
+What works:
+  - Answer Depth preferences: students can choose between 'Short', 'Detailed' (default), and 'Step by step' via segmented buttons.
+  - Simplify toggle: when enabled, sends simplify: true to request first-year student accessible explanations.
+  - Include examples toggle: when enabled, sends include_examples: true to request grounded or clearly labelled model-written examples.
+  - Preferences persistence: preferences are automatically persisted in localStorage under 'coursemind.chat.preferences.[courseId]', displaying a subtle "Preferences saved for [CourseCode]" confirmation indicator.
+  - Evidence rating badge: displayed on all assistant responses (Well supported / Partly supported / Not enough evidence) with a helpful tooltip ("A guide based on how closely your material matches. It is not an absolute fact check.").
+  - AI Example callout: model-written examples are formatted into distinct callout cards labelled "Example added by CourseMind AI (not from your course material)", or flagged via badge if raw text.
+  - Dedicated Insufficient Evidence card: when insufficient_evidence is true, displays "Not enough course material" card with a direct button to the Documents tab and omits empty source references.
+  - Thumbs up / Thumbs down feedback controls: interactive positive and negative rating controls beneath assistant responses, supporting accessible labels, active toggles, and session-level feedback acknowledgment.
+Backend compatibility & limitations:
+  - Backend request contract (POST /courses/:id/ai/chat) supports question, session_id, depth ('short' | 'detailed' | 'step_by_step'), simplify (boolean), and include_examples (boolean) via chatSchema in ai.validation.js. All options are fully forwarded.
+  - Backend does not expose an endpoint for persisting chat message ratings. Per roadmap instructions, feedback is managed optimistically in frontend session state and clearly reported as not persisted to the remote database.
+Verification:
+  - Automated tests: scratch/verify-f7.mjs passed completely.
+  - oxlint: 0 warnings, 0 errors across all 19 files.
+  - vite build: Clean production build succeeded in 11.25s.
+  - Zero backend, database, or SQL changes.

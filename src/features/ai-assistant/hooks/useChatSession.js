@@ -30,13 +30,13 @@ function loadInitialState(courseId) {
 
 /**
  * useChatSession - Coordinates chat session state, optimistic UI updates,
- * error handling, and session persistence per course.
+ * answer preferences, evidence ratings, and session persistence per course.
  */
 export function useChatSession(courseId) {
     const initialState = loadInitialState(courseId);
     const [sessionId, setSessionId] = useState(initialState.sessionId);
     const [messages, setMessages] = useState(initialState.messages);
-    const [lastFailedQuestion, setLastFailedQuestion] = useState(null);
+    const [lastFailedData, setLastFailedData] = useState(null);
 
     const sessionIdRef = useRef(sessionId);
 
@@ -62,7 +62,7 @@ export function useChatSession(courseId) {
     const newChat = useCallback(() => {
         setSessionId(null);
         setMessages([]);
-        setLastFailedQuestion(null);
+        setLastFailedData(null);
         try {
             sessionStorage.removeItem(getStorageKey(courseId));
         } catch {
@@ -72,7 +72,7 @@ export function useChatSession(courseId) {
     }, [courseId]);
 
     const sendMessage = useCallback(
-        async (questionText) => {
+        async (questionText, options = {}) => {
             const trimmed = questionText.trim();
             if (!trimmed || isPending) return false;
 
@@ -85,12 +85,15 @@ export function useChatSession(courseId) {
             };
 
             setMessages((prev) => [...prev, userMsg]);
-            setLastFailedQuestion(null);
+            setLastFailedData(null);
 
             try {
                 const response = await sendMutation({
                     question: trimmed,
                     session_id: sessionIdRef.current,
+                    depth: options.depth,
+                    simplify: options.simplify,
+                    include_examples: options.include_examples,
                 });
 
                 const assistantMsg = {
@@ -98,8 +101,17 @@ export function useChatSession(courseId) {
                     role: 'assistant',
                     content: response.answer,
                     timestamp: new Date().toISOString(),
+                    depth: response.depth || options.depth,
+                    simplified: Boolean(response.simplified ?? options.simplify),
+                    include_examples: Boolean(response.include_examples ?? options.include_examples),
+                    evidence_strength:
+                        response.evidence_strength ||
+                        (response.insufficient_evidence ? 'insufficient' : 'strong'),
                     insufficient_evidence: Boolean(response.insufficient_evidence),
+                    contains_ai_examples: Boolean(response.contains_ai_examples),
+                    ai_examples: response.ai_examples || [],
                     sources: response.sources || [],
+                    rating: null,
                 };
 
                 if (response.session_id) {
@@ -117,6 +129,9 @@ export function useChatSession(courseId) {
                 if (status === 404) {
                     userFriendlyError =
                         'The AI chat service is not available on this server or the course session was not found.';
+                } else if (status === 429) {
+                    userFriendlyError =
+                        'Daily AI query limit reached. Your token quota will reset at 00:00 UTC.';
                 } else if (status === 503 || code === 'SERVICE_UNAVAILABLE') {
                     userFriendlyError =
                         'The AI assistant is temporarily busy or unreachable. Your question was saved — please retry.';
@@ -127,7 +142,7 @@ export function useChatSession(courseId) {
                     userFriendlyError = getErrorMessage(err, userFriendlyError);
                 }
 
-                setLastFailedQuestion(trimmed);
+                setLastFailedData({ question: trimmed, options });
 
                 const errorMsg = {
                     id: `err-${Date.now()}`,
@@ -148,9 +163,21 @@ export function useChatSession(courseId) {
     );
 
     const retryLastMessage = useCallback(() => {
-        if (!lastFailedQuestion) return;
-        sendMessage(lastFailedQuestion);
-    }, [lastFailedQuestion, sendMessage]);
+        if (!lastFailedData) return;
+        sendMessage(lastFailedData.question, lastFailedData.options);
+    }, [lastFailedData, sendMessage]);
+
+    const rateMessage = useCallback((messageId, rating) => {
+        setMessages((prev) =>
+            prev.map((msg) => {
+                if (msg.id === messageId) {
+                    const nextRating = msg.rating === rating ? null : rating;
+                    return { ...msg, rating: nextRating };
+                }
+                return msg;
+            })
+        );
+    }, []);
 
     return {
         sessionId,
@@ -159,7 +186,8 @@ export function useChatSession(courseId) {
         sendMessage,
         newChat,
         retryLastMessage,
-        lastFailedQuestion,
+        rateMessage,
+        lastFailedQuestion: lastFailedData?.question || null,
     };
 }
 

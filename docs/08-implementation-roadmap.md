@@ -294,7 +294,7 @@ Keep the Stage 3 and 4 behaviour unchanged for items without extraction data.
 Acceptance. Counts match the list; confirming an item removes it from the needs-review filter; nothing breaks for manual-only courses.
 Split point. 6A syllabus, 6B past papers.
 Prompt: Read docs/00-rules.md and Stage F6 of docs/08-implementation-roadmap.md. Do 6A first, report, then 6B only if context remains.
-Stage F7: Chat options and evidence rating
+Stage F7: Chat options and evidence rating [COMPLETED]
 Purpose. The chat endpoint accepts answer style controls and returns an evidence rating and AI-example flags that the UI ignores.
 Endpoint. POST /courses/:id/ai/chat (Q). Body: question (3 to 4000 chars), session_id (uuid or null), depth (short, detailed default, step_by_step), simplify (boolean), include_examples (boolean). Response: session_id, message_id, answer, depth, simplified, include_examples, evidence_strength (strong, partial, insufficient), insufficient_evidence, contains_ai_examples, ai_examples, sources[] with rank, document_id, document_title, page_start, page_end, similarity, excerpt.
 Contract source (read first). app/services/rag_service.py in the AI service, to see exactly how AI-written examples are wrapped inside the answer text.

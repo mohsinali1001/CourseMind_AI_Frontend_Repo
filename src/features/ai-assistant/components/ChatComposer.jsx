@@ -1,9 +1,10 @@
 import { useRef, useEffect } from 'react';
 import { MIN_QUESTION_LENGTH, MAX_QUESTION_LENGTH } from '../constants';
+import ChatOptionsBar from './ChatOptionsBar';
 
 /**
  * ChatComposer - Polished input dock with auto-resizing textarea,
- * character count badge, keyboard shortcut hints, and animated gradient send trigger.
+ * integrated ChatOptionsBar, character count badge, keyboard shortcut hints, and animated gradient send trigger.
  */
 export default function ChatComposer({
     value = '',
@@ -11,6 +12,9 @@ export default function ChatComposer({
     onSend,
     isPending = false,
     hasReadyDocs = true,
+    preferences,
+    onPreferenceChange,
+    courseCode = '',
 }) {
     const textareaRef = useRef(null);
 
@@ -50,6 +54,16 @@ export default function ChatComposer({
 
     return (
         <div className="chat-composer-container">
+            {/* Options Bar above message input */}
+            {preferences && onPreferenceChange && (
+                <ChatOptionsBar
+                    preferences={preferences}
+                    onPreferenceChange={onPreferenceChange}
+                    courseCode={courseCode}
+                    disabled={!hasReadyDocs || isPending}
+                />
+            )}
+
             <form onSubmit={handleSubmit} noValidate>
                 <div className="chat-input-box d-flex align-items-end gap-2">
                     {/* Multiline auto-resizing textarea */}

@@ -2,7 +2,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { documentService } from '../services/document.service';
 import { documentKeys } from './documentKeys';
+import { syllabusKeys } from '@/features/syllabus/hooks/syllabusKeys';
+import { pastPaperKeys } from '@/features/past-papers/hooks/pastPaperKeys';
 import { getErrorMessage, getErrorStatus } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 const isCanceled = (error) => error?.code === 'ERR_CANCELED';
 
@@ -41,6 +44,44 @@ export function useRetryDocument(courseId) {
                 queryClient.invalidateQueries({ queryKey: documentKeys.course(courseId) });
             }
             toast.error(getErrorMessage(error, 'Could not retry this document.'));
+        },
+    });
+}
+
+/**
+ * Re-run AI extraction on an eligible document (syllabus or past_paper in 'ready' status).
+ * On success, invalidates course-scoped topics, prerequisites, past questions, and documents.
+ */
+export function useRetryExtraction(courseId, options = {}) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (id) => documentService.retryExtraction(id),
+        onSuccess: (data, variables, context) => {
+            // Invalidate course-scoped queries
+            queryClient.invalidateQueries({ queryKey: documentKeys.course(courseId) });
+            queryClient.invalidateQueries({ queryKey: syllabusKeys.topics(courseId) });
+            queryClient.invalidateQueries({ queryKey: syllabusKeys.prerequisites(courseId) });
+            queryClient.invalidateQueries({ queryKey: pastPaperKeys.course(courseId) });
+
+            toast.success('Extraction job queued. Extracted items will update shortly.');
+            options.onSuccess?.(data, variables, context);
+        },
+        onError: (error, variables, context) => {
+            const status = getErrorStatus(error);
+            let message;
+            if (status === 429) {
+                message = getAiErrorMessage(error);
+            } else if (status === 409) {
+                // Show actual backend message on 409 conflict
+                message =
+                    error?.response?.data?.error?.message ||
+                    getErrorMessage(error, 'The document must finish processing before extraction can be rerun.');
+            } else {
+                message = getErrorMessage(error, 'Could not re-run extraction.');
+            }
+            toast.error(message);
+            options.onError?.(error, variables, context);
         },
     });
 }

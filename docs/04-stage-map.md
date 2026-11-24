@@ -25,7 +25,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage F2 Full profile and delete account
 - [x] Stage F3 Course hours per day
 - [x] Stage F4 Notifications bell
-- [ ] Stage F5 Extraction retry and extraction hints (not started)
+- [x] Stage F5 Extraction retry and extraction hints
 - [ ] Stage F6 AI-extracted data review experience (not started)
 - [ ] Stage F7 Chat options and evidence rating (not started)
 - [ ] Stage F8 Chat history and resume (not started)

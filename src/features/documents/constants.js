@@ -29,6 +29,26 @@ export const isActiveStatus = (status) => status === 'queued' || status === 'pro
 
 export const SCANNED_PDF_HINT = 'Scanned PDFs are not supported yet. Upload a text-based PDF.';
 
+/** Document types eligible for AI topic / question extraction */
+export const EXTRACTION_ELIGIBLE_TYPES = Object.freeze(['syllabus', 'past_paper']);
+
+/**
+ * Check if a document is eligible for extraction retry.
+ * Only documents with status === 'ready' and document_type in ['syllabus', 'past_paper'] are eligible.
+ */
+export const isExtractionEligible = (doc) =>
+    doc?.status === 'ready' && EXTRACTION_ELIGIBLE_TYPES.includes(doc?.document_type);
+
+/** Hints displayed below the document type selector in upload modal */
+export const EXTRACTION_HINTS = Object.freeze({
+    syllabus: 'After processing, CourseMind extracts topics for you to review.',
+    past_paper: 'After processing, CourseMind extracts questions for you to review.',
+});
+
+/** Confirmation dialog explanation message */
+export const EXTRACTION_RETRY_MESSAGE =
+    'Re-running extraction will replace unreviewed AI-extracted topics or questions. Manually created and reviewed items will be kept.';
+
 /** The AI worker says "No readable text found. This may be a scanned PDF." */
 export const isScannedPdfError = (message) =>
     typeof message === 'string' && /no readable text|scanned|ocr/i.test(message);

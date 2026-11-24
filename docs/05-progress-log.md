@@ -806,3 +806,36 @@ What works:
   - Strictly no mark-all-read endpoint added or called.
   - oxlint: 0 warnings, 0 errors across notifications and navbar.
   - vite build: Passed cleanly in 6.25s.
+
+
+### Stage F5 Extraction Retry and Extraction Hints   date: 2026-11-23
+Status: done
+Files created:
+  src/features/documents/components/ExtractionRetryDialog.jsx - Accessible confirmation dialog clearly communicating non-destructive sync (replacing unreviewed AI-extracted topics/questions while preserving manual and reviewed items), loading state, duplicate-submission prevention, and error feedback.
+Files modified:
+  src/features/documents/services/document.service.js - Added retryExtraction(id) calling POST /documents/:id/extraction/retry.
+  src/features/documents/hooks/useDocumentMutations.js - Added useRetryExtraction mutation hook with multi-query invalidation (documents, syllabus topics, prerequisites, past questions), 429 daily AI limit handling via getAiErrorMessage, and 409 conflict error extraction.
+  src/features/documents/components/DocumentRow.jsx - Added Re-run extraction action button restricted strictly to eligible ready syllabus/past-paper documents, and added deep-links to Syllabus and Past Papers tabs.
+  src/features/documents/components/DocumentUploadModal.jsx - Added contextual hints below the document type selector for syllabus and past-paper options; hidden for lecture material.
+  src/features/documents/constants.js - Added EXTRACTION_ELIGIBLE_TYPES, isExtractionEligible, EXTRACTION_HINTS, and EXTRACTION_RETRY_MESSAGE.
+  docs/04-stage-map.md - Marked Stage F5 done ([x]).
+  docs/08-implementation-roadmap.md - Marked Stage F5 as [COMPLETED].
+  docs/05-progress-log.md - Appended Stage F5 progress log.
+What works:
+  - Extraction retry eligibility strictly enforced: only documents with status === 'ready' and document_type in ['syllabus', 'past_paper'] show the 'Re-run' action button.
+  - Lecture material, non-ready documents (queued, processing), and failed documents never display the extraction retry action.
+  - Confirmation dialog clearly states: "Re-running extraction will replace unreviewed AI-extracted topics or questions. Manually created and reviewed items will be kept."
+  - Duplicate submission prevention: confirmation button disabled and shows spinner while request is in-flight.
+  - On successful retry: success toast is displayed, dialog closes, and course-scoped queries are invalidated without full page reload:
+    - Documents list: documentKeys.course(courseId)
+    - Syllabus topics: syllabusKeys.topics(courseId)
+    - Prerequisites: syllabusKeys.prerequisites(courseId)
+    - Past questions: pastPaperKeys.course(courseId)
+  - Error handling:
+    - HTTP 409: Shows actual backend message explaining document must finish processing before extraction can be rerun.
+    - HTTP 429: Uses getAiErrorMessage to show student-friendly daily AI request limit message.
+    - General errors: Displays user-friendly error message.
+  - Direct navigation: Ready syllabus documents display "View in Syllabus →" linking to coursePath(courseId, COURSE_TAB.SYLLABUS); ready past-paper documents display "View in Past Papers →" linking to coursePath(courseId, COURSE_TAB.PAST_PAPERS).
+  - Contextual upload hints: DocumentUploadModal displays "After processing, CourseMind extracts topics for you to review." for syllabus, and "After processing, CourseMind extracts questions for you to review." for past papers; omitted for lecture material.
+  - oxlint: 0 errors across all documents feature files.
+  - vite build: Passed cleanly in 11.32s.

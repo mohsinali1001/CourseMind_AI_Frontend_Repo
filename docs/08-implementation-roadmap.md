@@ -268,7 +268,7 @@ Use optimistic update for the unread count and roll back on error.
 States: loading skeleton, error with retry, empty (You are all caught up), list.
 Acceptance. Uploading a PDF eventually produces a notification; the badge drops after reading; deep link lands on the documents tab of the right course.
 Prompt: Read docs/00-rules.md and Stage F4 of docs/08-implementation-roadmap.md. Implement only that stage.
-Stage F5: Extraction retry and extraction hints
+### Stage F5: Extraction retry and extraction hints [COMPLETED]
 Purpose. Syllabus and past-paper documents trigger a second job that extracts topics or questions. If it fails, or the student wants it redone, they currently have no control.
 Endpoint. POST /documents/:id/extraction/retry (counts against quota). Allowed only for documents whose status is ready and type is syllabus or past_paper; otherwise 409. Re-running replaces only unreviewed AI-extracted rows. Manual and reviewed rows are never overwritten.
 Contract source (read first). The select list in src/modules/documents/document.repository.js and the documents table in the SQL schema, to see which extraction status or error columns exist. Show them if they exist; do not invent any.

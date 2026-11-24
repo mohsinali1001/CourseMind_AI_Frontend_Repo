@@ -6,7 +6,7 @@ import Modal from '@/components/ui/Modal';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useUploadDocument } from '../hooks/useDocumentMutations';
-import { DOCUMENT_TYPE_OPTIONS, MAX_UPLOAD_MB } from '../constants';
+import { DOCUMENT_TYPE_OPTIONS, EXTRACTION_HINTS, MAX_UPLOAD_MB } from '../constants';
 import {
     sanitizeUploadFields,
     titleFromFilename,
@@ -244,6 +244,12 @@ export default function DocumentUploadModal({ show, onHide, courseId, onUploaded
                             {errors.document_type && (
                                 <div className="invalid-feedback d-block text-xs mt-1">
                                     {errors.document_type.message}
+                                </div>
+                            )}
+                            {documentType && EXTRACTION_HINTS[documentType] && (
+                                <div className="text-xs text-primary mt-1.5 d-flex align-items-center gap-1.5">
+                                    <i className="bi bi-magic" aria-hidden="true" />
+                                    <span>{EXTRACTION_HINTS[documentType]}</span>
                                 </div>
                             )}
                         </div>

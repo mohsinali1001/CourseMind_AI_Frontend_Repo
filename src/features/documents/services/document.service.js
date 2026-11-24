@@ -57,6 +57,16 @@ export const documentService = {
         return unwrap(await apiClient.post(`/documents/${id}/retry`));
     },
 
+    /**
+     * Re-run extraction for a ready syllabus or past-paper document.
+     * Allowed only for documents with status === 'ready' and type in ['syllabus', 'past_paper'].
+     * Returns 202 with { document_id, job_type, status: 'queued' }.
+     * Ineligible requests return HTTP 409 (or 400).
+     */
+    async retryExtraction(id) {
+        return unwrap(await apiClient.post(`/documents/${id}/extraction/retry`));
+    },
+
     /** @returns {Promise<{ id: string }>} 409 while the document is being processed. */
     async remove(id) {
         return unwrap(await apiClient.delete(`/documents/${id}`));

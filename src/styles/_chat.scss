@@ -342,4 +342,82 @@
             transform: translateY(0);
         }
     }
+
+    // ── Two-Column Layout & Chat History Sidebar (Stage F8) ────────────────────
+    .chat-layout-container {
+        display: flex;
+        width: 100%;
+        gap: 1.25rem;
+        align-items: stretch;
+    }
+
+    .chat-history-sidebar {
+        width: 270px;
+        min-width: 270px;
+        max-width: 270px;
+        flex-shrink: 0;
+        height: calc(100vh - 280px);
+        min-height: 580px;
+        max-height: 860px;
+        display: flex;
+        flex-direction: column;
+
+        @media (max-width: 991.98px) {
+            display: none !important;
+        }
+    }
+
+    .chat-history-panel {
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 1.25rem;
+        box-shadow: 0 1px 4px rgba(17, 21, 45, 0.05);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .chat-history-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 999px;
+        }
+    }
+
+    .session-history-item {
+        border: 1px solid transparent;
+        transition: all 0.15s ease-in-out;
+
+        &:hover {
+            background-color: #f8f9fe !important;
+            border-color: #e8eaf2 !important;
+        }
+
+        &.active-session-item {
+            background-color: #f0f5ff !important;
+            border-color: rgba(0, 119, 254, 0.25) !important;
+        }
+    }
+
+    .hover-bg-subtle:hover {
+        background-color: #f8f9fe;
+    }
+}
+
+// ── Mobile Drawer Support (Offcanvas) ─────────────────────────────────────────
+.chat-history-offcanvas {
+    .offcanvas-body {
+        .chat-history-panel {
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+    }
 }

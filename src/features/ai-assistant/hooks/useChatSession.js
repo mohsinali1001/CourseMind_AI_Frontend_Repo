@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSendMessage } from './useSendMessage';
+import { chatService } from '../services/chat.service';
+import { chatKeys } from './chatKeys';
+import { normalizeStoredMessage } from '../utils/normalizeChatSources';
 import { getErrorMessage, getErrorCode } from '@/utils/getErrorMessage';
 
 const STORAGE_PREFIX = 'coursemind_chat_';
@@ -30,13 +34,16 @@ function loadInitialState(courseId) {
 
 /**
  * useChatSession - Coordinates chat session state, optimistic UI updates,
- * answer preferences, evidence ratings, and session persistence per course.
+ * session resumption & history loading, and session persistence per course.
  */
 export function useChatSession(courseId) {
+    const queryClient = useQueryClient();
     const initialState = loadInitialState(courseId);
     const [sessionId, setSessionId] = useState(initialState.sessionId);
+    const [activeSession, setActiveSession] = useState(null);
     const [messages, setMessages] = useState(initialState.messages);
     const [lastFailedData, setLastFailedData] = useState(null);
+    const [loadingSessionId, setLoadingSessionId] = useState(null);
 
     const sessionIdRef = useRef(sessionId);
 
@@ -57,10 +64,94 @@ export function useChatSession(courseId) {
         }
     }, [courseId, sessionId, messages]);
 
+    /**
+     * Resolves document title lookup map from cached TanStack queries for this course.
+     */
+    const getDocumentMap = useCallback(() => {
+        const docMap = {};
+        try {
+            const queries = queryClient.getQueriesData({ queryKey: ['documents', courseId] });
+            for (const [, data] of queries) {
+                const items = Array.isArray(data) ? data : data?.items;
+                if (Array.isArray(items)) {
+                    for (const doc of items) {
+                        if (doc?.id) {
+                            docMap[doc.id] = doc.title || doc.file_name || doc.name || 'Document';
+                        }
+                    }
+                }
+            }
+        } catch {
+            // Ignore cache read failures
+        }
+        return docMap;
+    }, [courseId, queryClient]);
+
+    /**
+     * Loads and resumes a previous chat session from backend history.
+     */
+    const loadSession = useCallback(
+        async (targetSessionId) => {
+            if (!courseId || !targetSessionId) return false;
+            if (loadingSessionId === targetSessionId) return false;
+
+            setLoadingSessionId(targetSessionId);
+            try {
+                const data = await chatService.getSession(courseId, targetSessionId);
+                const docMap = getDocumentMap();
+
+                const rawMessages = Array.isArray(data?.messages) ? data.messages : [];
+                const normalizedMessages = rawMessages
+                    .map((msg) => normalizeStoredMessage(msg, docMap))
+                    .filter(Boolean);
+
+                const sessionObj = data?.session || { id: targetSessionId, title: 'Chat Session' };
+
+                setSessionId(targetSessionId);
+                setActiveSession(sessionObj);
+                setMessages(normalizedMessages);
+                setLastFailedData(null);
+
+                try {
+                    sessionStorage.setItem(
+                        getStorageKey(courseId),
+                        JSON.stringify({ sessionId: targetSessionId, messages: normalizedMessages })
+                    );
+                } catch {
+                    // ignore
+                }
+
+                return true;
+            } catch (err) {
+                const status = err?.response?.status;
+                if (status === 404) {
+                    // Unknown or foreign session: clear selection and show toast as required
+                    if (sessionIdRef.current === targetSessionId) {
+                        setSessionId(null);
+                        setActiveSession(null);
+                        try {
+                            sessionStorage.removeItem(getStorageKey(courseId));
+                        } catch {
+                            // ignore
+                        }
+                    }
+                    toast.error('Chat session not found or does not belong to this course.');
+                } else {
+                    toast.error(getErrorMessage(err, 'Failed to load conversation history.'));
+                }
+                return false;
+            } finally {
+                setLoadingSessionId(null);
+            }
+        },
+        [courseId, loadingSessionId, getDocumentMap]
+    );
+
     const { mutateAsync: sendMutation, isPending } = useSendMessage(courseId);
 
     const newChat = useCallback(() => {
         setSessionId(null);
+        setActiveSession(null);
         setMessages([]);
         setLastFailedData(null);
         try {
@@ -88,6 +179,7 @@ export function useChatSession(courseId) {
             setLastFailedData(null);
 
             try {
+                const isFirstMessage = !sessionIdRef.current;
                 const response = await sendMutation({
                     question: trimmed,
                     session_id: sessionIdRef.current,
@@ -116,6 +208,10 @@ export function useChatSession(courseId) {
 
                 if (response.session_id) {
                     setSessionId(response.session_id);
+                    // Refresh sessions list whenever a new chat creates a session or updates
+                    if (isFirstMessage || response.session_id !== sessionIdRef.current) {
+                        queryClient.invalidateQueries({ queryKey: chatKeys.sessions(courseId) });
+                    }
                 }
 
                 setMessages((prev) => [...prev, assistantMsg]);
@@ -129,6 +225,9 @@ export function useChatSession(courseId) {
                 if (status === 404) {
                     userFriendlyError =
                         'The AI chat service is not available on this server or the course session was not found.';
+                    // If continuing an old session that was removed, clear session id
+                    setSessionId(null);
+                    setActiveSession(null);
                 } else if (status === 429) {
                     userFriendlyError =
                         'Daily AI query limit reached. Your token quota will reset at 00:00 UTC.';
@@ -159,7 +258,7 @@ export function useChatSession(courseId) {
                 return false;
             }
         },
-        [isPending, sendMutation]
+        [courseId, isPending, sendMutation, queryClient]
     );
 
     const retryLastMessage = useCallback(() => {
@@ -181,8 +280,11 @@ export function useChatSession(courseId) {
 
     return {
         sessionId,
+        activeSession,
         messages,
         isPending,
+        loadingSessionId,
+        loadSession,
         sendMessage,
         newChat,
         retryLastMessage,

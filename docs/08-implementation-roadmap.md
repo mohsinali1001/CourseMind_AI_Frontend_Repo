@@ -307,7 +307,7 @@ When insufficient_evidence is true show a dedicated card (no sources section) su
 Sources show document title and page range; collapse excerpts by default.
 Acceptance. Each option changes the request body; a question with no matching material shows the insufficient-evidence card; a 429 shows the daily-limit message.
 Prompt: Read docs/00-rules.md and Stage F7 of docs/08-implementation-roadmap.md. Implement only that stage.
-Stage F8: Chat history and resume
+Stage F8: Chat history and resume [COMPLETED]
 Purpose. Chat is currently a single session lost on refresh. The backend stores sessions and messages.
 Endpoints. GET /courses/:id/ai/chat/sessions returns up to the last 30 sessions: id, course_id, user_id, title, created_at, updated_at. GET /courses/:id/ai/chat/sessions/:sessionId returns { session, messages }. Each stored message has id, session_id, role, content, model_name, insufficient_evidence, depth_mode, evidence_strength, created_at, and sources[] with only document_id, page_number, source_rank, excerpt. An unknown or foreign session returns 404.
 Create. utils/normalizeChatSources.js (maps stored sources to the live shape: page_start and page_end both equal page_number, rank from source_rank, document_title looked up from the course documents query cache, falling back to Document), components/ChatSessionList.jsx, hooks/useChatSessions.js, hooks/useChatSessionDetail.js. Change. services/chat.service.js, hooks/chatKeys.js, pages/AIChatPage.jsx, ChatHeader.jsx.

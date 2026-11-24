@@ -5,6 +5,8 @@
 export const chatKeys = {
     all: ['chat'],
     course: (courseId) => [...chatKeys.all, 'course', courseId],
+    sessions: (courseId) => [...chatKeys.course(courseId), 'sessions'],
+    sessionDetail: (courseId, sessionId) => [...chatKeys.sessions(courseId), 'detail', sessionId],
     session: (courseId, sessionId) => [...chatKeys.course(courseId), 'session', sessionId],
 };
 

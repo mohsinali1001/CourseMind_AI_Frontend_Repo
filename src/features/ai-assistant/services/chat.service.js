@@ -3,7 +3,10 @@ import { CHAT_TIMEOUT_MS, CHAT_DEPTHS } from '../constants';
 
 /**
  * AI Assistant Chat Service
- * Proxies calls to Node backend endpoint: POST /courses/:id/ai/chat
+ * Proxies calls to Node backend endpoints:
+ *   POST /courses/:id/ai/chat
+ *   GET  /courses/:id/ai/chat/sessions
+ *   GET  /courses/:id/ai/chat/sessions/:sessionId
  */
 export const chatService = {
     /**
@@ -64,6 +67,63 @@ export const chatService = {
             timeout: CHAT_TIMEOUT_MS,
         });
 
+        return unwrap(response);
+    },
+
+    /**
+     * List recent chat sessions for a course (up to 30 sessions).
+     *
+     * @param {string} courseId - The course UUID
+     * @returns {Promise<Array<{
+     *   id: string,
+     *   course_id: string,
+     *   user_id: string,
+     *   title: string,
+     *   created_at: string,
+     *   updated_at: string
+     * }>>}
+     */
+    async listSessions(courseId) {
+        const response = await apiClient.get(`/courses/${courseId}/ai/chat/sessions`);
+        return unwrap(response);
+    },
+
+    /**
+     * Get a specific chat session with its full message history and stored sources.
+     *
+     * @param {string} courseId - The course UUID
+     * @param {string} sessionId - The chat session UUID
+     * @returns {Promise<{
+     *   session: {
+     *     id: string,
+     *     course_id: string,
+     *     user_id: string,
+     *     title: string,
+     *     created_at: string,
+     *     updated_at: string
+     *   },
+     *   messages: Array<{
+     *     id: string,
+     *     session_id: string,
+     *     user_id: string,
+     *     role: 'user' | 'assistant',
+     *     content: string,
+     *     model_name: string | null,
+     *     insufficient_evidence: boolean,
+     *     depth_mode: string | null,
+     *     evidence_strength: string | null,
+     *     created_at: string,
+     *     sources?: Array<{
+     *       document_id: string,
+     *       page_number: number,
+     *       source_rank: number,
+     *       excerpt: string
+     *     }>
+     *   }>
+     * }>}
+     */
+    async getSession(courseId, sessionId) {
+        const response = await apiClient.get(`/courses/${courseId}/ai/chat/sessions/${sessionId}`);
         return unwrap(response);
     },
 };

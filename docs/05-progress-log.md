@@ -927,3 +927,41 @@ Verification:
   - oxlint: 0 warnings, 0 errors across all 19 files.
   - vite build: Clean production build succeeded in 11.25s.
   - Zero backend, database, or SQL changes.
+
+
+---
+
+## Session: Stage F8 — Chat History and Resume
+
+Date: 2026-11-24
+Status: done
+Files created:
+  src/features/ai-assistant/utils/normalizeChatSources.js - Maps stored backend source records ({ document_id, page_number, source_rank, excerpt }) to the live chat response shape ({ rank, document_id, document_title, page_start, page_end, similarity, excerpt }) with document title lookup from the TanStack query cache and fallback to 'Document'. Also exports normalizeStoredMessage.
+  src/features/ai-assistant/hooks/useChatSessions.js - Query hook fetching up to 30 recent chat sessions for the active course via GET /courses/:id/ai/chat/sessions with automatic caching.
+  src/features/ai-assistant/hooks/useChatSessionDetail.js - Query hook fetching single session details and stored messages via GET /courses/:id/ai/chat/sessions/:sessionId.
+  src/features/ai-assistant/components/ChatSessionItem.jsx - Individual session card component displaying title, human-readable date formatting ("Today, 10:42 AM", "Yesterday, 3:15 PM", "Oct 21"), evidence strength indicators (Well supported, Partly supported, Limited evidence), and active highlight matching Google Stitch reference.
+  src/features/ai-assistant/components/ChatSessionList.jsx - Responsive sidebar/drawer component rendering chat history with session count badge, "+ New Chat" button, loading skeleton placeholders, empty state ("No previous conversations yet"), error state with retry button, and footer note ("Last 30 days of study sessions").
+  scratch/verify-f8.mjs - Automated unit and integration test suite verifying query keys factory, stored source normalization, stored message normalization, endpoint signatures in chatService, and file existence.
+Files modified:
+  src/features/ai-assistant/hooks/chatKeys.js - Added .sessions(courseId) and .sessionDetail(courseId, sessionId) query key generators scoped strictly to course.
+  src/features/ai-assistant/services/chat.service.js - Added listSessions(courseId) and getSession(courseId, sessionId) calling backend endpoints GET /courses/:id/ai/chat/sessions and GET /courses/:id/ai/chat/sessions/:sessionId.
+  src/features/ai-assistant/hooks/useChatSession.js - Integrated loadSession(sessionId) with source normalization from document cache; handled 404 session errors by clearing selection and displaying toast; invalidated sessions query cache upon new session creation to auto-refresh history list; updated newChat to clear session and messages while preserving preferences.
+  src/features/ai-assistant/components/ChatHeader.jsx - Added History toggle button with session count badge, active session title badge, and Clear / New Chat button.
+  src/features/ai-assistant/pages/AIChatPage.jsx - Implemented two-column responsive workspace with desktop sticky ChatSessionList sidebar, mobile Offcanvas drawer, and seamless session resume handling.
+  src/styles/_chat.scss - Added styles for .chat-layout-container, .chat-history-sidebar, .chat-history-panel, .chat-history-scroll, .session-history-item, and .chat-history-offcanvas.
+  docs/04-stage-map.md - Marked Stage F8 done ([x]).
+  docs/08-implementation-roadmap.md - Marked Stage F8 as [COMPLETED].
+What works:
+  - Session list: queries GET /courses/:id/ai/chat/sessions and lists up to 30 past sessions scoped strictly to the current course.
+  - Session resumption: clicking a session calls GET /courses/:id/ai/chat/sessions/:sessionId, maps messages and normalizes sources via normalizeChatSources, sets sessionId, and restores conversation context in the message scroll area.
+  - Conversation continuation: continuing a resumed session sends session_id with the question to POST /courses/:id/ai/chat, maintaining conversation context.
+  - Auto-refresh on new session: sending a question without an existing session creates a new session in the backend; the returned session_id is saved and the sessions list query cache is automatically invalidated.
+  - New Chat action: "+ New Chat" button resets active sessionId and messages, creates clean slate without deleting past sessions, and preserves student's F7 preferences in localStorage.
+  - Source normalization: stored backend sources without page_start/page_end/rank/document_title are normalized to match live shape, resolving document titles from cached course documents or falling back to 'Document'.
+  - 404 error handling: if a requested session is deleted or foreign, selection is cleared, error toast is displayed, and previous message history is preserved.
+  - Responsive design: Desktop side panel (270px) and Mobile offcanvas drawer matching Google Stitch layout reference.
+Verification:
+  - Automated tests: scratch/verify-f8.mjs and frontend/scratch/verify-f8.mjs passed 100%.
+  - oxlint: 0 warnings, 0 errors across all 23 files in src/features/ai-assistant.
+  - vite build: Clean production build succeeded in 7.61s.
+  - Zero backend, database, or SQL changes.

@@ -1,9 +1,18 @@
 import { useState } from 'react';
-import { DIFFICULTY_BADGES, DIFFICULTY_LABELS } from '../constants';
+import {
+    DIFFICULTY_BADGES,
+    DIFFICULTY_LABELS,
+    QUESTION_TYPES,
+    QUESTION_TYPE_BADGES,
+    QUESTION_TYPE_ICONS,
+    QUESTION_TYPE_SHORT_LABELS,
+} from '../constants';
 import Button from '@/components/ui/Button';
 
 /**
- * PracticeQuestionCard - Spacious, elevated card representing an MCQ in the question bank.
+ * PracticeQuestionCard - Elevated card representing a practice question in the question bank.
+ * Displays question format badge (MCQ, True/False, Short Answer, Long Answer), difficulty,
+ * topic name, and options preview (for objective formats) without revealing answers.
  */
 export default function PracticeQuestionCard({
     question,
@@ -20,6 +29,15 @@ export default function PracticeQuestionCard({
     const difficultyLabel =
         DIFFICULTY_LABELS[question.difficulty] || question.difficulty || 'Medium';
 
+    const questionType = question.question_type || QUESTION_TYPES.MCQ;
+    const formatLabel = QUESTION_TYPE_SHORT_LABELS[questionType] || 'MCQ';
+    const formatBadgeClass = QUESTION_TYPE_BADGES[questionType] || 'badge-soft-primary';
+    const formatIcon = QUESTION_TYPE_ICONS[questionType] || 'bi-ui-radios';
+
+    const isWritten =
+        questionType === QUESTION_TYPES.SHORT_ANSWER ||
+        questionType === QUESTION_TYPES.LONG_ANSWER;
+
     const options = Array.isArray(question.options) ? question.options : [];
 
     return (
@@ -31,7 +49,7 @@ export default function PracticeQuestionCard({
             }`}
         >
             <div className="d-flex align-items-start gap-3">
-                {/* 1. Selection Checkbox Column (zero negative margins) */}
+                {/* 1. Selection Checkbox Column */}
                 <div className="pt-1 flex-shrink-0">
                     <div className="form-check m-0 p-0 d-flex align-items-center justify-content-center">
                         <input
@@ -54,22 +72,42 @@ export default function PracticeQuestionCard({
                             <span className="badge bg-light text-dark border border-light-subtle fw-bold text-2xs px-2.5 py-1 rounded-pill">
                                 Q{index + 1}
                             </span>
+
+                            {/* Format Badge (Stage F9) */}
+                            <span
+                                className={`badge ${formatBadgeClass} rounded-pill text-2xs fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1`}
+                            >
+                                <i className={`bi ${formatIcon}`} aria-hidden="true" />
+                                <span>{formatLabel}</span>
+                            </span>
+
+                            {/* Difficulty Badge */}
                             <span className={`badge ${difficultyBadgeClass} rounded-pill text-2xs fw-semibold px-2.5 py-1`}>
                                 {difficultyLabel}
                             </span>
+
+                            {/* Topic Name */}
                             {topicName && (
                                 <span
                                     className="badge badge-soft-primary rounded-pill text-2xs fw-medium px-2.5 py-1 text-truncate d-inline-flex align-items-center gap-1.5"
-                                    style={{ maxWidth: 300 }}
+                                    style={{ maxWidth: 260 }}
                                     title={topicName}
                                 >
                                     <i className="bi bi-folder2-open text-primary" aria-hidden="true" />
                                     <span>{topicName}</span>
                                 </span>
                             )}
-                            <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2 py-1">
-                                {options.length} options
-                            </span>
+
+                            {/* Options or Written indicator */}
+                            {isWritten ? (
+                                <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2 py-1">
+                                    {question.max_marks ? `Max ${question.max_marks} marks` : 'Written rubric'}
+                                </span>
+                            ) : (
+                                <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2 py-1">
+                                    {options.length} {questionType === QUESTION_TYPES.TRUE_FALSE ? 'statements' : 'options'}
+                                </span>
+                            )}
                         </div>
 
                         {/* Quick Solo Practice Action */}
@@ -79,7 +117,7 @@ export default function PracticeQuestionCard({
                                 size="sm"
                                 className="text-2xs px-3 py-1.5 border border-light-subtle shadow-2xs text-primary hover-bg-primary hover-text-white d-inline-flex align-items-center gap-1.5 rounded-2"
                                 onClick={() => onQuickPractice?.(question.id)}
-                                title="Practise this question solo in a quick 1-question session"
+                                title="Practise this question in a quick solo session"
                             >
                                 <i className="bi bi-lightning-charge-fill" aria-hidden="true" />
                                 <span>Practise Now</span>
@@ -92,45 +130,47 @@ export default function PracticeQuestionCard({
                         {question.question_text}
                     </h3>
 
-                    {/* Options Preview Bar */}
-                    <div className="d-flex align-items-center justify-content-between pt-0.5">
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-light border border-light-subtle text-secondary text-2xs px-3 py-1.5 rounded-pill d-inline-flex align-items-center gap-2 hover-text-primary transition-all"
-                            onClick={() => setShowOptions((prev) => !prev)}
-                        >
-                            <i className="bi bi-list-check text-primary" aria-hidden="true" />
-                            <span>
-                                {showOptions ? 'Hide options preview' : `Preview ${options.length} options`}
-                            </span>
-                            <i
-                                className={`bi bi-chevron-${showOptions ? 'up' : 'down'} text-muted`}
-                                style={{ fontSize: '0.65rem' }}
-                                aria-hidden="true"
-                            />
-                        </button>
-                    </div>
+                    {/* Options Preview Bar for Objective Formats */}
+                    {!isWritten && options.length > 0 && (
+                        <div className="d-flex align-items-center justify-content-between pt-0.5">
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-light border border-light-subtle text-secondary text-2xs px-3 py-1.5 rounded-pill d-inline-flex align-items-center gap-2 hover-text-primary transition-all"
+                                onClick={() => setShowOptions((prev) => !prev)}
+                                aria-expanded={showOptions}
+                                aria-controls={`options-preview-${question.id}`}
+                            >
+                                <i className={`bi bi-${showOptions ? 'eye-slash' : 'eye'}`} aria-hidden="true" />
+                                <span>
+                                    {showOptions
+                                        ? 'Hide options'
+                                        : `Preview ${options.length} options`}
+                                </span>
+                            </button>
+                        </div>
+                    )}
 
-                    {/* Expandable Options Preview Grid */}
-                    {showOptions && (
-                        <div className="mt-3.5 pt-3 border-top border-light-subtle">
-                            <div className="row g-2.5">
-                                {options.map((opt, optIndex) => {
-                                    const letter = String.fromCharCode(65 + optIndex);
-                                    return (
-                                        <div key={opt.id || optIndex} className="col-12 col-md-6">
-                                            <div className="d-flex align-items-center gap-2.5 p-2.5 px-3 rounded-3 bg-light border border-light-subtle text-xs text-dark">
-                                                <span
-                                                    className="badge bg-white border border-light-subtle text-dark fw-bold text-2xs rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-2xs"
-                                                    style={{ width: 24, height: 24 }}
-                                                >
-                                                    {letter}
-                                                </span>
-                                                <span className="text-break fw-medium">{opt.option_text}</span>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                    {/* Collapsible Options Preview (Answers Hidden) */}
+                    {!isWritten && showOptions && options.length > 0 && (
+                        <div
+                            id={`options-preview-${question.id}`}
+                            className="mt-3 p-3 rounded-3 bg-light border border-light-subtle"
+                        >
+                            <p className="text-2xs text-muted fw-bold mb-2 text-uppercase tracking-wider">
+                                Answer Options (Answers hidden during bank preview)
+                            </p>
+                            <div className="d-flex flex-column gap-1.5">
+                                {options.map((opt, optIdx) => (
+                                    <div
+                                        key={opt.id || optIdx}
+                                        className="d-flex align-items-center gap-2 text-xs text-dark p-2 rounded-2 bg-white border border-light-subtle"
+                                    >
+                                        <span className="badge bg-light text-secondary border border-light-subtle rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 22, height: 22 }}>
+                                            {String.fromCharCode(65 + optIdx)}
+                                        </span>
+                                        <span className="text-break">{opt.option_text}</span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     )}

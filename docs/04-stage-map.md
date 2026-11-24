@@ -29,7 +29,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage F6 AI-extracted data review experience
 - [x] Stage F7 Chat options and evidence rating
 - [x] Stage F8 Chat history and resume
-- [ ] Stage F9 Format-aware practice (true/false, short answer, long answer) (not started)
+- [x] Stage F9 Format-aware practice (true/false, short answer, long answer)
 - [ ] Stage F10 Past-paper practice and branch practice (not started)
 - [ ] Stage F11 Practice feedback, session report, attempt history and mistake review (not started)
 - [ ] Stage F12 Study plan upgrades and activity timeline (not started)

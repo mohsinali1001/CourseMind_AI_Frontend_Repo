@@ -2,10 +2,18 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import { COURSE_TAB, coursePath } from '@/constants/routes';
-import { DIFFICULTY_BADGES, DIFFICULTY_LABELS } from '../constants';
+import {
+    DIFFICULTY_BADGES,
+    DIFFICULTY_LABELS,
+    QUESTION_TYPES,
+    QUESTION_TYPE_BADGES,
+    QUESTION_TYPE_SHORT_LABELS,
+} from '../constants';
 
 /**
  * PracticeSessionResults - Score breakdown, performance metrics, and detailed review.
+ * Reports graded accuracy separately from the count of answers pending self-review,
+ * and presents format badges for all question types.
  */
 export default function PracticeSessionResults({
     courseId,
@@ -17,26 +25,43 @@ export default function PracticeSessionResults({
     const questions = session?.questions || [];
     const totalQuestions = questions.length;
 
-    const { correctCount, totalAnswered, totalTimeSeconds, avgTimeSeconds, accuracyPercent } =
-        useMemo(() => {
-            const attemptList = Object.values(attempts);
-            const answered = attemptList.length;
-            const correct = attemptList.filter((a) => a.is_correct).length;
-            const totalTime = attemptList.reduce(
-                (sum, a) => sum + (a.timeSpentSeconds || 0),
-                0
-            );
-            const avgTime = answered > 0 ? Math.round(totalTime / answered) : 0;
-            const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+    const {
+        correctCount,
+        gradedCount,
+        pendingReviewCount,
+        totalAnswered,
+        totalTimeSeconds,
+        avgTimeSeconds,
+        accuracyPercent,
+    } = useMemo(() => {
+        const attemptList = Object.values(attempts);
+        const answered = attemptList.length;
 
-            return {
-                correctCount: correct,
-                totalAnswered: answered,
-                totalTimeSeconds: totalTime,
-                avgTimeSeconds: avgTime,
-                accuracyPercent: accuracy,
-            };
-        }, [attempts]);
+        const graded = attemptList.filter(
+            (a) => a.is_correct !== null && a.is_correct !== undefined
+        );
+        const correct = graded.filter((a) => a.is_correct).length;
+        const pending = attemptList.filter(
+            (a) => a.grading_status === 'pending_review' || a.is_correct == null
+        ).length;
+
+        const totalTime = attemptList.reduce(
+            (sum, a) => sum + (a.timeSpentSeconds || 0),
+            0
+        );
+        const avgTime = answered > 0 ? Math.round(totalTime / answered) : 0;
+        const accuracy = graded.length > 0 ? Math.round((correct / graded.length) * 100) : null;
+
+        return {
+            correctCount: correct,
+            gradedCount: graded.length,
+            pendingReviewCount: pending,
+            totalAnswered: answered,
+            totalTimeSeconds: totalTime,
+            avgTimeSeconds: avgTime,
+            accuracyPercent: accuracy,
+        };
+    }, [attempts]);
 
     const formatDuration = (seconds) => {
         if (!seconds || seconds <= 0) return '0s';
@@ -47,25 +72,27 @@ export default function PracticeSessionResults({
     };
 
     let performanceBadge = 'badge-soft-success';
-    let performanceTitle = 'Mastery Demonstrated! 🌟';
+    let performanceTitle = 'Practice Session Completed! 🌟';
     let performanceSubtitle =
-        'Excellent understanding of the tested concepts. Your accuracy and attempts have been recorded.';
+        'Your attempts have been recorded. Review your performance breakdown and compare written answers against academic benchmarks below.';
 
-    if (accuracyPercent < 50) {
-        performanceBadge = 'badge-soft-danger';
-        performanceTitle = 'More Practice Recommended 📚';
-        performanceSubtitle =
-            'Some key concepts need revision. Check the verified explanations below and review your course notes.';
-    } else if (accuracyPercent < 75) {
-        performanceBadge = 'badge-soft-warning';
-        performanceTitle = 'Good Effort! ⚡';
-        performanceSubtitle =
-            'Solid foundation, but a few questions tripped you up. Review the explanations to strengthen weak points.';
+    if (accuracyPercent !== null) {
+        if (accuracyPercent < 50) {
+            performanceBadge = 'badge-soft-danger';
+            performanceTitle = 'More Practice Recommended 📚';
+            performanceSubtitle =
+                'Some tested concepts need revision. Check the verified explanations below and review your course notes.';
+        } else if (accuracyPercent < 75) {
+            performanceBadge = 'badge-soft-warning';
+            performanceTitle = 'Good Effort! ⚡';
+            performanceSubtitle =
+                'Solid foundation, but a few questions tripped you up. Review the explanations to strengthen weak points.';
+        }
     }
 
     return (
-        <div className="practice-results mx-auto" style={{ maxWidth: 900 }}>
-            {/* 1. Celebration Performance Card */}
+        <div className="practice-results mx-auto" style={{ maxWidth: 960 }}>
+            {/* 1. Header Performance Card */}
             <div className="card border border-light-subtle rounded-4 p-4 p-md-5 bg-white text-center mb-4 shadow-sm practice-results-card position-relative overflow-hidden">
                 <div
                     className="badge-soft-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
@@ -74,10 +101,18 @@ export default function PracticeSessionResults({
                     <i className="bi bi-trophy-fill fs-2 text-primary" aria-hidden="true" />
                 </div>
 
-                <div className="d-flex align-items-center justify-content-center gap-2 mb-2">
-                    <span className={`badge ${performanceBadge} rounded-pill text-xs fw-bold px-3 py-1 shadow-2xs`}>
-                        {accuracyPercent}% Accuracy
-                    </span>
+                <div className="d-flex align-items-center justify-content-center gap-2 mb-2 flex-wrap">
+                    {accuracyPercent !== null && (
+                        <span className={`badge ${performanceBadge} rounded-pill text-xs fw-bold px-3 py-1 shadow-2xs`}>
+                            {accuracyPercent}% Graded Accuracy
+                        </span>
+                    )}
+
+                    {pendingReviewCount > 0 && (
+                        <span className="badge badge-soft-warning rounded-pill text-xs fw-bold px-3 py-1 shadow-2xs border border-warning-subtle">
+                            {pendingReviewCount} Written {pendingReviewCount === 1 ? 'Answer' : 'Answers'} Awaiting Self-Review
+                        </span>
+                    )}
                 </div>
 
                 <h2 className="h4 fw-bold text-dark mb-1">{performanceTitle}</h2>
@@ -85,176 +120,190 @@ export default function PracticeSessionResults({
                     {performanceSubtitle}
                 </p>
 
-                {/* 4 Summary Stat Tiles */}
+                {/* Stat Tiles */}
                 <div className="row g-2.5">
                     <div className="col-6 col-md-3">
                         <div className="p-3 rounded-3 bg-light border border-light-subtle text-center">
                             <span className="text-secondary text-2xs text-uppercase fw-bold d-block mb-1">
-                                Score
+                                Graded Score
                             </span>
                             <span className="fs-4 fw-bold text-dark">
-                                {correctCount} / {totalQuestions}
+                                {correctCount} / {gradedCount}
                             </span>
                         </div>
                     </div>
+
                     <div className="col-6 col-md-3">
                         <div className="p-3 rounded-3 bg-light border border-light-subtle text-center">
                             <span className="text-secondary text-2xs text-uppercase fw-bold d-block mb-1">
-                                Accuracy
+                                Pending Review
                             </span>
-                            <span className="fs-4 fw-bold text-dark">{accuracyPercent}%</span>
+                            <span className="fs-4 fw-bold text-dark">
+                                {pendingReviewCount}
+                            </span>
                         </div>
                     </div>
+
+                    <div className="col-6 col-md-3">
+                        <div className="p-3 rounded-3 bg-light border border-light-subtle text-center">
+                            <span className="text-secondary text-2xs text-uppercase fw-bold d-block mb-1">
+                                Total Answered
+                            </span>
+                            <span className="fs-4 fw-bold text-dark">
+                                {totalAnswered} / {totalQuestions}
+                            </span>
+                        </div>
+                    </div>
+
                     <div className="col-6 col-md-3">
                         <div className="p-3 rounded-3 bg-light border border-light-subtle text-center">
                             <span className="text-secondary text-2xs text-uppercase fw-bold d-block mb-1">
                                 Total Time
                             </span>
-                            <span className="fs-4 fw-bold text-dark font-monospace">
+                            <span className="fs-4 fw-bold text-dark">
                                 {formatDuration(totalTimeSeconds)}
                             </span>
                         </div>
                     </div>
-                    <div className="col-6 col-md-3">
-                        <div className="p-3 rounded-3 bg-light border border-light-subtle text-center">
-                            <span className="text-secondary text-2xs text-uppercase fw-bold d-block mb-1">
-                                Avg. Pace
-                            </span>
-                            <span className="fs-4 fw-bold text-dark font-monospace">
-                                {avgTimeSeconds}s
-                            </span>
-                        </div>
-                    </div>
+                </div>
+
+                {/* Primary Actions */}
+                <div className="d-flex align-items-center justify-content-center gap-2.5 mt-4 pt-2">
+                    <Button
+                        variant="white"
+                        size="sm"
+                        className="text-xs px-3.5 py-2 border shadow-2xs d-inline-flex align-items-center gap-1.5"
+                        onClick={onExit}
+                    >
+                        <i className="bi bi-grid-fill text-primary" aria-hidden="true" />
+                        <span>Return to Question Bank</span>
+                    </Button>
+
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        className="text-xs px-4 py-2 shadow-2xs d-inline-flex align-items-center gap-1.5"
+                        onClick={onRestart}
+                    >
+                        <i className="bi bi-arrow-repeat" aria-hidden="true" />
+                        <span>Retake Session</span>
+                    </Button>
                 </div>
             </div>
 
-            {/* 2. Stage 5 Topic Insights Sync Notice */}
-            <div className="alert alert-info py-3 px-3.5 rounded-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 bg-primary bg-opacity-10 border-primary border-opacity-25 shadow-2xs">
-                <div className="d-flex align-items-start gap-2.5">
-                    <i className="bi bi-graph-up-arrow text-primary fs-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <div>
-                        <strong className="text-dark text-xs d-block mb-0.5">
-                            Stage 5 Topic Insights Updated Automatically
-                        </strong>
-                        <p className="text-secondary text-2xs mb-0">
-                            Your practice attempts and accuracy have been recorded in the database.
-                            Check your syllabus analytics to track mastery changes and exam countdowns.
-                        </p>
-                    </div>
-                </div>
-                <Link
-                    to={coursePath(courseId, COURSE_TAB.INSIGHTS)}
-                    className="btn btn-sm btn-white border border-primary border-opacity-25 text-primary text-xs px-3 py-1.5 shadow-2xs text-nowrap d-inline-flex align-items-center gap-1.5"
-                >
-                    <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
-                    <span>View Topic Insights</span>
-                </Link>
-            </div>
-
-            {/* 3. Detailed Question Breakdown */}
-            <div className="card border border-light-subtle shadow-sm rounded-4 p-4 bg-white mb-4">
-                <div className="d-flex align-items-center justify-content-between mb-3.5 pb-2.5 border-bottom border-light-subtle">
-                    <h3 className="h6 fw-bold text-dark mb-0">
-                        Detailed Question Review ({totalAnswered} of {totalQuestions})
-                    </h3>
-                    <span className="text-secondary text-2xs">
-                        Review correct answers and verified explanations
-                    </span>
+            {/* 2. Detailed Question-by-Question Review */}
+            <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                <div className="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-light-subtle">
+                    <h3 className="fs-6 fw-bold text-dark mb-0">Question-by-Question Review</h3>
+                    <span className="text-xs text-secondary">{totalQuestions} questions reviewed</span>
                 </div>
 
                 <div className="d-flex flex-column gap-3.5">
-                    {questions.map((question, qIdx) => {
-                        const attempt = attempts[question.id];
-                        const isCorrect = attempt?.is_correct;
-                        const difficultyBadgeClass =
-                            DIFFICULTY_BADGES[question.difficulty] || 'badge-soft-secondary';
-                        const difficultyLabel =
-                            DIFFICULTY_LABELS[question.difficulty] || question.difficulty;
+                    {questions.map((q, idx) => {
+                        const attempt = attempts[q.id];
+                        const questionType = q.question_type || QUESTION_TYPES.MCQ;
+                        const isWritten =
+                            questionType === QUESTION_TYPES.SHORT_ANSWER ||
+                            questionType === QUESTION_TYPES.LONG_ANSWER;
+
+                        const formatLabel = QUESTION_TYPE_SHORT_LABELS[questionType] || 'MCQ';
+                        const formatBadge = QUESTION_TYPE_BADGES[questionType] || 'badge-soft-primary';
+                        const diffBadge = DIFFICULTY_BADGES[q.difficulty] || 'badge-soft-secondary';
+                        const diffLabel = DIFFICULTY_LABELS[q.difficulty] || q.difficulty;
+
+                        const isPending =
+                            attempt?.grading_status === 'pending_review' || attempt?.is_correct == null;
+                        const isCorrect = attempt?.is_correct === true;
 
                         return (
                             <div
-                                key={question.id || qIdx}
-                                className={`p-3.5 rounded-3 border transition-all ${
-                                    isCorrect
-                                        ? 'border-success border-opacity-25 bg-success bg-opacity-10'
-                                        : 'border-danger border-opacity-25 bg-danger bg-opacity-10'
-                                }`}
+                                key={q.id || idx}
+                                className={`card rounded-3 p-3.5 border transition-all ${isPending
+                                    ? 'border-warning-subtle bg-white'
+                                    : isCorrect
+                                        ? 'border-success-subtle bg-white'
+                                        : 'border-danger-subtle bg-white'
+                                    }`}
                             >
-                                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                    <div className="d-flex align-items-center gap-2">
-                                        <span className="badge bg-white border text-dark fw-bold text-2xs px-2 py-0.5 rounded-pill">
-                                            Q{qIdx + 1}
+                                {/* Item Header */}
+                                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2.5">
+                                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                                        <span className="badge bg-light text-dark border border-light-subtle fw-bold text-2xs px-2.5 py-1 rounded-pill">
+                                            Q{idx + 1}
                                         </span>
-                                        <span className={`badge ${difficultyBadgeClass} rounded-pill text-2xs px-2.5 py-0.5`}>
-                                            {difficultyLabel}
+
+                                        <span className={`badge ${formatBadge} rounded-pill text-2xs fw-semibold px-2 py-0.5`}>
+                                            {formatLabel}
                                         </span>
-                                        {attempt?.timeSpentSeconds && (
-                                            <span className="text-secondary text-2xs font-monospace">
-                                                <i className="bi bi-stopwatch me-1" aria-hidden="true" />
-                                                {attempt.timeSpentSeconds}s
+
+                                        <span className={`badge ${diffBadge} rounded-pill text-2xs fw-semibold px-2 py-0.5`}>
+                                            {diffLabel}
+                                        </span>
+
+                                        {q.max_marks != null && (
+                                            <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2 py-0.5">
+                                                Max {q.max_marks} Marks
                                             </span>
                                         )}
                                     </div>
 
+                                    {/* Evaluation Status Badge */}
                                     <div>
-                                        {isCorrect ? (
-                                            <span className="badge badge-soft-success rounded-pill text-2xs fw-bold px-2.5 py-1 d-inline-flex align-items-center gap-1">
-                                                <i className="bi bi-check-circle-fill" aria-hidden="true" />
-                                                <span>Correct (+1)</span>
+                                        {isPending ? (
+                                            <span className="badge badge-soft-warning rounded-pill text-2xs fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1 border border-warning-subtle">
+                                                <i className="bi bi-clock-history text-warning-emphasis" aria-hidden="true" />
+                                                <span>Awaiting Self-Review</span>
+                                            </span>
+                                        ) : isCorrect ? (
+                                            <span className="badge badge-soft-success rounded-pill text-2xs fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1 border border-success-subtle">
+                                                <i className="bi bi-check-circle-fill text-success" aria-hidden="true" />
+                                                <span>Correct</span>
                                             </span>
                                         ) : (
-                                            <span className="badge badge-soft-danger rounded-pill text-2xs fw-bold px-2.5 py-1 d-inline-flex align-items-center gap-1">
-                                                <i className="bi bi-x-circle-fill" aria-hidden="true" />
+                                            <span className="badge badge-soft-danger rounded-pill text-2xs fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1 border border-danger-subtle">
+                                                <i className="bi bi-x-circle-fill text-danger" aria-hidden="true" />
                                                 <span>Incorrect</span>
                                             </span>
                                         )}
                                     </div>
                                 </div>
 
-                                <p className="text-dark fw-semibold text-xs mb-2.5 text-break">
-                                    {question.question_text}
-                                </p>
+                                {/* Question Prompt */}
+                                <h4 className="fs-6 fw-bold text-dark mb-3 text-break lh-base">
+                                    {q.question_text}
+                                </h4>
 
-                                {/* Options Review Grid */}
-                                <div className="row g-2 mb-2.5">
-                                    {question.options?.map((opt, optIdx) => {
-                                        const letter = String.fromCharCode(65 + optIdx);
-                                        const isThisCorrect =
-                                            attempt?.correct_option?.id === opt.id;
-                                        const isThisSelected =
-                                            attempt?.chosenOptionId === opt.id;
-
-                                        let optStyle = 'bg-white border-light-subtle text-secondary';
-                                        if (isThisCorrect) {
-                                            optStyle = 'bg-success bg-opacity-25 border-success text-success-emphasis fw-semibold';
-                                        } else if (isThisSelected && !isCorrect) {
-                                            optStyle = 'bg-danger bg-opacity-25 border-danger text-danger-emphasis fw-semibold';
-                                        }
-
-                                        return (
-                                            <div key={opt.id || optIdx} className="col-12 col-md-6">
-                                                <div className={`p-2 rounded-2 border text-2xs d-flex align-items-center gap-2 ${optStyle}`}>
-                                                    <span className="fw-bold">{letter}.</span>
-                                                    <span className="flex-grow-1 text-break">{opt.option_text}</span>
-                                                    {isThisCorrect && (
-                                                        <i className="bi bi-check-circle-fill text-success" title="Correct Answer" />
-                                                    )}
-                                                    {isThisSelected && !isCorrect && (
-                                                        <i className="bi bi-x-circle-fill text-danger" title="Your Choice" />
-                                                    )}
-                                                </div>
+                                {/* Response Details */}
+                                {isWritten ? (
+                                    <div className="d-flex flex-column gap-2 text-xs">
+                                        {attempt?.writtenText && (
+                                            <div className="p-2.5 rounded-2 bg-light border border-light-subtle">
+                                                <span className="fw-bold text-dark d-block mb-1">Your Written Answer:</span>
+                                                <p className="text-secondary mb-0 text-break font-monospace" style={{ fontSize: '0.8125rem' }}>
+                                                    {attempt.writtenText}
+                                                </p>
                                             </div>
-                                        );
-                                    })}
-                                </div>
+                                        )}
 
-                                {/* Explanation */}
-                                {attempt?.explanation && (
-                                    <div className="p-2.5 rounded-2 bg-white border border-light-subtle text-2xs text-dark lh-base">
-                                        <strong className="text-secondary text-2xs text-uppercase d-block mb-1">
-                                            Verified Explanation:
-                                        </strong>
-                                        <p className="mb-0 text-break">{attempt.explanation}</p>
+                                        {(attempt?.expected_answer || q.expected_answer) && (
+                                            <div className="p-2.5 rounded-2 bg-primary bg-opacity-10 border border-primary border-opacity-20">
+                                                <span className="fw-bold text-primary d-block mb-1">Model Answer / Key Points:</span>
+                                                <p className="text-dark mb-0 text-break">
+                                                    {attempt?.expected_answer || q.expected_answer}
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="d-flex flex-column gap-2 text-xs">
+                                        {attempt?.explanation && (
+                                            <div className="p-2.5 rounded-2 bg-light border border-light-subtle">
+                                                <span className="fw-bold text-dark d-block mb-1">Explanation:</span>
+                                                <p className="text-secondary mb-0 text-break">
+                                                    {attempt.explanation}
+                                                </p>
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                             </div>
@@ -263,29 +312,21 @@ export default function PracticeSessionResults({
                 </div>
             </div>
 
-            {/* 4. Bottom Navigation Actions */}
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5">
-                <Button
-                    variant="white"
-                    size="sm"
-                    className="text-xs px-3.5 py-2 border border-light-subtle shadow-2xs d-inline-flex align-items-center gap-1.5"
-                    onClick={onExit}
-                >
-                    <i className="bi bi-arrow-left" aria-hidden="true" />
-                    <span>Back to Question Bank</span>
-                </Button>
-
+            {/* 3. Deep-Linking Footer Card */}
+            <div className="p-4 rounded-4 bg-light border border-light-subtle d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 text-xs text-secondary">
                 <div className="d-flex align-items-center gap-2">
-                    <Button
-                        variant="gradient"
-                        size="sm"
-                        className="text-xs px-4 py-2 shadow-sm d-inline-flex align-items-center gap-1.5"
-                        onClick={onRestart}
-                    >
-                        <i className="bi bi-arrow-repeat fs-6" aria-hidden="true" />
-                        <span>Practise Again</span>
-                    </Button>
+                    <i className="bi bi-info-circle-fill text-primary fs-5 flex-shrink-0" aria-hidden="true" />
+                    <span>
+                        Target your weakest areas with AI Study Insights and customized drill generation.
+                    </span>
                 </div>
+                <Link
+                    to={coursePath(courseId, COURSE_TAB.INSIGHTS)}
+                    className="btn btn-sm btn-white border shadow-2xs text-xs px-3 py-1.5 rounded-3 d-inline-flex align-items-center gap-1.5 flex-shrink-0 text-primary text-decoration-none fw-semibold"
+                >
+                    <span>View Topic Insights</span>
+                    <i className="bi bi-arrow-right" aria-hidden="true" />
+                </Link>
             </div>
         </div>
     );

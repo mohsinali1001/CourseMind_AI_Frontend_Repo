@@ -24,7 +24,8 @@ function loadInitialState(courseId) {
 
 /**
  * usePracticeSessionState - Coordinates the step-by-step quiz runner,
- * option selection, per-question timer, attempt recording, and results completion.
+ * option selection, written answer responses, per-question timer,
+ * attempt recording, and results completion across all question formats.
  */
 export function usePracticeSessionState(courseId) {
     const saved = loadInitialState(courseId);
@@ -107,7 +108,7 @@ export function usePracticeSessionState(courseId) {
     );
 
     const recordAttempt = useCallback(
-        (questionId, attemptData, chosenOptionId) => {
+        (questionId, attemptData, chosenOptionId = null, writtenText = null) => {
             const startTime = questionStartTimeRef.current || Date.now();
             const timeSpent = Math.max(
                 1,
@@ -119,7 +120,9 @@ export function usePracticeSessionState(courseId) {
                 [questionId]: {
                     ...attemptData,
                     chosenOptionId,
+                    writtenText: writtenText || attemptData.response_text || null,
                     timeSpentSeconds: timeSpent,
+                    answeredAt: new Date().toISOString(),
                 },
             }));
 
@@ -133,13 +136,38 @@ export function usePracticeSessionState(courseId) {
     const goToNext = useCallback(() => {
         if (!session) return;
         if (currentIndex < session.questions.length - 1) {
-            setCurrentIndex((prev) => prev + 1);
-            setSelectedOptionId(null);
+            const nextIdx = currentIndex + 1;
+            setCurrentIndex(nextIdx);
+            const nextQ = session.questions[nextIdx];
+            const nextAttempt = nextQ ? attempts[nextQ.id] : null;
+            setSelectedOptionId(nextAttempt?.chosenOptionId || null);
             questionStartTimeRef.current = Date.now();
         } else {
             setIsCompleted(true);
         }
-    }, [session, currentIndex]);
+    }, [session, currentIndex, attempts]);
+
+    const goToPrevious = useCallback(() => {
+        if (!session || currentIndex <= 0) return;
+        const prevIdx = currentIndex - 1;
+        setCurrentIndex(prevIdx);
+        const prevQ = session.questions[prevIdx];
+        const prevAttempt = prevQ ? attempts[prevQ.id] : null;
+        setSelectedOptionId(prevAttempt?.chosenOptionId || null);
+        questionStartTimeRef.current = Date.now();
+    }, [session, currentIndex, attempts]);
+
+    const goToIndex = useCallback(
+        (index) => {
+            if (!session || index < 0 || index >= session.questions.length) return;
+            setCurrentIndex(index);
+            const targetQ = session.questions[index];
+            const targetAttempt = targetQ ? attempts[targetQ.id] : null;
+            setSelectedOptionId(targetAttempt?.chosenOptionId || null);
+            questionStartTimeRef.current = Date.now();
+        },
+        [session, attempts]
+    );
 
     return {
         session,
@@ -153,6 +181,8 @@ export function usePracticeSessionState(courseId) {
         selectOption,
         recordAttempt,
         goToNext,
+        goToPrevious,
+        goToIndex,
         initSession,
         exitSession,
         attempts,

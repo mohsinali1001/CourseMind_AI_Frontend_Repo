@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import PracticeHeader from '../components/PracticeHeader';
 import PracticeQuestionBank from '../components/PracticeQuestionBank';
 import PracticeSetupForm from '../components/PracticeSetupForm';
@@ -9,13 +10,14 @@ import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import { useTopics } from '@/features/syllabus/hooks/useTopics';
 import { useReadyDocuments } from '@/features/documents/hooks/useReadyDocuments';
 import { usePracticeQuestions } from '../hooks/usePracticeQuestions';
-import { useGenerateQuestions } from '../hooks/useGenerateQuestions';
-import { useStartPracticeSession } from '../hooks/useStartPracticeSession';
-import { useSubmitAttempt } from '../hooks/useSubmitAttempt';
+import { useGenerateFormatQuestions } from '../hooks/useGenerateFormatQuestions';
 import { usePracticeSessionState } from '../hooks/usePracticeSessionState';
+import { practiceService } from '../services/practice.service';
+import { getErrorMessage } from '@/utils/getErrorMessage';
 
 /**
- * PracticePage - Course MCQ practice workspace (Stage 7).
+ * PracticePage - Course Practice & Drill workspace with Format-Aware Questions (Stage 7 & Stage F9).
+ * Supports Multiple Choice, True / False, Short Answer, and Long Answer formats.
  */
 export default function PracticePage() {
     const { courseId } = useParams();
@@ -28,6 +30,8 @@ export default function PracticePage() {
     const [selectedTopicFilter, setSelectedTopicFilter] = useState(initialTopicId);
     const [prevInitialTopicId, setPrevInitialTopicId] = useState(initialTopicId);
     const [selectedQuestionIds, setSelectedQuestionIds] = useState(new Set());
+    const [isStartingSession, setIsStartingSession] = useState(false);
+    const [isSubmittingAttempt, setIsSubmittingAttempt] = useState(false);
 
     // Sync initial topic param if changed in URL
     if (initialTopicId !== prevInitialTopicId) {
@@ -36,8 +40,8 @@ export default function PracticePage() {
     }
 
     // Data dependencies (Stages 2, 3 & 7)
-    const { topics = [], isLoading: isLoadingTopics } = useTopics(courseId);
-    const { documents: readyDocuments = [], isLoading: isLoadingDocs } = useReadyDocuments(courseId);
+    const { topics = [] } = useTopics(courseId);
+    const { documents: readyDocuments = [] } = useReadyDocuments(courseId);
 
     const {
         questions = [],
@@ -59,20 +63,19 @@ export default function PracticePage() {
         selectOption,
         recordAttempt,
         goToNext,
+        goToPrevious,
+        goToIndex,
         initSession,
         exitSession,
         attempts,
     } = sessionState;
 
-    // Mutations
-    const generateMutation = useGenerateQuestions(courseId, {
+    // Format-aware question generation mutation
+    const generateMutation = useGenerateFormatQuestions(courseId, {
         onSuccess: () => {
             refetchQuestions();
         },
     });
-
-    const startSessionMutation = useStartPracticeSession(courseId);
-    const submitAttemptMutation = useSubmitAttempt(courseId, session?.session_id);
 
     // Toggle question selection
     const handleToggleSelect = (questionId) => {
@@ -95,44 +98,85 @@ export default function PracticePage() {
         setSelectedQuestionIds(new Set());
     };
 
+    // Helper to start session using format-aware endpoint when appropriate
+    const startSessionWithQuestions = async (questionIds, topicId = null) => {
+        setIsStartingSession(true);
+        try {
+            const hasNonMcq = questionIds.some((id) => {
+                const q = questions.find((item) => item.id === id);
+                return q && q.question_type && q.question_type !== 'mcq';
+            });
+
+            const payload = {
+                question_ids: questionIds,
+                topic_id: topicId,
+            };
+
+            let sessionData;
+            if (hasNonMcq) {
+                sessionData = await practiceService.startFormatSession(courseId, payload);
+            } else {
+                sessionData = await practiceService.startSession(courseId, payload);
+            }
+
+            initSession(sessionData);
+            setSelectedQuestionIds(new Set());
+            toast.success(`Practice session started with ${sessionData.total_questions} questions!`);
+        } catch (err) {
+            toast.error(getErrorMessage(err, 'Failed to start practice session.'));
+        } finally {
+            setIsStartingSession(false);
+        }
+    };
+
     // Start multi-question practice session
     const handleStartSession = async () => {
-        if (selectedQuestionIds.size === 0) return;
-        const payload = {
-            question_ids: Array.from(selectedQuestionIds),
-            topic_id: selectedTopicFilter || null,
-        };
-
-        try {
-            const sessionData = await startSessionMutation.mutateAsync(payload);
-            initSession(sessionData);
-        } catch {
-            // error handled by hook toast
-        }
+        if (selectedQuestionIds.size === 0 || isStartingSession) return;
+        await startSessionWithQuestions(
+            Array.from(selectedQuestionIds),
+            selectedTopicFilter || null
+        );
     };
 
     // Quick start 1-question practice session
     const handleQuickPractice = async (questionId) => {
-        const payload = {
-            question_ids: [questionId],
-            topic_id: null,
-        };
-
-        try {
-            const sessionData = await startSessionMutation.mutateAsync(payload);
-            initSession(sessionData);
-        } catch {
-            // error handled by hook toast
-        }
+        if (isStartingSession) return;
+        await startSessionWithQuestions([questionId], null);
     };
 
-    // Submit question attempt in active session
+    // Submit question attempt in active session (format-aware)
     const handleSubmitAttempt = async (attemptPayload) => {
+        if (!session?.session_id || isSubmittingAttempt) return;
+        setIsSubmittingAttempt(true);
         try {
-            const result = await submitAttemptMutation.mutateAsync(attemptPayload);
-            recordAttempt(attemptPayload.question_id, result, attemptPayload.selected_option_id);
-        } catch {
-            // error handled by hook toast
+            const isWritten = Boolean(attemptPayload.response_text);
+            const isNonMcq = currentQuestion && currentQuestion.question_type && currentQuestion.question_type !== 'mcq';
+
+            let result;
+            if (isWritten || isNonMcq) {
+                result = await practiceService.submitFormatAttempt(
+                    courseId,
+                    session.session_id,
+                    attemptPayload
+                );
+            } else {
+                result = await practiceService.submitAttempt(
+                    courseId,
+                    session.session_id,
+                    attemptPayload
+                );
+            }
+
+            recordAttempt(
+                attemptPayload.question_id,
+                result,
+                attemptPayload.selected_option_id || null,
+                attemptPayload.response_text || null
+            );
+        } catch (err) {
+            toast.error(getErrorMessage(err, 'Could not submit attempt. Please try again.'));
+        } finally {
+            setIsSubmittingAttempt(false);
         }
     };
 
@@ -152,17 +196,9 @@ export default function PracticePage() {
 
     // Restart practice session with same questions
     const handleRestartSession = async () => {
-        if (!session?.questions?.length) return;
+        if (!session?.questions?.length || isStartingSession) return;
         const questionIds = session.questions.map((q) => q.id);
-        try {
-            const newSession = await startSessionMutation.mutateAsync({
-                question_ids: questionIds,
-                topic_id: null,
-            });
-            initSession(newSession);
-        } catch {
-            // error handled by hook toast
-        }
+        await startSessionWithQuestions(questionIds, null);
     };
 
     return (
@@ -195,8 +231,10 @@ export default function PracticePage() {
                         hasAnsweredCurrent={hasAnsweredCurrent}
                         currentAttempt={currentAttempt}
                         onSubmitAttempt={handleSubmitAttempt}
-                        isSubmitting={submitAttemptMutation.isPending}
+                        isSubmitting={isSubmittingAttempt}
                         onNextQuestion={goToNext}
+                        onPrevQuestion={goToPrevious}
+                        onSelectIndex={goToIndex}
                         onExitSession={handleRequestExit}
                         attempts={attempts}
                     />
@@ -204,7 +242,7 @@ export default function PracticePage() {
             ) : (
                 <PracticeQuestionBank
                     questions={questions}
-                    isLoading={isLoadingQuestions || isLoadingTopics || isLoadingDocs}
+                    isLoading={isLoadingQuestions}
                     topics={topics}
                     selectedTopicId={selectedTopicFilter}
                     onSelectTopic={setSelectedTopicFilter}
@@ -215,32 +253,32 @@ export default function PracticePage() {
                     onStartSession={handleStartSession}
                     onOpenGenerate={() => setShowGenerateModal(true)}
                     onQuickPractice={handleQuickPractice}
-                    isStarting={startSessionMutation.isPending}
+                    isStarting={isStartingSession}
                 />
             )}
 
-            {/* MCQ Generation Modal */}
+            {/* Modal: Generate Practice Questions Dialog */}
             <PracticeSetupForm
                 show={showGenerateModal}
                 onHide={() => setShowGenerateModal(false)}
                 courseId={courseId}
                 topics={topics}
                 readyDocuments={readyDocuments}
-                initialTopicId={selectedTopicFilter || initialTopicId}
-                onGenerate={generateMutation.mutateAsync}
+                initialTopicId={selectedTopicFilter}
+                onGenerate={(values) => generateMutation.mutateAsync(values)}
                 isLoading={generateMutation.isPending}
             />
 
-            {/* Exit Confirmation Dialog */}
+            {/* Exit Practice Confirmation Dialog */}
             <ConfirmDialog
                 show={showExitConfirm}
                 onHide={() => setShowExitConfirm(false)}
                 onConfirm={handleConfirmExit}
                 title="Exit Practice Session?"
-                message="You have an active session in progress. If you exit now, your current session progress will be lost."
+                message="You have an active practice session. If you leave now, your current session progress will be lost."
                 confirmText="Exit Session"
                 cancelText="Keep Practising"
-                confirmVariant="danger"
+                variant="danger"
             />
         </div>
     );

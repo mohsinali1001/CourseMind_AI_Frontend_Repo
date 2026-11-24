@@ -965,3 +965,51 @@ Verification:
   - oxlint: 0 warnings, 0 errors across all 23 files in src/features/ai-assistant.
   - vite build: Clean production build succeeded in 7.61s.
   - Zero backend, database, or SQL changes.
+
+
+---
+
+## Session: Stage F9 — Format-Aware Practice (True/False, Short Answer, Long Answer)
+
+Date: 2026-11-24
+Status: done
+Files created:
+  src/features/practice/components/WrittenAnswerInput.jsx - Multiline written answer editor featuring live character counter, max 20,000 character limit enforcement, submit button, locked submission state, and recorded timestamp indicator.
+  src/features/practice/components/ModelAnswerPanel.jsx - Self-assessment benchmark panel unlocked upon submission of a written answer, displaying expected key points, structured rubric criteria breakdown with mark allocations, and explicit self-assessment disclaimer ("This answer is not auto-graded. Judge it yourself using the rubric.").
+  src/features/practice/hooks/useGenerateFormatQuestions.js - Mutation hook dispatching format generation requests to POST /courses/:id/ai/practice/formats/generate with automatic cache invalidation of the question bank.
+  src/features/practice/hooks/useSubmitFormatAttempt.js - Mutation hook dispatching objective or written question attempts to POST /courses/:id/ai/practice/formats/sessions/:sessionId/attempts.
+  scratch/verify-f9.mjs - Automated test suite for root workspace execution verifying constants, zod schemas, service endpoints, query keys, and required files.
+  frontend/scratch/verify-f9.mjs - Automated test suite for frontend-scoped execution.
+Files modified:
+  src/features/practice/constants.js - Added QUESTION_TYPES (mcq, true_false, short_answer, long_answer), QUESTION_TYPE_LABELS, QUESTION_TYPE_SHORT_LABELS, QUESTION_TYPE_BADGES, QUESTION_TYPE_ICONS, QUESTION_TYPE_OPTIONS, and MAX_WRITTEN_ANSWER_LENGTH = 20,000.
+  src/features/practice/schemas.js - Extended generateQuestionsFormSchema with question_type (default 'mcq'); added submitFormatAttemptSchema enforcing mutual exclusion between selected_option_id and response_text; added writtenAnswerSchema validating 1–20,000 characters.
+  src/features/practice/services/practice.service.js - Added generateFormatQuestions, startFormatSession, submitFormatAttempt, and getSessionReport endpoints.
+  src/features/practice/hooks/practiceKeys.js - Added .report(courseId, sessionId) query key factory method.
+  src/features/practice/hooks/usePracticeSessionState.js - Upgraded session state manager to handle written answers, time elapsed, goToIndex, goToPrevious, and goToNext navigation.
+  src/features/practice/components/PracticeSetupForm.jsx - Upgraded setup modal with interactive format selection cards for MCQ, True/False, Short Answer, and Long Answer with disabled state during generation.
+  src/features/practice/components/PracticeQuestionCard.jsx - Added format badge pills to question cards with option count / format previews, keeping explanations hidden prior to answering.
+  src/features/practice/components/PracticeQuestionBank.jsx - Added format filter tabs (All, MCQ, True/False, Short Answer, Long Answer) with live question counts matching Stitch UI reference.
+  src/features/practice/components/PracticeSessionRunner.jsx - Upgraded console supporting objective cards and dual-column written answer layout with WrittenAnswerInput, ModelAnswerPanel, and bottom progression bar.
+  src/features/practice/components/PracticeSessionResults.jsx - Upgraded results page reporting graded accuracy separately from count of answers pending self-review, with format badges and answer reviews.
+  src/features/practice/pages/PracticePage.jsx - Integrated format question generation, format session starting, and format attempt submission seamlessly while preserving legacy MCQ flows.
+  docs/04-stage-map.md - Marked Stage F9 done ([x]).
+  docs/08-implementation-roadmap.md - Marked Stage F9 as [COMPLETED].
+What works:
+  - Format-aware Question Generation: Student can select question type (MCQ, True/False, Short Answer, Long Answer), topic, document, difficulty, and count (1–20). Disables generate button while request runs to prevent duplicate generation without idempotency keys.
+  - Format-aware Question Bank: Segmented format filter tabs with dynamic counts, search, difficulty filter, selection for sessions, and question cards with format badges (MCQ, True/False, Short Answer, Long Answer).
+  - Interactive Practice Console:
+    - Objective questions (MCQ, True/False): 4 options or 2 options (True/False) with automated marking, option state feedback (correct green, incorrect red), and verified explanations.
+    - Written questions (Short Answer, Long Answer): Dual-column layout matching Stitch UI reference. Left column provides responsive textarea with live character count (max 20,000) and lock state. Right column provides model answer and rubric breakdown after submission.
+    - Explicit Self-Assessment Disclaimer: ModelAnswerPanel informs students: "This answer is not auto-graded. Judge it yourself using the rubric."
+    - Progression Strip: Bottom dock displaying per-question badges (e.g., "Q1 MCQ", "Q2 Long Answer"), completion status, previous/next buttons, and finish action.
+  - Results Summary: Separate reporting for objective graded accuracy (%) and written answers awaiting student self-review, preventing misleading scores.
+Backend capability matrix:
+  - MCQ: Generation (Supported: POST .../formats/generate), Submission (Supported: selected_option_id), Evaluation (Auto-graded: is_correct, explanation).
+  - True/False: Generation (Supported: 2 options), Submission (Supported: selected_option_id), Evaluation (Auto-graded: is_correct, explanation).
+  - Short Answer: Generation (Supported: expected_answer, answer_rubric, max_marks), Submission (Supported: response_text up to 20,000 chars), Evaluation (Self-assessment: grading_status = 'pending_review', is_correct = null).
+  - Long Answer: Generation (Supported: expected_answer, answer_rubric, max_marks), Submission (Supported: response_text up to 20,000 chars), Evaluation (Self-assessment: grading_status = 'pending_review', is_correct = null).
+Verification:
+  - Automated tests: scratch/verify-f9.mjs and frontend/scratch/verify-f9.mjs passed 100% across all 7 verification suites.
+  - oxlint: 0 errors across all 21 files in src/features/practice.
+  - vite build: Clean production build succeeded in 6.74s (820 modules transformed).
+  - Zero backend, database, or SQL changes.

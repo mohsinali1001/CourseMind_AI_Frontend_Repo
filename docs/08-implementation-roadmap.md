@@ -317,7 +317,7 @@ Stored messages do not include contains_ai_examples or similarity. Render them w
 On 404 for a session clear the selection and show a toast.
 Acceptance. Refreshing the page and picking a session restores the conversation; a continued session keeps its context; empty list shows a first-chat prompt.
 Prompt: Read docs/00-rules.md and Stage F8 of docs/08-implementation-roadmap.md. Implement only that stage.
-Stage F9: Format-aware practice (true/false, short answer, long answer)
+Stage F9: Format-aware practice (true/false, short answer, long answer) [COMPLETED]
 Purpose. Practice only supports multiple choice. The backend also generates true/false, short-answer and long-answer questions.
 Endpoints. POST /courses/:id/ai/practice/formats/generate (Q): topic_id, document_id, question_type (mcq, true_false, short_answer, long_answer), number_of_questions (1 to 20), difficulty. POST .../practice/formats/sessions: question_ids (1 to 50, unique), topic_id optional. POST .../practice/formats/sessions/:sessionId/attempts: question_id plus exactly one of selected_option_id or response_text (up to 20,000 chars), response_time_seconds optional.
 Objective formats (MCQ, true/false) are graded at once. Written formats are not auto-graded: the attempt is saved with grading_status: pending_review and the response reveals expected_answer, answer_rubric and max_marks for self-assessment. Accuracy counts graded answers only. This endpoint has no idempotency key, so disable the generate button while the request runs.

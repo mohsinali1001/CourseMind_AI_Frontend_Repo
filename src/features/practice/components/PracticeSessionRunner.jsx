@@ -1,9 +1,20 @@
 import { useState, useEffect } from 'react';
 import Button from '@/components/ui/Button';
-import { DIFFICULTY_BADGES, DIFFICULTY_LABELS } from '../constants';
+import WrittenAnswerInput from './WrittenAnswerInput';
+import ModelAnswerPanel from './ModelAnswerPanel';
+import {
+    DIFFICULTY_BADGES,
+    DIFFICULTY_LABELS,
+    QUESTION_TYPES,
+    QUESTION_TYPE_BADGES,
+    QUESTION_TYPE_ICONS,
+    QUESTION_TYPE_SHORT_LABELS,
+} from '../constants';
 
 /**
- * PracticeSessionRunner - Unified interactive testing console for active MCQ practice.
+ * PracticeSessionRunner - Interactive testing console for format-aware practice.
+ * Supports Multiple Choice, True / False, Short Answer, and Long Answer questions
+ * with dual-column academic benchmarking matching the Google Stitch reference.
  */
 export default function PracticeSessionRunner({
     session,
@@ -16,20 +27,23 @@ export default function PracticeSessionRunner({
     onSubmitAttempt,
     isSubmitting = false,
     onNextQuestion,
+    onPrevQuestion,
+    onSelectIndex,
     onExitSession,
     attempts = {},
 }) {
     const totalQuestions = session?.questions?.length || 0;
     const answeredCount = Object.keys(attempts).length;
-    const correctCount = Object.values(attempts).filter((a) => a.is_correct).length;
 
     // Per-question live timer
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
     const [prevIndex, setPrevIndex] = useState(currentIndex);
+    const [writtenText, setWrittenText] = useState('');
 
     if (currentIndex !== prevIndex) {
         setPrevIndex(currentIndex);
         setElapsedSeconds(0);
+        setWrittenText('');
     }
 
     useEffect(() => {
@@ -58,6 +72,18 @@ export default function PracticeSessionRunner({
         );
     }
 
+    const questionType = currentQuestion.question_type || QUESTION_TYPES.MCQ;
+    const isObjective =
+        questionType === QUESTION_TYPES.MCQ || questionType === QUESTION_TYPES.TRUE_FALSE;
+    const isWritten =
+        questionType === QUESTION_TYPES.SHORT_ANSWER ||
+        questionType === QUESTION_TYPES.LONG_ANSWER;
+    const isTrueFalse = questionType === QUESTION_TYPES.TRUE_FALSE;
+
+    const formatLabel = QUESTION_TYPE_SHORT_LABELS[questionType] || 'MCQ';
+    const formatBadgeClass = QUESTION_TYPE_BADGES[questionType] || 'badge-soft-primary';
+    const formatIcon = QUESTION_TYPE_ICONS[questionType] || 'bi-ui-radios';
+
     const difficultyBadgeClass =
         DIFFICULTY_BADGES[currentQuestion.difficulty] || 'badge-soft-secondary';
     const difficultyLabel =
@@ -74,8 +100,9 @@ export default function PracticeSessionRunner({
         return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     };
 
-    const handleFormSubmit = (e) => {
-        e.preventDefault();
+    // Objective option submit
+    const handleObjectiveSubmit = (e) => {
+        e?.preventDefault();
         if (!selectedOptionId || isSubmitting || hasAnsweredCurrent) return;
         onSubmitAttempt({
             question_id: currentQuestion.id,
@@ -84,48 +111,75 @@ export default function PracticeSessionRunner({
         });
     };
 
+    // Written answer submit
+    const handleWrittenSubmit = (submittedText) => {
+        if (!submittedText || isSubmitting || hasAnsweredCurrent) return;
+        onSubmitAttempt({
+            question_id: currentQuestion.id,
+            response_text: submittedText,
+            response_time_seconds: Math.max(1, elapsedSeconds),
+        });
+    };
+
+    const options = Array.isArray(currentQuestion.options) ? currentQuestion.options : [];
+    const nextQuestion = session?.questions?.[currentIndex + 1];
+    const nextFormat = nextQuestion?.question_type || QUESTION_TYPES.MCQ;
+    const nextFormatLabel = QUESTION_TYPE_SHORT_LABELS[nextFormat] || 'MCQ';
+
     return (
-        <div className="practice-runner mx-auto" style={{ maxWidth: 900 }}>
-            {/* Unified Practice Console Card */}
+        <div className="practice-runner mx-auto" style={{ maxWidth: 1040 }}>
             <div className="card border border-light-subtle rounded-4 bg-white shadow-sm overflow-hidden practice-console-card">
                 {/* 1. Console Header Strip */}
                 <div className="p-3.5 p-md-4 border-bottom border-light-subtle bg-white">
                     <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2.5">
-                        <div className="d-flex align-items-center gap-2">
+                        <div className="d-flex align-items-center gap-2 flex-wrap">
                             <span className="badge badge-soft-primary rounded-pill text-xs fw-bold px-3 py-1">
                                 Question {currentIndex + 1} of {totalQuestions}
                             </span>
-                            <span className="text-secondary text-2xs ms-1">
-                                ({answeredCount} answered • {correctCount} correct)
+
+                            <span className={`badge ${formatBadgeClass} rounded-pill text-2xs fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1`}>
+                                <i className={`bi ${formatIcon}`} aria-hidden="true" />
+                                <span>{formatLabel} Format</span>
                             </span>
+
+                            <span className={`badge ${difficultyBadgeClass} rounded-pill text-2xs fw-semibold px-2.5 py-1`}>
+                                {difficultyLabel}
+                            </span>
+
+                            {currentQuestion.max_marks != null && (
+                                <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2.5 py-1">
+                                    Max {currentQuestion.max_marks} Marks
+                                </span>
+                            )}
                         </div>
 
-                        <div className="d-flex align-items-center gap-2.5">
-                            {/* Live Timer Pill */}
+                        <div className="d-flex align-items-center gap-3">
+                            {/* Live Timer */}
                             <div
-                                className="d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill bg-light border border-light-subtle text-xs text-dark font-monospace fw-semibold"
+                                className="d-flex align-items-center gap-1.5 font-monospace text-xs text-secondary bg-light px-2.5 py-1 rounded-pill border border-light-subtle"
                                 title="Time spent on this question"
                             >
                                 <i className="bi bi-stopwatch text-primary" aria-hidden="true" />
                                 <span>{formatTimer(displaySeconds)}</span>
                             </div>
 
-                            {/* Exit Session Button */}
-                            <button
-                                type="button"
-                                className="btn btn-ghost btn-sm text-secondary hover-text-danger text-xs px-2.5 py-1 d-inline-flex align-items-center gap-1 rounded-2"
+                            {/* Exit button */}
+                            <Button
+                                variant="white"
+                                size="sm"
+                                className="text-2xs px-2.5 py-1 border text-secondary hover-text-danger shadow-2xs"
                                 onClick={onExitSession}
-                                title="Leave active test session"
+                                title="Exit practice session"
                             >
-                                <i className="bi bi-box-arrow-left" aria-hidden="true" />
-                                <span>Exit</span>
-                            </button>
+                                <i className="bi bi-box-arrow-right me-1" aria-hidden="true" />
+                                Exit
+                            </Button>
                         </div>
                     </div>
 
-                    {/* Integrated Continuous Progress Bar */}
+                    {/* Progress Bar */}
                     <div
-                        className="progress rounded-pill bg-light border border-light-subtle"
+                        className="progress rounded-pill bg-light"
                         style={{ height: 6 }}
                         role="progressbar"
                         aria-valuenow={progressPercent}
@@ -133,190 +187,293 @@ export default function PracticeSessionRunner({
                         aria-valuemax="100"
                     >
                         <div
-                            className="progress-bar transition-all rounded-pill"
-                            style={{
-                                width: `${progressPercent}%`,
-                                background: 'var(--cm-gradient, linear-gradient(135deg, #6366f1 0%, #a855f7 100%))',
-                            }}
+                            className="progress-bar bg-primary rounded-pill transition-all"
+                            style={{ width: `${progressPercent}%` }}
                         />
                     </div>
                 </div>
 
-                {/* 2. Question Console Body */}
-                <div className="p-4 p-md-5 bg-white">
-                    {/* Metadata Header */}
-                    <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
-                        <div className="d-flex align-items-center gap-2">
-                            <span className="text-secondary text-2xs fw-bold text-uppercase letter-spacing-wide">
-                                Question {currentIndex + 1}
-                            </span>
-                            <span className={`badge ${difficultyBadgeClass} rounded-pill text-2xs fw-semibold px-2.5 py-0.5`}>
-                                {difficultyLabel}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Question Prompt */}
-                    <h2 className="fs-5 fw-bold text-dark mb-4 lh-base text-break">
+                {/* 2. Question Prompt Area */}
+                <div className="p-4 p-md-5 border-bottom border-light-subtle bg-white">
+                    <h2 className="fs-5 fw-bold text-dark lh-base mb-0 text-break">
                         {currentQuestion.question_text}
                     </h2>
+                </div>
 
-                    {/* Options List */}
-                    <div className="d-flex flex-column gap-2.5 mb-4">
-                        {currentQuestion.options?.map((option, optIdx) => {
-                            const letter = String.fromCharCode(65 + optIdx);
-                            const isSelected = selectedOptionId === option.id;
-                            const isCorrectOption =
-                                hasAnsweredCurrent &&
-                                currentAttempt?.correct_option?.id === option.id;
-                            const isChosenWrong =
-                                hasAnsweredCurrent &&
-                                isSelected &&
-                                !currentAttempt?.is_correct;
+                {/* 3. Interactive Answer Surface */}
+                <div className="p-4 p-md-5 bg-light-subtle">
+                    {/* A. Objective Formats (MCQ & True/False) */}
+                    {isObjective && (
+                        <form onSubmit={handleObjectiveSubmit} noValidate>
+                            <div className={`row g-3 mb-4 ${isTrueFalse ? 'justify-content-center' : ''}`}>
+                                {options.map((opt, optIdx) => {
+                                    const isChosen = selectedOptionId === opt.id;
+                                    const isSubmitted = hasAnsweredCurrent;
+                                    const isCorrectOpt =
+                                        isSubmitted &&
+                                        (currentAttempt?.correct_option?.id === opt.id ||
+                                            (currentAttempt?.is_correct && isChosen));
+                                    const isWrongOpt =
+                                        isSubmitted && isChosen && !currentAttempt?.is_correct;
 
-                            let optionClass = 'border-light-subtle bg-white hover-border-primary hover-bg-light';
-                            let badgeBg = 'bg-light text-secondary border border-light-subtle';
+                                    let cardClass = 'bg-white border-light-subtle hover-bg-subtle';
+                                    let badgeClass = 'bg-light text-secondary border-light-subtle';
 
-                            if (hasAnsweredCurrent) {
-                                if (isCorrectOption) {
-                                    optionClass = 'border-success bg-success bg-opacity-10 text-success-emphasis';
-                                    badgeBg = 'bg-success text-white border-0';
-                                } else if (isChosenWrong) {
-                                    optionClass = 'border-danger bg-danger bg-opacity-10 text-danger-emphasis';
-                                    badgeBg = 'bg-danger text-white border-0';
-                                } else {
-                                    optionClass = 'border-light-subtle bg-light text-muted opacity-50';
-                                    badgeBg = 'bg-white text-muted border border-light-subtle';
-                                }
-                            } else if (isSelected) {
-                                optionClass = 'border-primary bg-primary bg-opacity-10 text-primary shadow-xs';
-                                badgeBg = 'bg-primary text-white border-0';
-                            }
+                                    if (isChosen && !isSubmitted) {
+                                        cardClass = 'bg-primary bg-opacity-10 border-primary ring-2 ring-primary shadow-xs';
+                                        badgeClass = 'bg-primary text-white border-primary';
+                                    } else if (isCorrectOpt) {
+                                        cardClass = 'bg-success bg-opacity-10 border-success ring-2 ring-success shadow-xs';
+                                        badgeClass = 'bg-success text-white border-success';
+                                    } else if (isWrongOpt) {
+                                        cardClass = 'bg-danger bg-opacity-10 border-danger ring-2 ring-danger shadow-xs';
+                                        badgeClass = 'bg-danger text-white border-danger';
+                                    }
 
-                            return (
-                                <div
-                                    key={option.id || optIdx}
-                                    className={`d-flex align-items-center gap-3 p-3.5 rounded-3 border transition-all cursor-pointer practice-option-item ${optionClass}`}
-                                    onClick={() => {
-                                        if (!hasAnsweredCurrent) {
-                                            onSelectOption(option.id);
-                                        }
-                                    }}
-                                    role="button"
-                                    tabIndex={hasAnsweredCurrent ? -1 : 0}
-                                    onKeyDown={(e) => {
-                                        if ((e.key === ' ' || e.key === 'Enter') && !hasAnsweredCurrent) {
-                                            onSelectOption(option.id);
-                                        }
-                                    }}
-                                >
-                                    <span
-                                        className={`rounded-circle d-flex align-items-center justify-content-center fw-bold text-xs flex-shrink-0 transition-all ${badgeBg}`}
-                                        style={{ width: 34, height: 34 }}
-                                    >
-                                        {letter}
-                                    </span>
-                                    <div className="flex-grow-1 text-sm fw-medium text-break">
-                                        {option.option_text}
-                                    </div>
-                                    {hasAnsweredCurrent && isCorrectOption && (
-                                        <span className="badge badge-soft-success rounded-pill text-2xs fw-bold px-2.5 py-1 d-flex align-items-center gap-1 flex-shrink-0">
-                                            <i className="bi bi-check-circle-fill" aria-hidden="true" />
-                                            <span>Correct Answer</span>
-                                        </span>
-                                    )}
-                                    {hasAnsweredCurrent && isChosenWrong && (
-                                        <span className="badge badge-soft-danger rounded-pill text-2xs fw-bold px-2.5 py-1 d-flex align-items-center gap-1 flex-shrink-0">
-                                            <i className="bi bi-x-circle-fill" aria-hidden="true" />
-                                            <span>Your Answer</span>
-                                        </span>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
+                                    const letter = isTrueFalse
+                                        ? opt.option_text === 'True'
+                                            ? 'T'
+                                            : 'F'
+                                        : String.fromCharCode(65 + optIdx);
 
-                    {/* Verified Academic Explanation Banner */}
-                    {hasAnsweredCurrent && (
-                        <div
-                            className={`p-4 rounded-3 mb-4 border transition-all ${
-                                currentAttempt?.is_correct
-                                    ? 'bg-success bg-opacity-10 border-success border-opacity-30'
-                                    : 'bg-warning bg-opacity-10 border-warning border-opacity-30'
-                            }`}
-                        >
-                            <div className="d-flex align-items-start gap-3">
-                                <div className="flex-shrink-0 mt-0.5">
-                                    {currentAttempt?.is_correct ? (
-                                        <i className="bi bi-check-circle-fill text-success fs-4" aria-hidden="true" />
-                                    ) : (
-                                        <i className="bi bi-info-circle-fill text-warning fs-4" aria-hidden="true" />
-                                    )}
-                                </div>
-                                <div className="flex-grow-1">
-                                    <h3
-                                        className={`fs-6 fw-bold mb-1.5 ${
-                                            currentAttempt?.is_correct ? 'text-success' : 'text-warning-emphasis'
-                                        }`}
-                                    >
-                                        {currentAttempt?.is_correct
-                                            ? 'Correct! Great understanding.'
-                                            : 'Incorrect. Review the verified explanation:'}
-                                    </h3>
-                                    {currentAttempt?.explanation && (
-                                        <div className="text-dark text-xs lh-base">
-                                            <strong className="text-secondary text-2xs text-uppercase d-block mb-1">
-                                                Verified Academic Explanation:
-                                            </strong>
-                                            <p className="mb-0 text-break">{currentAttempt.explanation}</p>
+                                    return (
+                                        <div
+                                            key={opt.id || optIdx}
+                                            className={isTrueFalse ? 'col-12 col-sm-6' : 'col-12'}
+                                        >
+                                            <div
+                                                onClick={() => !isSubmitted && onSelectOption(opt.id)}
+                                                role="button"
+                                                tabIndex={isSubmitted ? -1 : 0}
+                                                onKeyDown={(e) => {
+                                                    if (!isSubmitted && (e.key === 'Enter' || e.key === ' ')) {
+                                                        e.preventDefault();
+                                                        onSelectOption(opt.id);
+                                                    }
+                                                }}
+                                                className={`card p-3 p-md-3.5 rounded-3 border cursor-pointer transition-all ${cardClass}`}
+                                            >
+                                                <div className="d-flex align-items-center gap-3">
+                                                    <span
+                                                        className={`badge rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 fw-bold border ${badgeClass}`}
+                                                        style={{ width: 30, height: 30, fontSize: '0.8125rem' }}
+                                                    >
+                                                        {letter}
+                                                    </span>
+
+                                                    <span className="fs-6 fw-medium text-dark flex-grow-1 text-break">
+                                                        {opt.option_text}
+                                                    </span>
+
+                                                    {isSubmitted && isCorrectOpt && (
+                                                        <i className="bi bi-check-circle-fill text-success fs-5 flex-shrink-0" aria-hidden="true" />
+                                                    )}
+                                                    {isSubmitted && isWrongOpt && (
+                                                        <i className="bi bi-x-circle-fill text-danger fs-5 flex-shrink-0" aria-hidden="true" />
+                                                    )}
+                                                </div>
+                                            </div>
                                         </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Submit Button for Objective Questions */}
+                            {!hasAnsweredCurrent && (
+                                <div className="d-flex justify-content-end mb-3">
+                                    <Button
+                                        type="submit"
+                                        variant="primary"
+                                        size="md"
+                                        className="text-xs px-4 py-2 shadow-2xs d-inline-flex align-items-center gap-2 fw-semibold"
+                                        disabled={!selectedOptionId || isSubmitting}
+                                    >
+                                        {isSubmitting ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />
+                                                <span>Verifying…</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i className="bi bi-check2-circle fs-6" aria-hidden="true" />
+                                                <span>Submit Answer</span>
+                                            </>
+                                        )}
+                                    </Button>
+                                </div>
+                            )}
+
+                            {/* Verified Explanation Card after submission */}
+                            {hasAnsweredCurrent && (
+                                <div
+                                    className={`p-4 rounded-4 border mb-3 transition-all ${currentAttempt?.is_correct
+                                        ? 'bg-success bg-opacity-10 border-success border-opacity-25'
+                                        : 'bg-danger bg-opacity-10 border-danger border-opacity-25'
+                                        }`}
+                                >
+                                    <div className="d-flex align-items-center gap-2 mb-2">
+                                        <i
+                                            className={`bi fs-5 ${currentAttempt?.is_correct
+                                                ? 'bi-check-circle-fill text-success'
+                                                : 'bi-x-circle-fill text-danger'
+                                                }`}
+                                            aria-hidden="true"
+                                        />
+                                        <h3
+                                            className={`fs-6 fw-bold mb-0 ${currentAttempt?.is_correct ? 'text-success' : 'text-danger'
+                                                }`}
+                                        >
+                                            {currentAttempt?.is_correct ? 'Correct Answer!' : 'Incorrect'}
+                                        </h3>
+                                    </div>
+
+                                    {currentAttempt?.explanation && (
+                                        <p className="text-xs text-dark mb-0 lh-base text-break">
+                                            {currentAttempt.explanation}
+                                        </p>
                                     )}
                                 </div>
+                            )}
+                        </form>
+                    )}
+
+                    {/* B. Written Formats (Short Answer & Long Answer) */}
+                    {isWritten && (
+                        <div className="row g-4 align-items-stretch">
+                            {/* Left Panel: Student Written Response Editor */}
+                            <div className="col-12 col-lg-6">
+                                <WrittenAnswerInput
+                                    value={writtenText}
+                                    onChange={setWrittenText}
+                                    onSubmit={handleWrittenSubmit}
+                                    isSubmitting={isSubmitting}
+                                    hasSubmitted={hasAnsweredCurrent}
+                                    submittedResponse={
+                                        currentAttempt?.writtenText || currentAttempt?.response_text
+                                    }
+                                    submittedAt={currentAttempt?.answeredAt}
+                                    questionType={questionType}
+                                />
+                            </div>
+
+                            {/* Right Panel: Academic Self-Assessment Benchmarks */}
+                            <div className="col-12 col-lg-6">
+                                {hasAnsweredCurrent ? (
+                                    <ModelAnswerPanel
+                                        expectedAnswer={
+                                            currentAttempt?.expected_answer ||
+                                            currentQuestion.expected_answer
+                                        }
+                                        answerRubric={
+                                            currentAttempt?.answer_rubric ||
+                                            currentQuestion.answer_rubric
+                                        }
+                                        maxMarks={
+                                            currentAttempt?.max_marks ?? currentQuestion.max_marks
+                                        }
+                                        questionType={questionType}
+                                    />
+                                ) : (
+                                    <div className="d-flex flex-column align-items-center justify-content-center p-5 text-center bg-white border border-line rounded-4 shadow-2xs h-100" style={{ minHeight: 320 }}>
+                                        <div
+                                            className="rounded-circle bg-light d-flex align-items-center justify-content-center text-primary mb-3"
+                                            style={{ width: 52, height: 52 }}
+                                        >
+                                            <i className="bi bi-award fs-3" aria-hidden="true" />
+                                        </div>
+                                        <h4 className="fs-6 fw-bold text-dark mb-1">
+                                            Academic Benchmarks Locked
+                                        </h4>
+                                        <p className="text-secondary text-xs mb-0" style={{ maxWidth: 300 }}>
+                                            Submit your written response to unlock the model answer benchmarks, key evaluation points, and scoring rubric.
+                                        </p>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}
                 </div>
 
-                {/* 3. Console Footer Action Dock */}
-                <div className="p-3.5 p-md-4 border-top border-light-subtle bg-light-subtle d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <span className="text-secondary text-xs d-flex align-items-center gap-1.5">
-                        <i
-                            className={`bi bi-${hasAnsweredCurrent ? 'check2-circle text-success' : 'info-circle'}`}
-                            aria-hidden="true"
-                        />
-                        <span>
-                            {hasAnsweredCurrent
-                                ? 'Answer recorded in session. Press Next to continue.'
-                                : 'Select one option above and submit your answer.'}
-                        </span>
-                    </span>
+                {/* 4. Bottom Progression & Action Strip (Stitch design) */}
+                <div className="p-3.5 p-md-4 border-top border-light-subtle bg-white d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
+                    {/* Progression strip pills */}
+                    <div className="d-flex align-items-center gap-1.5 overflow-x-auto w-100 w-sm-auto pb-1 pb-sm-0">
+                        {session?.questions?.map((q, idx) => {
+                            const isCurrent = idx === currentIndex;
+                            const attempt = attempts[q.id];
+                            const isAnswered = Boolean(attempt);
+                            const qFormat = q.question_type || QUESTION_TYPES.MCQ;
+                            const qFormatShort = QUESTION_TYPE_SHORT_LABELS[qFormat] || 'MCQ';
 
-                    {!hasAnsweredCurrent ? (
-                        <Button
-                            variant="gradient"
-                            size="sm"
-                            className="text-xs px-4 py-2 shadow-sm d-inline-flex align-items-center gap-1.5"
-                            disabled={!selectedOptionId || isSubmitting}
-                            isLoading={isSubmitting}
-                            onClick={handleFormSubmit}
-                        >
-                            <span>Submit Answer</span>
-                            <i className="bi bi-arrow-right-short fs-5" aria-hidden="true" />
-                        </Button>
-                    ) : (
-                        <Button
-                            variant="gradient"
-                            size="sm"
-                            className="text-xs px-4 py-2 shadow-sm d-inline-flex align-items-center gap-1.5"
-                            onClick={onNextQuestion}
-                        >
-                            <span>{isLastQuestion ? 'View Results' : 'Next Question'}</span>
-                            <i
-                                className={`bi bi-${isLastQuestion ? 'trophy' : 'arrow-right'} fs-6`}
-                                aria-hidden="true"
-                            />
-                        </Button>
-                    )}
+                            let pillClass = 'bg-light text-secondary border-light-subtle';
+                            let statusIcon = null;
+
+                            if (isCurrent) {
+                                pillClass = 'bg-primary bg-opacity-10 text-primary border-primary border-opacity-50 fw-bold shadow-2xs';
+                            }
+
+                            if (isAnswered) {
+                                if (attempt.grading_status === 'pending_review' || attempt.is_correct == null) {
+                                    statusIcon = <i className="bi bi-clock-fill text-warning text-2xs" aria-hidden="true" />;
+                                } else if (attempt.is_correct) {
+                                    statusIcon = <i className="bi bi-check-circle-fill text-success text-2xs" aria-hidden="true" />;
+                                } else {
+                                    statusIcon = <i className="bi bi-x-circle-fill text-danger text-2xs" aria-hidden="true" />;
+                                }
+                            }
+
+                            return (
+                                <button
+                                    key={q.id || idx}
+                                    type="button"
+                                    className={`btn btn-sm text-2xs px-2.5 py-1 rounded-2 border d-inline-flex align-items-center gap-1 flex-shrink-0 transition-all ${pillClass}`}
+                                    onClick={() => onSelectIndex?.(idx)}
+                                    title={`Go to Question ${idx + 1} (${qFormatShort})`}
+                                >
+                                    {statusIcon || (
+                                        <span
+                                            className={`rounded-circle ${isCurrent ? 'bg-primary' : 'bg-secondary bg-opacity-40'}`}
+                                            style={{ width: 6, height: 6 }}
+                                        />
+                                    )}
+                                    <span>Q{idx + 1} {qFormatShort}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Navigation Buttons */}
+                    <div className="d-flex align-items-center gap-2 flex-shrink-0 w-100 w-sm-auto justify-content-end">
+                        {currentIndex > 0 && (
+                            <Button
+                                type="button"
+                                variant="white"
+                                size="sm"
+                                className="text-xs px-3 border shadow-2xs d-inline-flex align-items-center gap-1"
+                                onClick={onPrevQuestion}
+                            >
+                                <i className="bi bi-arrow-left" aria-hidden="true" />
+                                <span>Previous</span>
+                            </Button>
+                        )}
+
+                        {hasAnsweredCurrent && (
+                            <Button
+                                type="button"
+                                variant="primary"
+                                size="sm"
+                                className="text-xs px-3.5 py-1.5 shadow-2xs d-inline-flex align-items-center gap-1.5 fw-semibold"
+                                onClick={onNextQuestion}
+                            >
+                                <span>
+                                    {isLastQuestion
+                                        ? 'View Session Results'
+                                        : `Next: Question ${currentIndex + 2} (${nextFormatLabel})`}
+                                </span>
+                                <i className="bi bi-arrow-right" aria-hidden="true" />
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

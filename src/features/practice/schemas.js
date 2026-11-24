@@ -4,15 +4,25 @@ import {
     MAX_QUESTIONS_GEN,
     DEFAULT_QUESTIONS_GEN,
     DIFFICULTY,
+    QUESTION_TYPES,
     MIN_SESSION_QUESTIONS,
     MAX_SESSION_QUESTIONS,
-} from './constants';
+    MAX_WRITTEN_ANSWER_LENGTH,
+} from './constants.js';
 
 const uuid = z.string().uuid();
 
 export const generateQuestionsFormSchema = z.object({
     topic_id: uuid.min(1, 'Please select a syllabus topic.'),
     document_id: uuid.min(1, 'Please select a source document.'),
+    question_type: z
+        .enum([
+            QUESTION_TYPES.MCQ,
+            QUESTION_TYPES.TRUE_FALSE,
+            QUESTION_TYPES.SHORT_ANSWER,
+            QUESTION_TYPES.LONG_ANSWER,
+        ])
+        .default(QUESTION_TYPES.MCQ),
     number_of_questions: z.coerce
         .number()
         .int('Must be a whole number')
@@ -41,4 +51,30 @@ export const submitAttemptSchema = z.object({
     question_id: uuid,
     selected_option_id: uuid,
     response_time_seconds: z.number().int().nonnegative().nullable().optional(),
+});
+
+export const submitFormatAttemptSchema = z
+    .object({
+        question_id: uuid,
+        selected_option_id: uuid.optional(),
+        response_text: z.string().max(MAX_WRITTEN_ANSWER_LENGTH).nullable().optional(),
+        response_time_seconds: z.number().int().nonnegative().nullable().optional(),
+    })
+    .refine(
+        (data) => {
+            const hasOption = Boolean(data.selected_option_id);
+            const hasText = Boolean(data.response_text?.trim());
+            return hasOption !== hasText;
+        },
+        {
+            message: 'Provide either selected_option_id or response_text, not both',
+        }
+    );
+
+export const writtenAnswerSchema = z.object({
+    response_text: z
+        .string()
+        .trim()
+        .min(1, 'Write an answer before submitting.')
+        .max(MAX_WRITTEN_ANSWER_LENGTH, `Response cannot exceed ${MAX_WRITTEN_ANSWER_LENGTH} characters.`),
 });

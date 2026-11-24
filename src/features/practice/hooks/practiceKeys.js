@@ -15,6 +15,11 @@ export const practiceKeys = {
         'session',
         sessionId,
     ],
+    report: (courseId, sessionId) => [
+        ...practiceKeys.course(courseId),
+        'report',
+        sessionId,
+    ],
 };
 
 export default practiceKeys;

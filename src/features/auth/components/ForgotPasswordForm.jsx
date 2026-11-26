@@ -130,7 +130,7 @@ export default function ForgotPasswordForm() {
                         variant="gradient"
                         isLoading={isPending}
                         loadingText="Sending Link..."
-                        className="w-100 py-3 rounded-3 shadow-sm font-semibold"
+                        className="w-100 py-3 rounded-3 shadow-sm font-semibold auth-submit-btn"
                         rightIcon={<i className="bi bi-arrow-right" aria-hidden="true" />}
                     >
                         Send Reset Link

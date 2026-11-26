@@ -22,7 +22,7 @@ export default function WelcomeHeader({
     const [formattedDate] = useState(() => todayFormatter.format(new Date()));
 
     return (
-        <div className="card border-0 shadow-sm rounded-4 bg-white p-4 p-md-5 mb-4 position-relative overflow-hidden dashboard-welcome-header">
+        <div className="cm-dash-card p-4 p-md-5 mb-4 position-relative overflow-hidden dashboard-welcome-header">
             {/* Top decorative gradient hairline */}
             <div
                 className="position-absolute top-0 start-0 end-0"

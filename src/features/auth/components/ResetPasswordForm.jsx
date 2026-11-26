@@ -122,7 +122,7 @@ export default function ResetPasswordForm({ tokenHash, onTokenExpired, onResetSu
                         variant="gradient"
                         isLoading={isPending}
                         loadingText="Updating Password..."
-                        className="w-100 py-3 rounded-3 shadow-sm font-semibold"
+                        className="w-100 py-3 rounded-3 shadow-sm font-semibold auth-submit-btn"
                         rightIcon={<i className="bi bi-shield-check" aria-hidden="true" />}
                     >
                         Reset Password

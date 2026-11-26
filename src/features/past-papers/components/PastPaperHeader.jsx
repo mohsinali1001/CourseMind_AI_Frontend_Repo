@@ -5,7 +5,7 @@ import Button from '@/components/ui/Button';
  */
 export default function PastPaperHeader({ onAddQuestion, onUploadPastPaper }) {
     return (
-        <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 bg-white p-4 rounded-4 shadow-sm border mb-4">
+        <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pp-card p-4">
             <div>
                 <div className="d-flex align-items-center gap-2 flex-wrap mb-1">
                     <h1 className="h4 fw-bold text-dark mb-0">Past Papers</h1>

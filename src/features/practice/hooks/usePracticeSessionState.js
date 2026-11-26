@@ -126,7 +126,12 @@ export function usePracticeSessionState(courseId) {
                 },
             }));
 
-            if (attemptData.progress?.completed) {
+            const isPastPaperDone =
+                attemptData.answered_questions != null &&
+                attemptData.total_questions != null &&
+                attemptData.answered_questions >= attemptData.total_questions;
+
+            if (attemptData.progress?.completed || isPastPaperDone) {
                 setIsCompleted(true);
             }
         },

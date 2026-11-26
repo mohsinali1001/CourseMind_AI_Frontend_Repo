@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '@/components/ui/Button';
 import TopicPrerequisites from './TopicPrerequisites';
 import TopicLearningPathModal from './TopicLearningPathModal';
 import TopicSubtreeModal from './TopicSubtreeModal';
 import ConfidenceBadge from '@/components/shared/ConfidenceBadge';
+import { COURSE_TAB, coursePath } from '@/constants/routes';
 import { useToggleReviewed } from '../hooks/useTopicMutations';
 
 /**
@@ -27,6 +29,7 @@ export default function TopicDetailsPanel({
     onEdit,
     onDelete,
 }) {
+    const navigate = useNavigate();
     const [isLearningPathOpen, setIsLearningPathOpen] = useState(false);
     const [isSubtreeOpen, setIsSubtreeOpen] = useState(false);
     const toggleReviewed = useToggleReviewed(courseId);
@@ -331,6 +334,31 @@ export default function TopicDetailsPanel({
                                 <div>
                                     <span className="fw-semibold text-dark text-xs d-block">Topic Subtree (DFS)</span>
                                     <span className="text-secondary text-2xs">Full unit hierarchy and sub-topics</span>
+                                </div>
+                            </div>
+                            <i className="bi bi-chevron-right text-muted text-xs" aria-hidden="true" />
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn btn-sm btn-white border border-light-subtle d-flex align-items-center justify-content-between text-start p-2.5 rounded-3 shadow-2xs hover-shadow-xs transition-all w-100"
+                            onClick={() =>
+                                navigate(
+                                    `${coursePath(courseId, COURSE_TAB.PRACTICE)}?mode=branch&topic=${topic.id}`
+                                )
+                            }
+                            title="Start a Depth-First Search practice session across this topic and its subtopics"
+                        >
+                            <div className="d-flex align-items-center gap-2.5">
+                                <span
+                                    className="rounded-circle p-1.5 d-inline-flex align-items-center justify-content-center"
+                                    style={{ width: 28, height: 28, backgroundColor: '#EADDFF', color: '#712AE2' }}
+                                >
+                                    <i className="bi bi-play-circle-fill" aria-hidden="true" />
+                                </span>
+                                <div>
+                                    <span className="fw-semibold text-dark text-xs d-block">Practise this branch</span>
+                                    <span className="text-secondary text-2xs">DFS drill across this topic and subtopics</span>
                                 </div>
                             </div>
                             <i className="bi bi-chevron-right text-muted text-xs" aria-hidden="true" />

@@ -27,7 +27,7 @@ export default function PastPaperFilters({
     const toItem = Math.min(page * pageSize, totalCount);
 
     return (
-        <div className="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+        <div className="pp-card p-3">
             <div className="row g-2 align-items-center">
                 {/* Search */}
                 <div className="col-12 col-lg-4">

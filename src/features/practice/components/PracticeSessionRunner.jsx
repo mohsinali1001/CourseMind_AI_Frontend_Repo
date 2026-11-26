@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import Button from '@/components/ui/Button';
 import WrittenAnswerInput from './WrittenAnswerInput';
 import ModelAnswerPanel from './ModelAnswerPanel';
+import PastPaperAnswerCard from './PastPaperAnswerCard';
+import BranchCoveragePanel from './BranchCoveragePanel';
 import {
     DIFFICULTY_BADGES,
     DIFFICULTY_LABELS,
@@ -72,17 +74,30 @@ export default function PracticeSessionRunner({
         );
     }
 
+    const isPastPaperSession = session?.practice_type === 'past_paper';
+    const isBranchSession =
+        session?.algorithm === 'Depth-First Search' ||
+        (Array.isArray(session?.topic_coverage) && session.topic_coverage.length > 0);
+
     const questionType = currentQuestion.question_type || QUESTION_TYPES.MCQ;
     const isObjective =
-        questionType === QUESTION_TYPES.MCQ || questionType === QUESTION_TYPES.TRUE_FALSE;
+        !isPastPaperSession &&
+        (questionType === QUESTION_TYPES.MCQ || questionType === QUESTION_TYPES.TRUE_FALSE);
     const isWritten =
-        questionType === QUESTION_TYPES.SHORT_ANSWER ||
-        questionType === QUESTION_TYPES.LONG_ANSWER;
+        !isPastPaperSession &&
+        (questionType === QUESTION_TYPES.SHORT_ANSWER ||
+            questionType === QUESTION_TYPES.LONG_ANSWER);
     const isTrueFalse = questionType === QUESTION_TYPES.TRUE_FALSE;
 
-    const formatLabel = QUESTION_TYPE_SHORT_LABELS[questionType] || 'MCQ';
-    const formatBadgeClass = QUESTION_TYPE_BADGES[questionType] || 'badge-soft-primary';
-    const formatIcon = QUESTION_TYPE_ICONS[questionType] || 'bi-ui-radios';
+    const formatLabel = isPastPaperSession
+        ? 'Past Paper'
+        : QUESTION_TYPE_SHORT_LABELS[questionType] || 'MCQ';
+    const formatBadgeClass = isPastPaperSession
+        ? 'badge-soft-primary'
+        : QUESTION_TYPE_BADGES[questionType] || 'badge-soft-primary';
+    const formatIcon = isPastPaperSession
+        ? 'bi-journal-text'
+        : QUESTION_TYPE_ICONS[questionType] || 'bi-ui-radios';
 
     const difficultyBadgeClass =
         DIFFICULTY_BADGES[currentQuestion.difficulty] || 'badge-soft-secondary';
@@ -124,10 +139,20 @@ export default function PracticeSessionRunner({
     const options = Array.isArray(currentQuestion.options) ? currentQuestion.options : [];
     const nextQuestion = session?.questions?.[currentIndex + 1];
     const nextFormat = nextQuestion?.question_type || QUESTION_TYPES.MCQ;
-    const nextFormatLabel = QUESTION_TYPE_SHORT_LABELS[nextFormat] || 'MCQ';
+    const nextFormatLabel = isPastPaperSession
+        ? 'Past Paper'
+        : QUESTION_TYPE_SHORT_LABELS[nextFormat] || 'MCQ';
 
     return (
         <div className="practice-runner mx-auto" style={{ maxWidth: 1040 }}>
+            {isBranchSession && (
+                <BranchCoveragePanel
+                    algorithm={session.algorithm}
+                    rootTopicTitle={session.root_topic?.title}
+                    topicCoverage={session.topic_coverage}
+                />
+            )}
+
             <div className="card border border-light-subtle rounded-4 bg-white shadow-sm overflow-hidden practice-console-card">
                 {/* 1. Console Header Strip */}
                 <div className="p-3.5 p-md-4 border-bottom border-light-subtle bg-white">
@@ -139,16 +164,24 @@ export default function PracticeSessionRunner({
 
                             <span className={`badge ${formatBadgeClass} rounded-pill text-2xs fw-semibold px-2.5 py-1 d-inline-flex align-items-center gap-1`}>
                                 <i className={`bi ${formatIcon}`} aria-hidden="true" />
-                                <span>{formatLabel} Format</span>
+                                <span>{formatLabel}</span>
                             </span>
 
-                            <span className={`badge ${difficultyBadgeClass} rounded-pill text-2xs fw-semibold px-2.5 py-1`}>
-                                {difficultyLabel}
-                            </span>
+                            {!isPastPaperSession && currentQuestion.difficulty && (
+                                <span className={`badge ${difficultyBadgeClass} rounded-pill text-2xs fw-semibold px-2.5 py-1`}>
+                                    {difficultyLabel}
+                                </span>
+                            )}
 
-                            {currentQuestion.max_marks != null && (
+                            {currentQuestion.topic_title && (
+                                <span className="badge branch-badge-soft rounded-pill text-2xs fw-semibold px-2.5 py-1">
+                                    {currentQuestion.topic_title}
+                                </span>
+                            )}
+
+                            {(currentQuestion.max_marks != null || currentQuestion.marks != null) && (
                                 <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2.5 py-1">
-                                    Max {currentQuestion.max_marks} Marks
+                                    {currentQuestion.max_marks ?? currentQuestion.marks} Marks
                                 </span>
                             )}
                         </div>
@@ -392,6 +425,21 @@ export default function PracticeSessionRunner({
                             </div>
                         </div>
                     )}
+                    {/* C. Past-Paper Written Practice (Stage F10A) */}
+                    {isPastPaperSession && (
+                        <PastPaperAnswerCard
+                            question={currentQuestion}
+                            value={writtenText}
+                            onChange={setWrittenText}
+                            onSubmit={handleWrittenSubmit}
+                            isSubmitting={isSubmitting}
+                            hasSubmitted={hasAnsweredCurrent}
+                            submittedResponse={
+                                currentAttempt?.writtenText || currentAttempt?.response_text
+                            }
+                            submittedAt={currentAttempt?.answeredAt}
+                        />
+                    )}
                 </div>
 
                 {/* 4. Bottom Progression & Action Strip (Stitch design) */}
@@ -403,7 +451,9 @@ export default function PracticeSessionRunner({
                             const attempt = attempts[q.id];
                             const isAnswered = Boolean(attempt);
                             const qFormat = q.question_type || QUESTION_TYPES.MCQ;
-                            const qFormatShort = QUESTION_TYPE_SHORT_LABELS[qFormat] || 'MCQ';
+                            const qFormatShort = isPastPaperSession
+                                ? 'Past Paper'
+                                : QUESTION_TYPE_SHORT_LABELS[qFormat] || 'MCQ';
 
                             let pillClass = 'bg-light text-secondary border-light-subtle';
                             let statusIcon = null;
@@ -413,7 +463,11 @@ export default function PracticeSessionRunner({
                             }
 
                             if (isAnswered) {
-                                if (attempt.grading_status === 'pending_review' || attempt.is_correct == null) {
+                                if (
+                                    attempt.marking_status === 'needs_review' ||
+                                    attempt.grading_status === 'pending_review' ||
+                                    attempt.is_correct == null
+                                ) {
                                     statusIcon = <i className="bi bi-clock-fill text-warning text-2xs" aria-hidden="true" />;
                                 } else if (attempt.is_correct) {
                                     statusIcon = <i className="bi bi-check-circle-fill text-success text-2xs" aria-hidden="true" />;

@@ -94,5 +94,20 @@ export const MIN_SESSION_QUESTIONS = 1;
 export const MAX_SESSION_QUESTIONS = 50;
 export const MAX_WRITTEN_ANSWER_LENGTH = 20_000;
 
+export const PRACTICE_MODES = Object.freeze({
+    GENERATED: 'generated',
+    PAST_PAPER: 'past-paper',
+    BRANCH: 'branch',
+});
+
+export const MAX_PAST_PAPER_LIMIT = 100;
+
+export const BRANCH_MIN_PER_TOPIC = 1;
+export const BRANCH_MAX_PER_TOPIC = 20;
+export const BRANCH_DEFAULT_PER_TOPIC = 5;
+export const BRANCH_MIN_TOTAL = 1;
+export const BRANCH_MAX_TOTAL = 50;
+export const BRANCH_DEFAULT_TOTAL = 50;
+
 // Gemini generation can take up to 60s
 export const GENERATE_TIMEOUT_MS = 60_000;

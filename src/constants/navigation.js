@@ -1,11 +1,6 @@
-import { ROUTES } from '@/constants/routes';
+import { COURSE_TAB, ROUTES, coursePath } from '@/constants/routes';
 import { ROLES } from '@/constants/roles';
 
-/**
- * Status values:
- * - 'available': Fully routable destination.
- * - 'coming-soon': Roadmap item under development.
- */
 export const NAVIGATION_STATUS = Object.freeze({
     AVAILABLE: 'available',
     COMING_SOON: 'coming-soon',
@@ -13,11 +8,7 @@ export const NAVIGATION_STATUS = Object.freeze({
 
 /**
  * Centralized navigation configuration for student and admin personas.
- *
- * Study tools (documents, syllabus, past papers, chat, practice ...) are NOT listed here.
- * They always belong to one course, so they live in the course workspace tabs
- * (see constants/courseTabs.js). While a course is open, the sidebar shows a course
- * picker so the student can switch course without losing the current tab.
+ * Only implemented routes are listed here.
  */
 export const NAVIGATION_ITEMS = Object.freeze([
     // ---- MAIN ----
@@ -38,31 +29,31 @@ export const NAVIGATION_ITEMS = Object.freeze([
         status: NAVIGATION_STATUS.AVAILABLE,
     },
 
-    // ---- ADMINISTRATION (Admin Role Only) ----
+    // ---- ADMIN (Admin Role Only) ----
     {
         id: 'admin-dashboard',
-        label: 'Admin Overview',
+        label: 'Admin Dashboard',
         path: ROUTES.ADMIN,
         icon: 'bi-speedometer2',
-        group: 'ADMINISTRATION',
+        group: 'ADMIN',
         role: ROLES.ADMIN,
         status: NAVIGATION_STATUS.AVAILABLE,
     },
     {
         id: 'admin-users',
-        label: 'User Directory',
+        label: 'Manage Users',
         path: ROUTES.ADMIN_USERS,
         icon: 'bi-people',
-        group: 'ADMINISTRATION',
+        group: 'ADMIN',
         role: ROLES.ADMIN,
         status: NAVIGATION_STATUS.AVAILABLE,
     },
     {
         id: 'admin-courses',
-        label: 'Course Inventory',
+        label: 'All Courses',
         path: ROUTES.ADMIN_COURSES,
         icon: 'bi-collection',
-        group: 'ADMINISTRATION',
+        group: 'ADMIN',
         role: ROLES.ADMIN,
         status: NAVIGATION_STATUS.AVAILABLE,
     },
@@ -77,6 +68,69 @@ export const NAVIGATION_ITEMS = Object.freeze([
         status: NAVIGATION_STATUS.AVAILABLE,
     },
 ]);
+
+/**
+ * All 9 implemented course workspace study tools scoped to the active courseId.
+ */
+export function getStudyToolLinks(courseId) {
+    if (!courseId) return [];
+    return [
+        {
+            id: 'study-overview',
+            label: 'Overview',
+            path: coursePath(courseId, COURSE_TAB.OVERVIEW),
+            icon: 'bi-grid-1x2',
+        },
+        {
+            id: 'study-documents',
+            label: 'Documents',
+            path: coursePath(courseId, COURSE_TAB.DOCUMENTS),
+            icon: 'bi-folder2-open',
+        },
+        {
+            id: 'study-syllabus',
+            label: 'Syllabus',
+            path: coursePath(courseId, COURSE_TAB.SYLLABUS),
+            icon: 'bi-diagram-3',
+        },
+        {
+            id: 'study-past-papers',
+            label: 'Past Papers',
+            path: coursePath(courseId, COURSE_TAB.PAST_PAPERS),
+            icon: 'bi-journal-text',
+        },
+        {
+            id: 'study-chat',
+            label: 'AI Chat',
+            path: coursePath(courseId, COURSE_TAB.CHAT),
+            icon: 'bi-stars',
+        },
+        {
+            id: 'study-practice',
+            label: 'Practice & Drill',
+            path: coursePath(courseId, COURSE_TAB.PRACTICE),
+            icon: 'bi-lightning-charge',
+        },
+        {
+            id: 'study-quiz-duel',
+            label: 'Quiz Duel',
+            path: coursePath(courseId, COURSE_TAB.QUIZ_DUEL),
+            icon: 'bi-grid-3x3-gap',
+        },
+        {
+            id: 'study-insights',
+            label: 'Topic Insights',
+            path: coursePath(courseId, COURSE_TAB.INSIGHTS),
+            icon: 'bi-graph-up-arrow',
+        },
+        {
+            id: 'study-plan',
+            label: 'Study Plan',
+            path: coursePath(courseId, COURSE_TAB.STUDY_PLAN),
+            icon: 'bi-calendar-check',
+        },
+    ];
+}
 
 /**
  * Filter navigation items by user role and group them by category.

@@ -30,7 +30,7 @@ export default function UpcomingExamsList({
 
     if (isLoading) {
         return (
-            <div className="card border border-light-subtle rounded-4 p-4 bg-white shadow-2xs mb-4">
+            <div className="cm-dash-card p-4 mb-4">
                 <div className="d-flex align-items-center justify-content-between mb-3 placeholder-glow">
                     <span className="placeholder rounded col-4" style={{ height: 20 }} />
                     <span className="placeholder rounded-pill col-2" style={{ height: 22 }} />
@@ -54,7 +54,7 @@ export default function UpcomingExamsList({
     }
 
     return (
-        <div className="card border border-light-subtle rounded-4 p-4 p-md-4.5 bg-white shadow-2xs mb-4 upcoming-exams-card">
+        <div className="cm-dash-card p-4 mb-4 upcoming-exams-card">
             {/* Header */}
             <div className="d-flex align-items-center justify-content-between mb-3.5 pb-2 border-bottom border-light-subtle flex-wrap gap-2">
                 <div className="d-flex align-items-center gap-2">
@@ -160,11 +160,11 @@ export default function UpcomingExamsList({
                                 </div>
 
                                 {/* Right: Status Pill & Action Link */}
-                                <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-2 flex-shrink-0">
+                                <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-2 flex-wrap flex-shrink-0">
                                     {isCritical ? (
-                                        <span className="badge bg-danger-subtle text-danger rounded-pill text-2xs px-2.5 py-1 fw-bold animate-pulse">
-                                            <i className="bi bi-alarm me-1" aria-hidden="true" />
-                                            Exam Week
+                                        <span className="badge bg-danger-subtle text-danger rounded-pill text-2xs px-2.5 py-1 fw-bold d-inline-flex align-items-center" style={{ gap: 5 }}>
+                                            <i className="bi bi-alarm" aria-hidden="true" />
+                                            <span>Exam Week</span>
                                         </span>
                                     ) : isApproaching ? (
                                         <span className="badge bg-warning-subtle text-warning-emphasis rounded-pill text-2xs px-2.5 py-1 fw-semibold">
@@ -174,7 +174,7 @@ export default function UpcomingExamsList({
 
                                     <Link
                                         to={coursePath(course.id, COURSE_TAB.OVERVIEW)}
-                                        className="btn btn-sm btn-white border border-light-subtle shadow-2xs text-secondary hover-text-primary px-3 py-1.5 text-xs fw-semibold d-inline-flex align-items-center gap-1 text-decoration-none"
+                                        className="dashboard-secondary-btn py-1.5 px-3 text-xs"
                                         title={`Open workspace for ${course.title}`}
                                     >
                                         <span>Open</span>

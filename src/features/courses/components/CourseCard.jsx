@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Dropdown } from 'react-bootstrap';
-import Badge from '@/components/ui/Badge';
 import { formatRelativeTime, formatDate } from '@/utils/formatDate';
 import { ROUTES } from '@/constants/routes';
 
 /**
- * CourseCard - Visual card representation of an enrolled course.
- * Shows code, semester, title, description, timestamps, and contextual actions.
+ * CourseCard - Visual card representation of an enrolled course (12px radius, zero vertical dead space).
  */
 export default function CourseCard({
     course,
@@ -16,39 +14,28 @@ export default function CourseCard({
     const { id, title, course_code, semester, description, updated_at, created_at } = course;
     const detailUrl = `${ROUTES.COURSES}/${id}`;
 
-    // Color theme variant based on first character of title or code for visual distinction
-    const getVariant = (str = '') => {
-        const variants = ['primary', 'violet', 'blue', 'pink'];
-        const index = str.charCodeAt(0) % variants.length;
-        return variants[index];
-    };
-
-    const variant = getVariant(course_code || title);
-
     return (
-        <div className="card h-100 border border-light-subtle shadow-sm rounded-4 bg-white card-interactive d-flex flex-column">
-            <div className="card-body p-4 d-flex flex-column">
-                {/* Header: Badges & Context Menu */}
+        <div className="cm-course-card h-100 d-flex flex-column">
+            <div className="p-4 d-flex flex-column flex-grow-1">
+                {/* Header: Metadata Chips & Context Menu */}
                 <div className="d-flex align-items-start justify-content-between gap-2 mb-3">
                     <div className="d-flex flex-wrap align-items-center gap-1.5">
-                        {course_code ? (
-                            <Badge variant={variant} soft className="fw-semibold">
-                                {course_code}
-                            </Badge>
-                        ) : (
-                            <Badge variant="neutral" soft>
-                                General
-                            </Badge>
-                        )}
+                        <span className="cm-course-chip badge-soft-primary fw-semibold">
+                            {course_code || 'General'}
+                        </span>
+
                         {semester && (
-                            <Badge variant="neutral" soft className="text-secondary">
-                                <i className="bi bi-calendar3 me-1" aria-hidden="true" />
-                                {semester}
-                            </Badge>
+                            <span className="cm-course-chip bg-light text-secondary border border-light-subtle">
+                                <i className="bi bi-calendar3" aria-hidden="true" />
+                                <span>{semester}</span>
+                            </span>
                         )}
-                        <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2 py-0.5">
-                            <i className="bi bi-clock-history me-1 text-primary" aria-hidden="true" />
-                            {course.hours_per_day != null ? Number(course.hours_per_day) : 2} hrs/day
+
+                        <span className="cm-course-chip bg-light text-secondary border border-light-subtle">
+                            <i className="bi bi-clock-history text-primary" aria-hidden="true" />
+                            <span>
+                                {course.hours_per_day != null ? Number(course.hours_per_day) : 2} hrs/day
+                            </span>
                         </span>
                     </div>
 
@@ -100,32 +87,38 @@ export default function CourseCard({
                     </Link>
                 </h3>
 
-                {/* Description */}
+                {/* Description (no artificial min-height dead space) */}
                 <p
-                    className="text-secondary text-sm mb-4 flex-grow-1"
+                    className="text-secondary text-sm mb-0"
                     style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 3,
                         WebkitBoxOrient: 'vertical',
                         overflow: 'hidden',
                         lineHeight: 1.5,
-                        minHeight: '4.5em',
                     }}
                 >
                     {description || 'No description provided for this course.'}
                 </p>
 
                 {/* Footer: Date & Quick Actions */}
-                <div className="pt-3 border-top d-flex align-items-center justify-content-between text-xs text-secondary mt-auto">
-                    <span title={`Created ${formatDate(created_at)}`}>
-                        <i className="bi bi-clock me-1" aria-hidden="true" />
-                        {updated_at ? `Updated ${formatRelativeTime(updated_at)}` : `Added ${formatDate(created_at)}`}
+                <div className="cm-course-footer mt-auto">
+                    <span
+                        className="cm-course-chip px-0 bg-transparent text-secondary"
+                        title={`Created ${formatDate(created_at)}`}
+                    >
+                        <i className="bi bi-clock" aria-hidden="true" />
+                        <span>
+                            {updated_at
+                                ? `Updated ${formatRelativeTime(updated_at)}`
+                                : `Added ${formatDate(created_at)}`}
+                        </span>
                     </span>
 
-                    <div className="d-flex align-items-center gap-1">
+                    <div className="d-inline-flex align-items-center gap-1.5 flex-shrink-0">
                         <button
                             type="button"
-                            className="btn btn-sm btn-ghost p-1 text-secondary"
+                            className="btn btn-sm btn-ghost p-1.5 text-secondary"
                             onClick={() => onEdit?.(course)}
                             title="Edit course"
                             aria-label={`Edit ${title}`}
@@ -134,9 +127,11 @@ export default function CourseCard({
                         </button>
                         <Link
                             to={detailUrl}
-                            className="btn btn-sm btn-light py-1 px-2.5 rounded-2 text-xs fw-semibold text-primary"
+                            className="btn btn-sm btn-light py-1 px-2.5 rounded-2 text-xs fw-semibold text-primary d-inline-flex align-items-center text-decoration-none"
+                            style={{ gap: 6 }}
                         >
-                            Open &rarr;
+                            <span>Open</span>
+                            <i className="bi bi-arrow-right" aria-hidden="true" />
                         </Link>
                     </div>
                 </div>

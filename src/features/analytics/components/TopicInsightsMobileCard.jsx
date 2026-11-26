@@ -1,8 +1,7 @@
-import Button from '@/components/ui/Button';
 import TopicPerformanceBadge from './TopicPerformanceBadge';
 
 /**
- * Mobile Card View for a single topic (used on screens < 992px).
+ * TopicInsightsMobileCard - Clean stacked card view for screens < 992px.
  */
 export default function TopicInsightsMobileCard({
     topic,
@@ -15,36 +14,34 @@ export default function TopicInsightsMobileCard({
     const frequencyPct = topic.paper_frequency_percentage ?? 0;
 
     return (
-        <div
-            className={`card border rounded-4 p-3.5 ${
-                isParent ? 'bg-light-subtle border-primary-subtle' : 'bg-white border-light-subtle shadow-2xs'
-            }`}
-        >
-            {/* Header: Title, Unit badge, and Performance badge */}
-            <div className="d-flex align-items-start justify-content-between gap-2.5 mb-2.5">
-                <div className="min-w-0">
-                    <div className="d-flex align-items-center gap-2 flex-wrap mb-1">
-                        <i
-                            className={`bi ${
-                                isParent ? 'bi-folder2-open text-primary' : 'bi-file-earmark-text text-secondary'
-                            } fs-6 flex-shrink-0`}
-                            aria-hidden="true"
-                        />
-                        <span className="fw-bold text-dark text-sm">{topic.topic_title}</span>
-                        {isParent && (
-                            <span className="badge badge-soft-primary text-2xs rounded-pill">
-                                Unit • {topic.childCount} {topic.childCount === 1 ? 'subtopic' : 'subtopics'}
-                            </span>
-                        )}
+        <div className={`insights-mobile-card ${isParent ? 'is-parent' : ''}`}>
+            {/* Top Row: Icon + 8px gap + Title + Performance Badge */}
+            <div className="d-flex align-items-start justify-content-between gap-2.5">
+                <div className="d-flex align-items-start min-w-0" style={{ gap: 8 }}>
+                    <i
+                        className={`bi ${
+                            isParent ? 'bi-folder2-open text-primary' : 'bi-file-earmark-text text-secondary'
+                        } flex-shrink-0`}
+                        style={{ marginTop: 2 }}
+                        aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                        <div
+                            className="fw-semibold"
+                            style={{ fontSize: '14px', color: '#11152D', lineHeight: 1.35 }}
+                        >
+                            {topic.topic_title}
+                        </div>
                         {topic.parent_title && (
-                            <span className="badge badge-soft-neutral text-2xs rounded-pill text-muted">
+                            <span className="text-2xs text-muted d-block mt-0.5">
                                 in {topic.parent_title}
                             </span>
                         )}
                     </div>
                 </div>
+
                 {isParent ? (
-                    <span className="badge badge-soft-neutral text-2xs rounded-pill flex-shrink-0">
+                    <span className="badge badge-soft-neutral text-2xs rounded-pill flex-shrink-0 px-2 py-1">
                         Parent Unit
                     </span>
                 ) : (
@@ -52,24 +49,40 @@ export default function TopicInsightsMobileCard({
                 )}
             </div>
 
-            {/* Metrics Grid */}
-            <div className="row g-2 text-xs py-2.5 my-1 border-top border-bottom border-light-subtle bg-light-subtle rounded-3 px-1">
-                <div className="col-6">
-                    <span className="text-muted d-block text-2xs text-uppercase letter-spacing-wide">Exam Frequency</span>
+            {/* 2-Column Metrics Grid */}
+            <div className="insights-mobile-metrics text-xs">
+                <div>
+                    <span className="text-muted d-block text-2xs text-uppercase fw-bold mb-1">
+                        Exam Frequency
+                    </span>
                     {courseHasFrequencyData ? (
-                        <div className="d-flex align-items-center gap-1.5 mt-0.5">
-                            <span className="fw-bold text-dark">{frequencyPct}%</span>
-                            <span className="text-2xs text-muted">({topic.papers_with_topic}/{topic.total_ready_papers})</span>
+                        <div>
+                            <div className="insights-freq-row">
+                                <div className="insights-freq-track" style={{ width: 64 }}>
+                                    <div
+                                        className="insights-freq-fill"
+                                        style={{ width: `${Math.min(100, Math.max(0, frequencyPct))}%` }}
+                                    />
+                                </div>
+                                <span className="insights-freq-pct" style={{ minWidth: 32 }}>
+                                    {frequencyPct}%
+                                </span>
+                            </div>
+                            <div className="insights-freq-papers">
+                                {topic.papers_with_topic ?? 0}/{topic.total_ready_papers ?? 0} papers
+                            </div>
                         </div>
                     ) : (
-                        <span className="text-muted text-xs">—</span>
+                        <span className="text-muted">—</span>
                     )}
                 </div>
 
-                <div className="col-6">
-                    <span className="text-muted d-block text-2xs text-uppercase letter-spacing-wide">Accuracy</span>
+                <div>
+                    <span className="text-muted d-block text-2xs text-uppercase fw-bold mb-1">
+                        Accuracy
+                    </span>
                     <span
-                        className={`fw-bold text-xs d-inline-block mt-0.5 ${
+                        className={`fw-bold ${
                             topic.accuracy_percentage != null
                                 ? topic.accuracy_percentage >= 80
                                     ? 'text-success'
@@ -83,38 +96,44 @@ export default function TopicInsightsMobileCard({
                     </span>
                 </div>
 
-                <div className="col-6">
-                    <span className="text-muted d-block text-2xs text-uppercase letter-spacing-wide">Attempts</span>
-                    <span className="text-dark fw-medium mt-0.5 d-block">
+                <div>
+                    <span className="text-muted d-block text-2xs text-uppercase fw-bold mb-1">
+                        Attempts
+                    </span>
+                    <span className="text-dark fw-medium">
                         {isParent
                             ? `${topic.attempted_questions || 0} in unit`
                             : `${topic.attempted_questions || 0} (${topic.correct_answers || 0} correct)`}
                     </span>
                 </div>
 
-                <div className="col-6">
-                    <span className="text-muted d-block text-2xs text-uppercase letter-spacing-wide">Recency</span>
-                    <span className="text-dark fw-medium mt-0.5 d-block">
+                <div>
+                    <span className="text-muted d-block text-2xs text-uppercase fw-bold mb-1">
+                        Recency
+                    </span>
+                    <span className="text-dark fw-medium">
                         {formatRecency(topic.days_since_practice, topic.last_practised_at)}
                         {topic.last_practised_at && (
-                            <span className="text-2xs text-muted d-block">{formatDate(topic.last_practised_at)}</span>
+                            <span className="text-2xs text-muted ms-1">
+                                ({formatDate(topic.last_practised_at)})
+                            </span>
                         )}
                     </span>
                 </div>
             </div>
 
-            {/* Footer Action */}
+            {/* Bottom Action Bar (Leaf Topics) */}
             {topic.is_leaf && (
-                <div className="mt-3">
-                    <Button
-                        variant="white"
-                        size="sm"
-                        className="btn-practise w-100 py-2 border shadow-2xs d-inline-flex align-items-center justify-content-center gap-1.5 text-xs fw-semibold"
+                <div className="mt-3 pt-2.5 border-top border-light-subtle">
+                    <button
+                        type="button"
+                        className="btn-practise w-100"
+                        style={{ minHeight: 38 }}
                         onClick={() => onPractiseClick(topic)}
                     >
-                        <i className="bi bi-lightning-charge-fill text-primary" aria-hidden="true" />
-                        <span>Practise This Topic</span>
-                    </Button>
+                        <i className="bi bi-lightning-charge-fill" aria-hidden="true" />
+                        <span>Practise</span>
+                    </button>
                 </div>
             )}
         </div>

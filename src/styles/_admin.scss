@@ -1,0 +1,248 @@
+// =====================================================================
+// CourseMind AI — Admin Console & Dashboard Styles
+// =====================================================================
+
+.admin-dashboard-page,
+.admin-users-page,
+.admin-courses-page {
+    .admin-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .admin-btn-secondary {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid #e8eaf2;
+        background: #ffffff;
+        color: #11152d;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+            background: #f4f6fb;
+            border-color: #d6dae6;
+            color: #11152d;
+        }
+    }
+
+    .admin-btn-primary {
+        padding: 8px 16px;
+        border-radius: 8px;
+        background: #0077fe;
+        color: #ffffff;
+        border: 1px solid #0077fe;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+            background: #0066dc;
+            border-color: #0066dc;
+            color: #ffffff;
+        }
+    }
+}
+
+// ---------- KPI Stat Cards Grid ----------
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+
+    @media (min-width: 576px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1200px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.admin-stat-card {
+    background: #ffffff;
+    border: 1px solid #e8eaf2;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+
+    &:hover {
+        border-color: #d4daf0;
+        box-shadow: 0 6px 18px rgba(17, 21, 45, 0.06);
+    }
+
+    &__eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #626a80;
+    }
+
+    &__icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+    }
+
+    &__value {
+        font-size: 1.875rem;
+        line-height: 1.15;
+        font-weight: 700;
+        color: #11152d;
+        letter-spacing: -0.02em;
+        margin: 10px 0 12px;
+    }
+
+    &__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    &__helper {
+        font-size: 12.5px;
+        color: #626a80;
+        min-width: 0;
+    }
+
+    &__pill {
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+}
+
+// ---------- 2-Column Overview Grid ----------
+.admin-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-bottom: 28px;
+
+    @media (min-width: 992px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.admin-panel-card {
+    background: #ffffff;
+    border: 1px solid #e8eaf2;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-width: 0;
+
+    &__title {
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #11152d;
+        margin: 0;
+    }
+}
+
+.admin-panel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0077fe;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+        color: #0066dc;
+        text-decoration: underline;
+    }
+}
+
+.admin-list-row {
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid #eef1f6;
+    background: #fafbfd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+}
+
+.admin-health-row {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #eef1f6;
+    background: #fafbfd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+
+    &__left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+}
+
+// ---------- Admin Directory & Inventory Tables ----------
+.admin-table-card {
+    background: #ffffff;
+    border: 1px solid #e8eaf2;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    overflow: hidden;
+
+    .admin-table-search {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .table th,
+    .table td {
+        padding: 14px 16px;
+    }
+}
+
+.admin-inline-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}

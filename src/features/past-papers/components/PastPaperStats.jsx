@@ -39,10 +39,10 @@ export default function PastPaperStats({ stats = {} }) {
     ];
 
     return (
-        <div className="row g-3 mb-4">
+        <div className="row g-3">
             {cards.map((c) => (
                 <div key={c.label} className="col-6 col-md-3">
-                    <div className="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                    <div className="pp-card p-3 h-100">
                         <div className="d-flex align-items-center justify-content-between">
                             <div>
                                 <span className="label-sm text-muted d-block">{c.label}</span>

@@ -15,7 +15,7 @@ export default function AuthShowcase() {
             <div className="position-relative z-1 d-flex align-items-center justify-content-between">
                 <Link
                     to={ROUTES.HOME}
-                    className="btn btn-sm btn-white rounded-pill px-3 py-1 text-xs d-inline-flex align-items-center gap-2 text-decoration-none shadow-sm"
+                    className="btn btn-sm btn-white rounded-pill px-3 py-1 text-xs auth-back-link text-decoration-none shadow-sm"
                 >
                     <i className="bi bi-arrow-left" aria-hidden="true" />
                     <span>Back to Homepage</span>

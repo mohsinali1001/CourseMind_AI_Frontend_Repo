@@ -9,6 +9,23 @@ import { useAdminCourses } from '../hooks/useAdminCourses';
 import { usePlatformHealth } from '../hooks/usePlatformHealth';
 import { ROUTES } from '@/constants/routes';
 
+function formatServiceBadge(status) {
+    const normalized = String(status || '').toLowerCase();
+    if (normalized === 'healthy') {
+        return { label: 'Healthy', cls: 'badge-soft-success' };
+    }
+    if (normalized === 'online' || normalized === 'operational') {
+        return { label: 'Operational', cls: 'badge-soft-success' };
+    }
+    if (normalized === 'standby') {
+        return { label: 'Standby', cls: 'badge-soft-neutral' };
+    }
+    if (normalized === 'degraded' || normalized === 'error') {
+        return { label: 'Degraded', cls: 'badge-soft-warning' };
+    }
+    return { label: 'Checking...', cls: 'badge-soft-neutral' };
+}
+
 /**
  * AdminDashboardPage - Executive administrative command center.
  * Integrates real GET /admin/stats, GET /admin/users, and GET /admin/courses data.
@@ -31,16 +48,41 @@ export default function AdminDashboardPage() {
         courses,
     } = useAdminCourses({ limit: 5 });
 
-    const { health } = usePlatformHealth();
+    const { health, isLoading: isHealthLoading } = usePlatformHealth();
+
+    const apiBadge = formatServiceBadge(isHealthLoading ? 'checking' : health?.status);
+    const dbBadge = formatServiceBadge(isHealthLoading ? 'checking' : health?.services?.database);
+    const workerBadge = formatServiceBadge(isHealthLoading ? 'checking' : health?.services?.storage);
+
+    const serviceRows = [
+        {
+            id: 'api',
+            label: 'Backend API Server',
+            icon: 'bi-hdd-network text-primary',
+            badge: apiBadge,
+        },
+        {
+            id: 'db',
+            label: 'Supabase Database & Auth',
+            icon: 'bi-database text-purple',
+            badge: dbBadge,
+        },
+        {
+            id: 'worker',
+            label: 'AI & Document Worker',
+            icon: 'bi-cpu text-secondary',
+            badge: workerBadge,
+        },
+    ];
 
     if (isStatsError) {
         return (
             <div className="admin-dashboard-page">
                 <PageHeader
                     title="Admin Overview"
-                    description="Monitor platform health, verify user registrations, and audit system courses."
+                    description="Monitor platform health, recent user registrations, and system-wide courses."
                     breadcrumbs={[
-                        { label: 'Workspace', to: ROUTES.DASHBOARD },
+                        { label: 'Admin Console', to: ROUTES.ADMIN },
                         { label: 'Admin Overview' },
                     ]}
                 />
@@ -58,25 +100,19 @@ export default function AdminDashboardPage() {
         <div className="admin-dashboard-page">
             <PageHeader
                 title="Admin Overview"
-                description="Monitor platform health, verify user registrations, and audit system courses."
+                description="Monitor platform health, recent user registrations, and system-wide courses."
                 breadcrumbs={[
-                    { label: 'Workspace', to: ROUTES.DASHBOARD },
+                    { label: 'Admin Console', to: ROUTES.ADMIN },
                     { label: 'Admin Overview' },
                 ]}
                 actions={
-                    <div className="d-flex align-items-center gap-2">
-                        <Link
-                            to={ROUTES.ADMIN_USERS}
-                            className="btn btn-white btn-sm px-3 py-2 rounded-3 text-secondary shadow-sm text-decoration-none"
-                        >
-                            <i className="bi bi-people me-1.5" aria-hidden="true" />
+                    <div className="admin-header-actions">
+                        <Link to={ROUTES.ADMIN_USERS} className="admin-btn-secondary">
+                            <i className="bi bi-people" aria-hidden="true" />
                             <span>Users Directory</span>
                         </Link>
-                        <Link
-                            to={ROUTES.ADMIN_COURSES}
-                            className="btn btn-gradient btn-sm px-3 py-2 rounded-3 text-white shadow-sm text-decoration-none"
-                        >
-                            <i className="bi bi-journal-text me-1.5" aria-hidden="true" />
+                        <Link to={ROUTES.ADMIN_COURSES} className="admin-btn-primary">
+                            <i className="bi bi-journal-text" aria-hidden="true" />
                             <span>Course Inventory</span>
                         </Link>
                     </div>
@@ -86,61 +122,49 @@ export default function AdminDashboardPage() {
             {/* Real Stats Cards */}
             <AdminStatCards stats={stats} isLoading={isStatsLoading} />
 
-            <div className="row g-4 mb-4">
+            {/* 2-Column Content Grid */}
+            <div className="admin-content-grid">
                 {/* Recent Users Widget */}
-                <div className="col-12 col-lg-6">
-                    <RecentUsersCard users={users} isLoading={isUsersLoading} />
-                </div>
+                <RecentUsersCard users={users} isLoading={isUsersLoading} />
 
-                {/* Course Inventory Overview & Platform Health */}
-                <div className="col-12 col-lg-6">
-                    <div className="card border-0 shadow-sm rounded-4 bg-white p-4 h-100 d-flex flex-column justify-content-between">
-                        <div>
-                            <div className="d-flex align-items-center justify-content-between mb-3">
-                                <h3 className="h6 fw-bold text-dark mb-0">Platform Health & Status</h3>
-                                <span className="badge badge-soft-success text-xs px-2.5 py-1 rounded-pill d-inline-flex align-items-center gap-1">
-                                    <span className="rounded-circle bg-success" style={{ width: 6, height: 6 }} />
-                                    <span>{health.status.toUpperCase()}</span>
-                                </span>
-                            </div>
-
-                            <p className="text-secondary text-sm mb-4">
-                                CourseMind AI backend services, database connections, and authentication pipelines.
-                            </p>
-
-                            <div className="d-flex flex-column gap-2 mb-4">
-                                <div className="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-light border text-xs">
-                                    <span className="fw-semibold text-dark">
-                                        <i className="bi bi-database text-primary me-2" />
-                                        Supabase Database & Profiles
-                                    </span>
-                                    <span className="badge badge-soft-success">Operational</span>
-                                </div>
-                                <div className="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-light border text-xs">
-                                    <span className="fw-semibold text-dark">
-                                        <i className="bi bi-shield-lock text-purple me-2" />
-                                        JWT Session & Refresh Tokens
-                                    </span>
-                                    <span className="badge badge-soft-success">Operational</span>
-                                </div>
-                                <div className="d-flex align-items-center justify-content-between p-2.5 rounded-3 bg-light border text-xs">
-                                    <span className="fw-semibold text-dark">
-                                        <i className="bi bi-cloud-arrow-up text-secondary me-2" />
-                                        Document Ingestion Service
-                                    </span>
-                                    <span className="badge badge-soft-neutral">Phase 5 Ready</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="pt-3 border-top d-flex align-items-center justify-content-between text-xs">
-                            <span className="text-muted">
-                                Total published courses: <strong className="text-dark">{stats?.total_courses || 0}</strong>
+                {/* Platform Health & Status */}
+                <div className="admin-panel-card">
+                    <div>
+                        <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <h3 className="admin-panel-card__title">Platform Health &amp; Status</h3>
+                            <span className={`badge ${apiBadge.cls} text-xs px-2.5 py-1 rounded-pill d-inline-flex align-items-center gap-1`}>
+                                <span className="rounded-circle bg-success" style={{ width: 6, height: 6 }} />
+                                <span>{apiBadge.label}</span>
                             </span>
-                            <Link to={ROUTES.ADMIN_COURSES} className="text-primary text-decoration-none fw-semibold">
-                                Audit courses ({courses?.length || 0}) &rarr;
-                            </Link>
                         </div>
+
+                        <p className="text-secondary text-sm mb-3">
+                            CourseMind AI backend services, database connections, and document processing pipeline.
+                        </p>
+
+                        <div className="d-flex flex-column gap-2 mb-4">
+                            {serviceRows.map((row) => (
+                                <div key={row.id} className="admin-health-row text-xs">
+                                    <div className="admin-health-row__left">
+                                        <i className={`bi ${row.icon} flex-shrink-0`} aria-hidden="true" />
+                                        <span className="fw-semibold text-dark text-truncate">{row.label}</span>
+                                    </div>
+                                    <span className={`badge ${row.badge.cls} flex-shrink-0`}>
+                                        {row.badge.label}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 text-xs">
+                        <span className="text-muted">
+                            Total published courses: <strong className="text-dark">{stats?.total_courses || 0}</strong>
+                        </span>
+                        <Link to={ROUTES.ADMIN_COURSES} className="admin-panel-link">
+                            <span>Audit courses ({courses?.length || 0})</span>
+                            <i className="bi bi-arrow-right" aria-hidden="true" />
+                        </Link>
                     </div>
                 </div>
             </div>

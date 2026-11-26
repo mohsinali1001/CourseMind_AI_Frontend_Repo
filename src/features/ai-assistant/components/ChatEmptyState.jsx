@@ -13,14 +13,14 @@ const PROMPT_SUGGESTIONS = [
     {
         id: 'exam-topics',
         icon: 'bi-bar-chart-fill',
-        iconColor: '#0058be',
+        iconColor: '#0077fe',
         title: 'Frequent Exam Focus',
         desc: 'Which topics appear most frequently in past exams and require revision?',
     },
     {
         id: 'compare',
         icon: 'bi-arrow-left-right',
-        iconColor: '#8b5cf6',
+        iconColor: '#712ae2',
         title: 'Compare & Contrast',
         desc: 'Summarize the key differences and trade-offs between approaches in the syllabus.',
     },
@@ -34,7 +34,7 @@ const PROMPT_SUGGESTIONS = [
 ];
 
 /**
- * ChatEmptyState - Displays a centered, professional 2x2 study prompt board.
+ * ChatEmptyState - Centered empty state with balanced 2x2 prompt grid (1-col on mobile).
  */
 export default function ChatEmptyState({
     courseId,
@@ -44,21 +44,20 @@ export default function ChatEmptyState({
 }) {
     const navigate = useNavigate();
 
-    // ── Precondition Not Met: 0 Ready Documents ───────────────────────────────
     if (!hasReadyDocs) {
         return (
-            <div className="chat-empty-inner text-center py-4">
+            <div className="chat-empty-inner text-center">
                 <div
-                    className="badge-soft-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-2xs"
-                    style={{ width: 60, height: 60 }}
+                    className="badge-soft-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                    style={{ width: 44, height: 44 }}
                 >
-                    <i className="bi bi-file-earmark-arrow-up fs-3 text-warning" aria-hidden="true" />
+                    <i className="bi bi-file-earmark-arrow-up fs-5 text-warning" aria-hidden="true" />
                 </div>
-                <h3 className="fs-5 fw-bold text-dark mb-1.5">
+                <h3 className="fw-bold text-dark mb-1" style={{ fontSize: '1.25rem' }}>
                     Course Documents Needed
                 </h3>
                 <p className="text-secondary text-sm mb-4 mx-auto" style={{ maxWidth: 440, lineHeight: 1.55 }}>
-                    CourseMind AI strictly grounds every answer in your uploaded syllabus, lecture notes, and past papers. To begin asking questions, upload and process at least one document.
+                    CourseMind AI strictly grounds every answer in your uploaded materials. Upload and process at least one document to begin.
                 </p>
                 <Button
                     variant="gradient"
@@ -73,61 +72,59 @@ export default function ChatEmptyState({
         );
     }
 
-    // ── Documents Ready: 2x2 Interactive Study Prompt Board ───────────────────
     return (
-        <div className="chat-empty-inner text-center py-3">
+        <div className="chat-empty-inner text-center">
             <div
-                className="badge-soft-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-2.5 shadow-2xs"
-                style={{ width: 56, height: 56 }}
+                className="badge-soft-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-2.5"
+                style={{ width: 44, height: 44 }}
             >
-                <i className="bi bi-stars fs-4 text-primary" aria-hidden="true" />
+                <i className="bi bi-stars fs-5 text-primary" aria-hidden="true" />
             </div>
 
-            <h3 className="fs-5 fw-bold text-dark mb-1">
+            <h3 className="fw-bold text-dark mb-1" style={{ fontSize: '1.25rem' }}>
                 Your Course Study Assistant
             </h3>
-            <p className="text-secondary text-sm mb-4 mx-auto" style={{ maxWidth: 480, lineHeight: 1.5 }}>
-                Ask questions about your uploaded materials. Every answer includes verifiable source citations from your{' '}
-                <strong className="text-dark fw-semibold">{readyCount} ready {readyCount === 1 ? 'document' : 'documents'}</strong>.
+            <p className="text-secondary text-sm mb-4 mx-auto" style={{ maxWidth: 520, lineHeight: 1.5 }}>
+                Ask questions about your uploaded materials — every answer includes verified citations from your{' '}
+                <strong className="text-dark fw-semibold">
+                    {readyCount} ready {readyCount === 1 ? 'document' : 'documents'}
+                </strong>.
             </p>
 
-            {/* 2x2 Prompt Card Grid */}
+            {/* Suggested Study Prompts Grid */}
             <div className="text-start">
                 <div className="d-flex align-items-center justify-content-between mb-2.5 px-1">
                     <span className="text-2xs fw-bold text-uppercase tracking-wider text-muted">
                         Suggested study prompts
                     </span>
                     <span className="text-2xs text-muted">
-                        Click any prompt to begin
+                        Click a prompt to begin
                     </span>
                 </div>
 
-                <div className="row g-2.5">
+                <div className="prompt-grid">
                     {PROMPT_SUGGESTIONS.map((item) => (
-                        <div key={item.id} className="col-12 col-md-6">
-                            <button
-                                type="button"
-                                className="prompt-card h-100"
-                                onClick={() => onSelectPrompt?.(item.desc)}
-                            >
-                                <div className="d-flex align-items-center justify-content-between w-100">
-                                    <div className="d-flex align-items-center gap-2">
-                                        <i
-                                            className={`bi ${item.icon} prompt-card-icon`}
-                                            style={{ color: item.iconColor }}
-                                            aria-hidden="true"
-                                        />
-                                        <span className="fw-semibold text-dark text-xs">
-                                            {item.title}
-                                        </span>
-                                    </div>
-                                    <i className="bi bi-arrow-right text-muted text-xs prompt-card-arrow" aria-hidden="true" />
+                        <button
+                            key={item.id}
+                            type="button"
+                            className="prompt-card"
+                            onClick={() => onSelectPrompt?.(item.desc)}
+                        >
+                            <i
+                                className={`bi ${item.icon} prompt-card-icon`}
+                                style={{ color: item.iconColor }}
+                                aria-hidden="true"
+                            />
+                            <div className="min-w-0 flex-grow-1">
+                                <div className="fw-semibold text-dark text-xs mb-1">
+                                    {item.title}
                                 </div>
                                 <p className="text-secondary text-xs mb-0" style={{ lineHeight: 1.45 }}>
                                     {item.desc}
                                 </p>
-                            </button>
-                        </div>
+                            </div>
+                            <i className="bi bi-arrow-right text-muted text-xs prompt-card-arrow" aria-hidden="true" />
+                        </button>
                     ))}
                 </div>
             </div>

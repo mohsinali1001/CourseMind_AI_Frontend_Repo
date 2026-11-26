@@ -5,7 +5,7 @@ import ChatEmptyState from './ChatEmptyState';
 
 /**
  * ChatMessageList - Scrollable conversation list container.
- * Auto-scrolls to the newest message when updated, or renders a centered non-scrolling empty board.
+ * Auto-scrolls to the newest message when updated, or renders a centered empty board.
  */
 export default function ChatMessageList({
     messages = [],
@@ -19,14 +19,12 @@ export default function ChatMessageList({
 }) {
     const bottomRef = useRef(null);
 
-    // Auto-scroll on new messages or loading state change
     useEffect(() => {
         if (messages.length > 0 || isPending) {
             bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
         }
     }, [messages.length, isPending]);
 
-    // Clean, non-scrolling empty state
     if (messages.length === 0) {
         return (
             <div className="chat-empty-wrapper">
@@ -42,7 +40,7 @@ export default function ChatMessageList({
 
     return (
         <div className="chat-scroll-area">
-            <div className="chat-messages-container mx-auto" style={{ maxWidth: 840 }}>
+            <div className="chat-messages-container">
                 {messages.map((message) => (
                     <ChatMessage
                         key={message.id}

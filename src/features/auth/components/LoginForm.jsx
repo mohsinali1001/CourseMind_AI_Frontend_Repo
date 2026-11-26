@@ -89,8 +89,8 @@ export default function LoginForm() {
                     />
                 </div>
 
-                {/* Remember Me & Supabase Auth Badge */}
-                <div className="d-flex align-items-center justify-content-between pt-1">
+                {/* Remember Me */}
+                <div className="d-flex align-items-center pt-1">
                     <div className="form-check mb-0">
                         <input
                             type="checkbox"
@@ -105,10 +105,6 @@ export default function LoginForm() {
                             Remember me for 30 days
                         </label>
                     </div>
-
-                    <span className="badge badge-soft-success rounded-pill px-2 py-1 text-xs">
-                        Supabase 256-bit Auth
-                    </span>
                 </div>
 
                 {/* Submit Button */}
@@ -118,7 +114,7 @@ export default function LoginForm() {
                         variant="gradient"
                         isLoading={isPending}
                         loadingText="Signing In..."
-                        className="w-100 py-3 rounded-3 shadow-sm font-semibold"
+                        className="w-100 py-3 rounded-3 shadow-sm font-semibold auth-submit-btn"
                         rightIcon={<i className="bi bi-arrow-right" aria-hidden="true" />}
                     >
                         Sign In to Workspace

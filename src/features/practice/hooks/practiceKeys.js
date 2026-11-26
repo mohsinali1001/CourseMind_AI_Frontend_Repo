@@ -10,6 +10,11 @@ export const practiceKeys = {
         'questions',
         topicId || 'all',
     ],
+    pastPaperQuestions: (courseId, topicId = 'all') => [
+        ...practiceKeys.course(courseId),
+        'past-paper-questions',
+        topicId || 'all',
+    ],
     session: (courseId, sessionId) => [
         ...practiceKeys.course(courseId),
         'session',

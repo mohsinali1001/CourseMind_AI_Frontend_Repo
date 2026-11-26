@@ -2,11 +2,7 @@ import { Link } from 'react-router-dom';
 import { coursePath, COURSE_TAB } from '@/constants/routes';
 
 /**
- * Redesigned 3 Metric Summary Cards:
- * 1. Weak Topics (< 50% accuracy)
- * 2. Not Yet Practised (0 attempts)
- * 3. Exam Countdown
- * Uses balanced SaaS card proportions, typography hierarchy, and subtle icon tiles.
+ * TopicInsightsStats - 3 standardized 12px-radius KPI summary cards.
  */
 export default function TopicInsightsStats({
     courseId,
@@ -87,42 +83,38 @@ export default function TopicInsightsStats({
     ];
 
     return (
-        <div className="row g-3 mb-4">
+        <div className="insights-stats-grid">
             {cards.map((card) => (
-                <div key={card.label} className="col-12 col-md-4">
-                    <div className="card border border-light-subtle shadow-2xs rounded-4 p-3.5 p-lg-4 h-100 bg-white">
-                        <div className="d-flex align-items-start justify-content-between gap-3">
-                            <div className="flex-grow-1 min-w-0">
-                                <span className="text-2xs fw-bold text-muted text-uppercase letter-spacing-wide d-block mb-1">
-                                    {card.label}
-                                </span>
-                                <div className="fs-2 fw-bold text-dark lh-1 mb-1.5">
-                                    {card.value}
-                                </div>
-                                <div className="text-xs text-muted text-truncate">
-                                    {card.link ? (
-                                        <Link
-                                            to={card.link}
-                                            className="text-primary text-decoration-none fw-medium hover-underline d-inline-flex align-items-center gap-1"
-                                        >
-                                            <span>{card.subtext}</span>
-                                            <i className="bi bi-arrow-right text-xs" aria-hidden="true" />
-                                        </Link>
-                                    ) : (
-                                        card.subtext
-                                    )}
-                                </div>
-                            </div>
-                            <div
-                                className={`badge-soft-${card.variant} rounded-3 d-flex align-items-center justify-content-center flex-shrink-0`}
-                                style={{ width: 44, height: 44 }}
-                            >
-                                <i
-                                    className={`bi ${card.icon} fs-5 text-${card.variant === 'neutral' ? 'secondary' : card.variant}`}
-                                    aria-hidden="true"
-                                />
-                            </div>
+                <div key={card.label} className="insights-stat-card">
+                    <div className="flex-grow-1 min-w-0">
+                        <span className="insights-stat-eyebrow">{card.label}</span>
+                        <div className="insights-stat-value">{card.value}</div>
+                        <div className="insights-stat-subtext text-truncate">
+                            {card.link ? (
+                                <Link
+                                    to={card.link}
+                                    className="text-primary text-decoration-none fw-semibold d-inline-flex align-items-center gap-1"
+                                >
+                                    <span>{card.subtext}</span>
+                                    <i className="bi bi-arrow-right" aria-hidden="true" />
+                                </Link>
+                            ) : (
+                                card.subtext
+                            )}
                         </div>
+                    </div>
+
+                    <div className={`badge-soft-${card.variant} insights-stat-icon`}>
+                        <i
+                            className={`bi ${card.icon} fs-5 text-${
+                                card.variant === 'neutral'
+                                    ? 'secondary'
+                                    : card.variant === 'violet'
+                                      ? 'purple'
+                                      : card.variant
+                            }`}
+                            aria-hidden="true"
+                        />
                     </div>
                 </div>
             ))}

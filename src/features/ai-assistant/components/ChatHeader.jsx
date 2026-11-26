@@ -1,103 +1,91 @@
 import Button from '@/components/ui/Button';
 
 /**
- * ChatHeader - Top navigation, grounding status bar, and session controls for the AI assistant.
- * Matches Google Stitch reference with responsive History toggle and New Chat buttons.
+ * ChatHeader - Sleek single-row header bar for AI Study Assistant.
+ * Desktop (>=992px) hides redundant History toggle; Mobile (<992px) shows History drawer button + New.
  */
 export default function ChatHeader({
     readyCount = 0,
     hasMessages = false,
     sessionCount = 0,
     activeSessionTitle = null,
-    isHistoryOpen = false,
-    onToggleHistory,
+    onOpenMobileHistory,
     onNewChat,
 }) {
     return (
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 chat-header">
-            {/* Left: Assistant Identity & Grounding Badges */}
-            <div className="d-flex align-items-center gap-3 min-w-0">
+        <div className="chat-header">
+            {/* Left Group: Icon Badge, Title, Grounding Status Pills */}
+            <div className="chat-header-left">
                 <div className="chat-header-icon" aria-hidden="true">
-                    <i className="bi bi-stars fs-5" />
+                    <i className="bi bi-stars fs-6" />
                 </div>
-                <div className="min-w-0">
-                    <div className="d-flex align-items-center gap-2 flex-wrap mb-0.5">
-                        <h2 className="fs-6 fw-bold text-dark mb-0 text-truncate">
-                            AI Study Assistant
-                        </h2>
 
-                        <span className="badge badge-soft-primary rounded-pill text-2xs fw-semibold px-2 py-0.5 d-inline-flex align-items-center gap-1">
-                            <i className="bi bi-shield-check" aria-hidden="true" />
-                            Grounded
+                <h2 className="chat-header-title">AI Study Assistant</h2>
+
+                <span className="chat-status-pill badge-soft-primary">
+                    <i className="bi bi-shield-check" aria-hidden="true" />
+                    <span>Grounded</span>
+                </span>
+
+                {readyCount > 0 ? (
+                    <span className="chat-status-pill chat-header-secondary-pill badge-soft-success">
+                        <i className="bi bi-file-earmark-check" aria-hidden="true" />
+                        <span>
+                            {readyCount} {readyCount === 1 ? 'ready doc' : 'ready docs'}
                         </span>
-
-                        {readyCount > 0 ? (
-                            <span className="badge badge-soft-success rounded-pill text-2xs fw-semibold px-2 py-0.5 d-inline-flex align-items-center gap-1">
-                                <i className="bi bi-file-earmark-check" aria-hidden="true" />
-                                {readyCount} {readyCount === 1 ? 'ready document' : 'ready documents'}
-                            </span>
-                        ) : (
-                            <span className="badge badge-soft-warning rounded-pill text-2xs fw-semibold px-2 py-0.5 d-inline-flex align-items-center gap-1">
-                                <i className="bi bi-exclamation-triangle" aria-hidden="true" />
-                                No ready documents
-                            </span>
-                        )}
-
-                        {activeSessionTitle && (
-                            <span
-                                className="badge badge-soft-neutral rounded-pill text-2xs fw-medium px-2 py-0.5 text-truncate d-none d-md-inline-block"
-                                style={{ maxWidth: 220 }}
-                                title={`Active session: ${activeSessionTitle}`}
-                            >
-                                <i className="bi bi-chat-left-text me-1" aria-hidden="true" />
-                                {activeSessionTitle}
-                            </span>
-                        )}
-                    </div>
-
-                    <p className="text-secondary text-xs mb-0 text-truncate">
-                        Ask questions about your syllabus and lecture slides — answers include verified citations.
-                    </p>
-                </div>
+                    </span>
+                ) : (
+                    <span className="chat-status-pill chat-header-secondary-pill badge-soft-warning">
+                        <i className="bi bi-exclamation-triangle" aria-hidden="true" />
+                        <span>No ready docs</span>
+                    </span>
+                )}
             </div>
 
-            {/* Right: History Toggle & New Chat Actions */}
-            <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                {onToggleHistory && (
-                    <Button
-                        variant={isHistoryOpen ? 'primary' : 'white'}
-                        size="sm"
-                        className={`text-xs px-3 py-1.5 border shadow-2xs d-inline-flex align-items-center gap-1.5 rounded-3 fw-medium ${
-                            isHistoryOpen ? 'bg-primary bg-opacity-10 text-primary border-primary border-opacity-25' : ''
-                        }`}
-                        onClick={onToggleHistory}
-                        title="Toggle conversation history"
-                        aria-label="Toggle chat history"
+            {/* Right Group: Mobile History Drawer + Context-Aware Clear/New */}
+            <div className="chat-header-right">
+                {onOpenMobileHistory && (
+                    <button
+                        type="button"
+                        className="chat-mobile-history-btn d-lg-none"
+                        onClick={onOpenMobileHistory}
+                        aria-label="Open chat history"
                     >
-                        <i className="bi bi-clock-history" aria-hidden="true" />
+                        <i className="bi bi-clock-history text-primary" aria-hidden="true" />
                         <span>History</span>
                         {sessionCount > 0 && (
-                            <span
-                                className={`badge rounded-pill px-1.5 py-0 text-2xs ${
-                                    isHistoryOpen ? 'bg-primary text-white' : 'bg-light text-secondary'
-                                }`}
-                            >
+                            <span className="badge rounded-pill bg-light text-secondary border border-light-subtle px-1.5 py-0 text-2xs">
                                 {sessionCount}
                             </span>
                         )}
-                    </Button>
+                    </button>
                 )}
 
-                <Button
-                    variant="white"
-                    size="sm"
-                    className="text-xs px-3 py-1.5 border shadow-2xs d-inline-flex align-items-center gap-1.5 rounded-3 fw-medium text-secondary hover-text-dark"
+                {/* Mobile + New button */}
+                <button
+                    type="button"
+                    className="chat-mobile-history-btn d-lg-none text-primary"
                     onClick={onNewChat}
-                    title={hasMessages ? 'Clear current chat and start a fresh session' : 'Start a new conversation'}
+                    title={hasMessages ? 'Start a new chat' : 'New chat'}
+                    aria-label="New chat"
                 >
-                    <i className={hasMessages ? 'bi bi-arrow-counterclockwise text-primary' : 'bi bi-plus-lg text-primary'} aria-hidden="true" />
-                    <span>{hasMessages ? 'Clear Chat' : 'New Chat'}</span>
-                </Button>
+                    <i className="bi bi-plus-lg" aria-hidden="true" />
+                    <span>New</span>
+                </button>
+
+                {/* Desktop Clear/New Chat only shown when a conversation is active */}
+                {(hasMessages || activeSessionTitle) && (
+                    <Button
+                        variant="white"
+                        size="sm"
+                        className="d-none d-lg-inline-flex align-items-center gap-1.5 text-xs px-2.5 py-1.5 border shadow-2xs rounded-3 fw-medium text-secondary hover-text-dark"
+                        onClick={onNewChat}
+                        title="Clear current chat and start a fresh session"
+                    >
+                        <i className="bi bi-arrow-counterclockwise text-primary" aria-hidden="true" />
+                        <span>Clear Chat</span>
+                    </Button>
+                )}
             </div>
         </div>
     );

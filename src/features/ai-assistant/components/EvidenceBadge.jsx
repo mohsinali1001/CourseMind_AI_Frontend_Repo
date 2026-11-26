@@ -43,7 +43,7 @@ export default function EvidenceBadge({
 
     return (
         <span
-            className={`badge rounded-pill text-2xs px-2.5 py-1 d-inline-flex align-items-center gap-1.5 fw-semibold ${config.badgeClass} ${className}`}
+            className={`chat-evidence-badge ${config.badgeClass} ${className}`}
             title={tooltipText}
             aria-label={`Evidence rating: ${config.label}. ${tooltipText}`}
         >

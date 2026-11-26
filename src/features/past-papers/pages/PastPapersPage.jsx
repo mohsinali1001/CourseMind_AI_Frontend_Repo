@@ -216,54 +216,71 @@ export default function PastPapersPage() {
                 onUploadPastPaper={() => navigate(courseDocumentsPath)}
             />
 
-            {/* AI Review Banner matching Stitch design */}
-            <div className="card border-0 shadow-2xs rounded-4 p-3.5 bg-white mb-4">
-                <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                    <div>
-                        <div className="d-flex align-items-center gap-2 mb-1">
-                            <h2 className="h6 fw-bold text-dark mb-0">Past-Paper Question Extraction Review</h2>
-                            {stats.pending > 0 && (
-                                <span className="badge badge-soft-warning border border-warning-subtle text-xs fw-bold px-2 py-0.5 rounded-pill">
-                                    {stats.pending} to review
-                                </span>
-                            )}
-                        </div>
-                        <p className="text-secondary text-xs mb-0">
-                            Only reviewed questions are used for practice drills &amp; insights.
-                        </p>
+            {/* AI Review Banner */}
+            <div className="pp-review-banner">
+                <div>
+                    <div className="d-flex align-items-center flex-wrap" style={{ gap: 10 }}>
+                        <h2
+                            className="mb-0"
+                            style={{ fontSize: '15px', fontWeight: 700, color: '#11152D' }}
+                        >
+                            Past-Paper Question Extraction Review
+                        </h2>
+                        {stats.pending > 0 && (
+                            <span
+                                className="badge badge-soft-warning border border-warning-subtle rounded-pill"
+                                style={{ padding: '3px 10px', fontSize: '12px', fontWeight: 600 }}
+                            >
+                                {stats.pending} to review
+                            </span>
+                        )}
                     </div>
+                    <p
+                        className="mb-0"
+                        style={{ fontSize: '13px', color: '#626A80', marginTop: 4 }}
+                    >
+                        Only reviewed questions are used for practice drills &amp; insights.
+                    </p>
+                </div>
 
-                    {/* Quick review status filter tabs matching Stitch */}
-                    <div className="d-flex align-items-center gap-1.5 p-1 bg-light border rounded-3 flex-wrap">
-                        <button
-                            type="button"
-                            className={`btn btn-sm ${!reviewStatus ? 'btn-white shadow-2xs fw-bold text-primary' : 'btn-ghost text-secondary'} text-xs py-1 px-2.5 rounded-2`}
-                            onClick={() => handleReviewStatusChange('')}
-                        >
-                            All ({stats.total})
-                        </button>
-                        <button
-                            type="button"
-                            className={`btn btn-sm ${reviewStatus === REVIEW_STATUSES.PENDING ? 'btn-white shadow-2xs fw-bold text-primary' : 'btn-ghost text-secondary'} text-xs py-1 px-2.5 rounded-2`}
-                            onClick={() => handleReviewStatusChange(REVIEW_STATUSES.PENDING)}
-                        >
-                            Needs Review ({stats.pending})
-                        </button>
-                        <button
-                            type="button"
-                            className={`btn btn-sm ${reviewStatus === REVIEW_STATUSES.REVIEWED ? 'btn-white shadow-2xs fw-bold text-primary' : 'btn-ghost text-secondary'} text-xs py-1 px-2.5 rounded-2`}
-                            onClick={() => handleReviewStatusChange(REVIEW_STATUSES.REVIEWED)}
-                        >
-                            Reviewed ({stats.reviewed})
-                        </button>
-                        <button
-                            type="button"
-                            className={`btn btn-sm ${reviewStatus === REVIEW_STATUSES.REJECTED ? 'btn-white shadow-2xs fw-bold text-primary' : 'btn-ghost text-secondary'} text-xs py-1 px-2.5 rounded-2`}
-                            onClick={() => handleReviewStatusChange(REVIEW_STATUSES.REJECTED)}
-                        >
-                            Rejected ({stats.rejected})
-                        </button>
-                    </div>
+                {/* Segmented Review Status Filter Control */}
+                <div className="pp-review-tabs" role="tablist" aria-label="Review status filter">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={!reviewStatus}
+                        className={`pp-review-tab ${!reviewStatus ? 'is-active' : ''}`}
+                        onClick={() => handleReviewStatusChange('')}
+                    >
+                        All ({stats.total})
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={reviewStatus === REVIEW_STATUSES.PENDING}
+                        className={`pp-review-tab ${reviewStatus === REVIEW_STATUSES.PENDING ? 'is-active' : ''}`}
+                        onClick={() => handleReviewStatusChange(REVIEW_STATUSES.PENDING)}
+                    >
+                        Needs Review ({stats.pending})
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={reviewStatus === REVIEW_STATUSES.REVIEWED}
+                        className={`pp-review-tab ${reviewStatus === REVIEW_STATUSES.REVIEWED ? 'is-active' : ''}`}
+                        onClick={() => handleReviewStatusChange(REVIEW_STATUSES.REVIEWED)}
+                    >
+                        Reviewed ({stats.reviewed})
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={reviewStatus === REVIEW_STATUSES.REJECTED}
+                        className={`pp-review-tab ${reviewStatus === REVIEW_STATUSES.REJECTED ? 'is-active' : ''}`}
+                        onClick={() => handleReviewStatusChange(REVIEW_STATUSES.REJECTED)}
+                    >
+                        Rejected ({stats.rejected})
+                    </button>
                 </div>
             </div>
 

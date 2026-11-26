@@ -42,7 +42,7 @@ export default function ChatMessage({ message, courseId, onRetry, onRate }) {
     // User Message Bubble
     if (isUser) {
         return (
-            <div className="d-flex justify-content-end chat-message-row chat-message-user mb-4">
+            <div className="d-flex justify-content-end chat-message-row chat-message-user">
                 <div className="d-flex align-items-end gap-2.5" style={{ maxWidth: '78%' }}>
                     <div className="chat-user-bubble">
                         <p className="mb-0 text-sm text-white" style={{ whiteSpace: 'pre-wrap' }}>
@@ -74,7 +74,7 @@ export default function ChatMessage({ message, courseId, onRetry, onRate }) {
     // Error Message State
     if (isError) {
         return (
-            <div className="d-flex align-items-start gap-3 chat-message-row chat-message-error mb-4">
+            <div className="d-flex align-items-start gap-3 chat-message-row chat-message-error">
                 <div
                     className="d-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger flex-shrink-0 mt-1"
                     style={{ width: 34, height: 34 }}
@@ -112,7 +112,7 @@ export default function ChatMessage({ message, courseId, onRetry, onRate }) {
 
     // Assistant Message Card
     return (
-        <div className="d-flex align-items-start gap-3 chat-message-row chat-message-assistant mb-4">
+        <div className="d-flex align-items-start gap-3 chat-message-row chat-message-assistant">
             <div
                 className="d-flex align-items-center justify-content-center rounded-circle bg-primary text-white flex-shrink-0 shadow-2xs mt-1"
                 style={{ width: 34, height: 34 }}

@@ -71,7 +71,7 @@ export default function StatCards({
             <div className="row g-3 g-md-4 mb-4" aria-busy="true" aria-label="Loading student statistics">
                 {[0, 1, 2, 3].map((i) => (
                     <div key={i} className="col-12 col-sm-6 col-xl-3">
-                        <div className="card h-100 border border-light-subtle shadow-2xs rounded-4 p-4 bg-white placeholder-glow">
+                        <div className="cm-dash-card h-100 p-4 placeholder-glow">
                             <span className="placeholder col-6 mb-2 rounded" style={{ height: 16 }} />
                             <span className="placeholder col-4 mb-3 rounded" style={{ height: 32 }} />
                             <span className="placeholder col-8 rounded" style={{ height: 14 }} />
@@ -86,7 +86,7 @@ export default function StatCards({
         <div className="row g-3 g-md-4 mb-4">
             {cards.map((card, idx) => (
                 <div key={idx} className="col-12 col-sm-6 col-xl-3">
-                    <div className="card h-100 border border-light-subtle shadow-2xs rounded-4 p-4 bg-white card-interactive d-flex flex-column justify-content-between">
+                    <div className="cm-dash-card h-100 p-4 d-flex flex-column justify-content-between">
                         <div>
                             <div className="d-flex align-items-center justify-content-between mb-3">
                                 <span className="label-sm text-secondary text-2xs fw-semibold text-uppercase letter-spacing-wide">

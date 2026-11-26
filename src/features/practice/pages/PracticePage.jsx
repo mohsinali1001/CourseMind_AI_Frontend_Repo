@@ -4,6 +4,8 @@ import toast from 'react-hot-toast';
 import PracticeHeader from '../components/PracticeHeader';
 import PracticeQuestionBank from '../components/PracticeQuestionBank';
 import PracticeSetupForm from '../components/PracticeSetupForm';
+import PastPaperPracticeList from '../components/PastPaperPracticeList';
+import BranchPracticeSetup from '../components/BranchPracticeSetup';
 import PracticeSessionRunner from '../components/PracticeSessionRunner';
 import PracticeSessionResults from '../components/PracticeSessionResults';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
@@ -11,35 +13,45 @@ import { useTopics } from '@/features/syllabus/hooks/useTopics';
 import { useReadyDocuments } from '@/features/documents/hooks/useReadyDocuments';
 import { usePracticeQuestions } from '../hooks/usePracticeQuestions';
 import { useGenerateFormatQuestions } from '../hooks/useGenerateFormatQuestions';
+import { usePastPaperQuestions } from '../hooks/usePastPaperQuestions';
+import { useStartPastPaperSession } from '../hooks/useStartPastPaperSession';
+import { useStartBranchSession } from '../hooks/useStartBranchSession';
 import { usePracticeSessionState } from '../hooks/usePracticeSessionState';
 import { practiceService } from '../services/practice.service';
+import { PRACTICE_MODES } from '../constants';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 
+const VALID_MODES = new Set(Object.values(PRACTICE_MODES));
+
 /**
- * PracticePage - Course Practice & Drill workspace with Format-Aware Questions (Stage 7 & Stage F9).
- * Supports Multiple Choice, True / False, Short Answer, and Long Answer formats.
+ * PracticePage - Course Practice & Drill workspace (Stages 7, F9 & F10).
+ * Supports 3 modes: Generated Practice, Past-Paper Practice, and Branch (DFS) Practice.
  */
 export default function PracticePage() {
     const { courseId } = useParams();
-    const [searchParams] = useSearchParams();
-    const initialTopicId = searchParams.get('topicId') || '';
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const urlMode = searchParams.get('mode');
+    const activeMode = VALID_MODES.has(urlMode) ? urlMode : PRACTICE_MODES.GENERATED;
+    const initialTopicId = searchParams.get('topic') || searchParams.get('topicId') || '';
 
     // Modals & local selection
     const [showGenerateModal, setShowGenerateModal] = useState(false);
     const [showExitConfirm, setShowExitConfirm] = useState(false);
     const [selectedTopicFilter, setSelectedTopicFilter] = useState(initialTopicId);
+    const [pastPaperTopicFilter, setPastPaperTopicFilter] = useState('');
     const [prevInitialTopicId, setPrevInitialTopicId] = useState(initialTopicId);
     const [selectedQuestionIds, setSelectedQuestionIds] = useState(new Set());
+    const [selectedPastPaperIds, setSelectedPastPaperIds] = useState(new Set());
     const [isStartingSession, setIsStartingSession] = useState(false);
     const [isSubmittingAttempt, setIsSubmittingAttempt] = useState(false);
 
-    // Sync initial topic param if changed in URL
     if (initialTopicId !== prevInitialTopicId) {
         setPrevInitialTopicId(initialTopicId);
         setSelectedTopicFilter(initialTopicId);
     }
 
-    // Data dependencies (Stages 2, 3 & 7)
+    // Data dependencies
     const { topics = [] } = useTopics(courseId);
     const { documents: readyDocuments = [] } = useReadyDocuments(courseId);
 
@@ -70,6 +82,23 @@ export default function PracticePage() {
         attempts,
     } = sessionState;
 
+    // Past-paper data & mutations (Stage 10A)
+    const {
+        questions: pastPaperQuestions = [],
+        total: pastPaperTotal = 0,
+        isLoading: isLoadingPastPaper,
+        isError: isPastPaperError,
+        error: pastPaperError,
+        refetch: refetchPastPaper,
+    } = usePastPaperQuestions(courseId, pastPaperTopicFilter || null, {
+        enabled: activeMode === PRACTICE_MODES.PAST_PAPER && !isInSession,
+    });
+
+    const startPastPaperMutation = useStartPastPaperSession(courseId);
+    const startBranchMutation = useStartBranchSession(courseId, {
+        suppressErrorToast: true,
+    });
+
     // Format-aware question generation mutation
     const generateMutation = useGenerateFormatQuestions(courseId, {
         onSuccess: () => {
@@ -77,28 +106,47 @@ export default function PracticePage() {
         },
     });
 
-    // Toggle question selection
+    const handleModeChange = (nextMode) => {
+        if (isInSession) return;
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.set('mode', nextMode);
+        setSearchParams(nextParams, { replace: true });
+        startBranchMutation.reset();
+    };
+
+    const handleSwitchToGenerateFromBranch = (topicId) => {
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.set('mode', PRACTICE_MODES.GENERATED);
+        if (topicId) {
+            nextParams.set('topic', topicId);
+            setSelectedTopicFilter(topicId);
+        }
+        setSearchParams(nextParams, { replace: true });
+        startBranchMutation.reset();
+        setShowGenerateModal(true);
+    };
+
+    // Selection helpers (Generated)
     const handleToggleSelect = (questionId) => {
         setSelectedQuestionIds((prev) => {
             const next = new Set(prev);
-            if (next.has(questionId)) {
-                next.delete(questionId);
-            } else {
-                next.add(questionId);
-            }
+            if (next.has(questionId)) next.delete(questionId);
+            else next.add(questionId);
             return next;
         });
     };
 
-    const handleSelectAll = (ids) => {
-        setSelectedQuestionIds(new Set(ids));
+    // Selection helpers (Past-Paper)
+    const handleTogglePastPaperSelect = (questionId) => {
+        setSelectedPastPaperIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(questionId)) next.delete(questionId);
+            else next.add(questionId);
+            return next;
+        });
     };
 
-    const handleClearSelect = () => {
-        setSelectedQuestionIds(new Set());
-    };
-
-    // Helper to start session using format-aware endpoint when appropriate
+    // Start Generated / Format session
     const startSessionWithQuestions = async (questionIds, topicId = null) => {
         setIsStartingSession(true);
         try {
@@ -112,12 +160,9 @@ export default function PracticePage() {
                 topic_id: topicId,
             };
 
-            let sessionData;
-            if (hasNonMcq) {
-                sessionData = await practiceService.startFormatSession(courseId, payload);
-            } else {
-                sessionData = await practiceService.startSession(courseId, payload);
-            }
+            const sessionData = hasNonMcq
+                ? await practiceService.startFormatSession(courseId, payload)
+                : await practiceService.startSession(courseId, payload);
 
             initSession(sessionData);
             setSelectedQuestionIds(new Set());
@@ -129,7 +174,6 @@ export default function PracticePage() {
         }
     };
 
-    // Start multi-question practice session
     const handleStartSession = async () => {
         if (selectedQuestionIds.size === 0 || isStartingSession) return;
         await startSessionWithQuestions(
@@ -138,22 +182,85 @@ export default function PracticePage() {
         );
     };
 
-    // Quick start 1-question practice session
     const handleQuickPractice = async (questionId) => {
         if (isStartingSession) return;
         await startSessionWithQuestions([questionId], null);
     };
 
-    // Submit question attempt in active session (format-aware)
+    // Start Past-Paper session (Stage 10A)
+    const handleStartPastPaperSession = async () => {
+        if (selectedPastPaperIds.size === 0 || startPastPaperMutation.isPending) return;
+        try {
+            const data = await startPastPaperMutation.mutateAsync({
+                question_ids: Array.from(selectedPastPaperIds),
+                topic_id: pastPaperTopicFilter || null,
+            });
+
+            // Enrich session questions with question_number, document_title & topics from list
+            const metaById = new Map(pastPaperQuestions.map((q) => [q.id, q]));
+            const enrichedQuestions = (data.questions || []).map((q) => {
+                const meta = metaById.get(q.id);
+                return meta
+                    ? {
+                          ...q,
+                          question_number: meta.question_number,
+                          document_title: meta.document_title,
+                          topics: meta.topics,
+                      }
+                    : q;
+            });
+
+            initSession({ ...data, questions: enrichedQuestions });
+            setSelectedPastPaperIds(new Set());
+            toast.success(`Past-paper session started with ${data.total_questions} questions!`);
+        } catch {
+            // Toast handled by useStartPastPaperSession
+        }
+    };
+
+    // Start Branch (DFS) session (Stage 10B)
+    const handleStartBranchSession = async (values) => {
+        if (startBranchMutation.isPending) return;
+        try {
+            const data = await startBranchMutation.mutateAsync({
+                topicId: values.topic_id,
+                max_questions_per_topic: values.max_questions_per_topic,
+                max_total_questions: values.max_total_questions,
+            });
+            initSession(data);
+            toast.success(`Branch session started with ${data.total_questions} questions!`);
+        } catch (err) {
+            const msg = getErrorMessage(err, 'Could not start branch practice session.');
+            if (!msg.toLowerCase().includes('no generated practice questions')) {
+                toast.error(msg);
+            }
+        }
+    };
+
+    // Submit question attempt in active session (Generated, Past-Paper, or Branch)
     const handleSubmitAttempt = async (attemptPayload) => {
         if (!session?.session_id || isSubmittingAttempt) return;
         setIsSubmittingAttempt(true);
         try {
+            const isPastPaper = session.practice_type === 'past_paper';
             const isWritten = Boolean(attemptPayload.response_text);
-            const isNonMcq = currentQuestion && currentQuestion.question_type && currentQuestion.question_type !== 'mcq';
+            const isNonMcq =
+                currentQuestion &&
+                currentQuestion.question_type &&
+                currentQuestion.question_type !== 'mcq';
 
             let result;
-            if (isWritten || isNonMcq) {
+            if (isPastPaper) {
+                result = await practiceService.submitPastPaperAttempt(
+                    courseId,
+                    session.session_id,
+                    {
+                        question_id: attemptPayload.question_id,
+                        response_text: attemptPayload.response_text,
+                        response_time_seconds: attemptPayload.response_time_seconds,
+                    }
+                );
+            } else if (isWritten || isNonMcq) {
                 result = await practiceService.submitFormatAttempt(
                     courseId,
                     session.session_id,
@@ -180,7 +287,6 @@ export default function PracticePage() {
         }
     };
 
-    // Exit session handler with confirmation if quiz in-progress
     const handleRequestExit = () => {
         if (isInSession && !isCompleted) {
             setShowExitConfirm(true);
@@ -194,24 +300,119 @@ export default function PracticePage() {
         exitSession();
     };
 
-    // Restart practice session with same questions
     const handleRestartSession = async () => {
         if (!session?.questions?.length || isStartingSession) return;
+        if (session.practice_type === 'past_paper') {
+            try {
+                const data = await startPastPaperMutation.mutateAsync({
+                    question_ids: session.questions.map((q) => q.id),
+                });
+                const metaById = new Map(session.questions.map((q) => [q.id, q]));
+                initSession({
+                    ...data,
+                    questions: (data.questions || []).map((q) => ({
+                        ...metaById.get(q.id),
+                        ...q,
+                    })),
+                });
+            } catch {
+                // handled by mutation
+            }
+            return;
+        }
         const questionIds = session.questions.map((q) => q.id);
         await startSessionWithQuestions(questionIds, null);
     };
 
     return (
         <div className="practice-workspace">
-            {/* Header Strip */}
-            <PracticeHeader
-                isInSession={isInSession}
-                onOpenGenerate={() => setShowGenerateModal(true)}
-                onExitSession={handleRequestExit}
-                bankCount={questions.length}
-            />
+            {/* Mode Switcher Bar (shown outside active session) */}
+            {!isInSession && (
+                <div className="practice-mode-switcher" role="tablist" aria-label="Practice modes">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeMode === PRACTICE_MODES.GENERATED}
+                        className={`practice-mode-tab ${
+                            activeMode === PRACTICE_MODES.GENERATED ? 'is-active' : ''
+                        }`}
+                        onClick={() => handleModeChange(PRACTICE_MODES.GENERATED)}
+                    >
+                        <div className="practice-mode-icon">
+                            <i className="bi bi-stars fs-6" aria-hidden="true" />
+                        </div>
+                        <div className="practice-mode-text">
+                            <div className="d-flex align-items-center gap-2">
+                                <span className="practice-mode-title text-truncate">
+                                    Generated Practice
+                                </span>
+                                <span className="badge badge-soft-primary rounded-pill text-3xs px-2 py-0.5 fw-semibold flex-shrink-0">
+                                    AI Synth
+                                </span>
+                            </div>
+                            <p className="practice-mode-desc">
+                                Format-aware AI practice from slides and notes
+                            </p>
+                        </div>
+                    </button>
 
-            {/* View Mode Switching: Runner / Results / Bank */}
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeMode === PRACTICE_MODES.PAST_PAPER}
+                        className={`practice-mode-tab ${
+                            activeMode === PRACTICE_MODES.PAST_PAPER ? 'is-active' : ''
+                        }`}
+                        onClick={() => handleModeChange(PRACTICE_MODES.PAST_PAPER)}
+                    >
+                        <div className="practice-mode-icon">
+                            <i className="bi bi-journal-text fs-6" aria-hidden="true" />
+                        </div>
+                        <div className="practice-mode-text">
+                            <div className="d-flex align-items-center gap-2">
+                                <span className="practice-mode-title text-truncate">
+                                    Past-Paper Practice
+                                </span>
+                                <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-3xs px-2 py-0.5 fw-semibold flex-shrink-0">
+                                    Official Exams
+                                </span>
+                            </div>
+                            <p className="practice-mode-desc">
+                                Solve verified questions from university past exams
+                            </p>
+                        </div>
+                    </button>
+
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeMode === PRACTICE_MODES.BRANCH}
+                        className={`practice-mode-tab is-branch ${
+                            activeMode === PRACTICE_MODES.BRANCH ? 'is-active' : ''
+                        }`}
+                        onClick={() => handleModeChange(PRACTICE_MODES.BRANCH)}
+                    >
+                        <div className="practice-mode-icon">
+                            <i className="bi bi-diagram-3 fs-6" aria-hidden="true" />
+                        </div>
+                        <div className="practice-mode-text">
+                            <div className="d-flex align-items-center gap-2">
+                                <span className="practice-mode-title text-truncate">
+                                    Branch Practice
+                                </span>
+                                <span className="badge branch-badge-soft rounded-pill text-3xs px-2 py-0.5 fw-semibold flex-shrink-0">
+                                    DFS Graph
+                                </span>
+                            </div>
+                            <p className="practice-mode-desc">
+                                Practise a syllabus topic and all subtopics via DFS
+                            </p>
+                        </div>
+                    </button>
+                </div>
+            )}
+
+            {/* Active Session Runner or Results */}
             {isInSession ? (
                 isCompleted ? (
                     <PracticeSessionResults
@@ -239,22 +440,58 @@ export default function PracticePage() {
                         attempts={attempts}
                     />
                 )
-            ) : (
-                <PracticeQuestionBank
-                    questions={questions}
-                    isLoading={isLoadingQuestions}
+            ) : activeMode === PRACTICE_MODES.PAST_PAPER ? (
+                <PastPaperPracticeList
+                    courseId={courseId}
+                    questions={pastPaperQuestions}
+                    total={pastPaperTotal}
+                    isLoading={isLoadingPastPaper}
+                    isError={isPastPaperError}
+                    error={pastPaperError}
+                    onRetry={refetchPastPaper}
                     topics={topics}
-                    selectedTopicId={selectedTopicFilter}
-                    onSelectTopic={setSelectedTopicFilter}
-                    selectedIds={selectedQuestionIds}
-                    onToggleSelect={handleToggleSelect}
-                    onSelectAll={handleSelectAll}
-                    onClearSelect={handleClearSelect}
-                    onStartSession={handleStartSession}
-                    onOpenGenerate={() => setShowGenerateModal(true)}
-                    onQuickPractice={handleQuickPractice}
-                    isStarting={isStartingSession}
+                    selectedTopicId={pastPaperTopicFilter}
+                    onSelectTopic={setPastPaperTopicFilter}
+                    selectedIds={selectedPastPaperIds}
+                    onToggleSelect={handleTogglePastPaperSelect}
+                    onSelectAll={(ids) => setSelectedPastPaperIds(new Set(ids))}
+                    onClearSelect={() => setSelectedPastPaperIds(new Set())}
+                    onStartSession={handleStartPastPaperSession}
+                    isStarting={startPastPaperMutation.isPending}
                 />
+            ) : activeMode === PRACTICE_MODES.BRANCH ? (
+                <BranchPracticeSetup
+                    topics={topics}
+                    initialTopicId={initialTopicId}
+                    onStartBranch={handleStartBranchSession}
+                    isStarting={startBranchMutation.isPending}
+                    branchError={startBranchMutation.error}
+                    onSwitchToGenerate={handleSwitchToGenerateFromBranch}
+                />
+            ) : (
+                <>
+                    <PracticeHeader
+                        isInSession={isInSession}
+                        onOpenGenerate={() => setShowGenerateModal(true)}
+                        onExitSession={handleRequestExit}
+                        bankCount={questions.length}
+                    />
+                    <PracticeQuestionBank
+                        questions={questions}
+                        isLoading={isLoadingQuestions}
+                        topics={topics}
+                        selectedTopicId={selectedTopicFilter}
+                        onSelectTopic={setSelectedTopicFilter}
+                        selectedIds={selectedQuestionIds}
+                        onToggleSelect={handleToggleSelect}
+                        onSelectAll={(ids) => setSelectedQuestionIds(new Set(ids))}
+                        onClearSelect={() => setSelectedQuestionIds(new Set())}
+                        onStartSession={handleStartSession}
+                        onOpenGenerate={() => setShowGenerateModal(true)}
+                        onQuickPractice={handleQuickPractice}
+                        isStarting={isStartingSession}
+                    />
+                </>
             )}
 
             {/* Modal: Generate Practice Questions Dialog */}

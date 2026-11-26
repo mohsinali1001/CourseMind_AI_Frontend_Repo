@@ -331,7 +331,7 @@ After a written submit show a Compare with the model answer panel: expected answ
 The results screen reports graded accuracy separately from the count of answers pending self-review.
 Split point. 9A setup, generation and bank; 9B runner, written answers and results.
 Prompt: Read docs/00-rules.md and Stage F9 of docs/08-implementation-roadmap.md. Do 9A, report, then 9B only if context remains.
-Stage F10: Past-paper practice and branch practice
+Stage F10: Past-paper practice and branch practice [COMPLETED]
 Purpose. Two more practice modes exist in the backend: answering real past-paper questions, and practising a whole syllabus branch.
 Past-paper endpoints. GET /courses/:id/ai/practice/past-paper/questions?topic_id=&limit= (1 to 100, reviewed questions only). POST .../past-paper/sessions: question_ids (1 to 50), topic_id optional; unreviewed questions are rejected. POST .../past-paper/sessions/:sessionId/attempts: question_id, response_text (1 to 20,000), response_time_seconds optional. Answers are saved but not marked; the response says marking_status: needs_review. The session completes when every question has an answer.
 Branch endpoint. POST /courses/:id/ai/practice/topics/:topicId/branch-session: max_questions_per_topic (1 to 20, default 5), max_total_questions (1 to 50, default 50). Returns algorithm (Depth-First Search), topic_coverage[] with depth, and the questions. It fails when the branch has no generated questions. Answer branch questions with the normal MCQ attempt endpoint.

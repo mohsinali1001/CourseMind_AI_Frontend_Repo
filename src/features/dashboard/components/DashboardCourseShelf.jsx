@@ -38,7 +38,8 @@ export default function DashboardCourseShelf({
                 {courses.length > 0 && (
                     <Link
                         to={ROUTES.COURSES}
-                        className="text-primary text-xs text-decoration-none fw-semibold hover-primary d-inline-flex align-items-center gap-1"
+                        className="text-primary text-xs text-decoration-none fw-semibold hover-primary d-inline-flex align-items-center"
+                        style={{ gap: 6 }}
                     >
                         <span>View All Courses ({courses.length})</span>
                         <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -51,7 +52,7 @@ export default function DashboardCourseShelf({
                 <div className="row g-3 g-md-4" aria-busy="true" aria-label="Loading courses">
                     {[0, 1].map((i) => (
                         <div key={i} className="col-12 col-md-6">
-                            <div className="card h-100 border border-light-subtle shadow-2xs rounded-4 bg-white p-4 placeholder-glow">
+                            <div className="cm-dash-card h-100 p-4 placeholder-glow">
                                 <span className="placeholder rounded col-3 mb-3" style={{ height: 22 }} />
                                 <span className="placeholder rounded col-8 mb-2" style={{ height: 24 }} />
                                 <span className="placeholder rounded col-12 mb-1" style={{ height: 14 }} />
@@ -65,7 +66,7 @@ export default function DashboardCourseShelf({
                     ))}
                 </div>
             ) : displayedCourses.length === 0 ? (
-                <div className="card border border-light-subtle rounded-4 p-4 p-md-5 bg-white shadow-2xs">
+                <div className="cm-dash-card p-4 p-md-5">
                     <EmptyState
                         icon="bi-journal-plus"
                         iconVariant="primary"

@@ -79,6 +79,389 @@
     .practice-results {
         animation: fadeIn 0.3s ease-out;
     }
+
+    // =====================================================================
+    // Stage F10 — Mode Switcher, Unified Headers, Filters, Action Bar & Branch
+    // =====================================================================
+
+    .practice-mode-switcher {
+        padding: 6px;
+        border-radius: 12px;
+        background-color: #f1f4f9;
+        border: none;
+        box-shadow: none;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 0;
+
+        @media (max-width: 991.98px) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .practice-mode-tab {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background-color: transparent;
+        text-align: left;
+        min-width: 0;
+        transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        cursor: pointer;
+
+        &:hover:not(.is-active) {
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #0077fe;
+            outline-offset: 2px;
+        }
+
+        &.is-active {
+            background-color: #ffffff;
+            border: 1px solid #e8eaf2;
+            box-shadow: 0 1px 3px rgba(17, 21, 45, 0.05);
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 14px;
+                right: 14px;
+                height: 2px;
+                border-radius: 9999px;
+                background-color: #0077fe;
+            }
+
+            &.is-branch::before {
+                background-color: #712ae2;
+            }
+        }
+
+        .practice-mode-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: #ffffff;
+            color: #626a80;
+            border: 1px solid #e8eaf2;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        &.is-active .practice-mode-icon {
+            background-color: #eff6ff;
+            border-color: #d8e2ff;
+            color: #0077fe;
+        }
+
+        &.is-active.is-branch .practice-mode-icon {
+            background-color: #eaddff;
+            border-color: #d2bbff;
+            color: #712ae2;
+        }
+
+        .practice-mode-text {
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+        }
+
+        .practice-mode-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #11152d;
+            line-height: 1.3;
+        }
+
+        .practice-mode-desc {
+            font-size: 0.75rem;
+            color: #626a80;
+            line-height: 1.4;
+            margin-top: 2px;
+            margin-bottom: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    // Unified Editorial Header across all 3 modes
+    .practice-section-header {
+        margin-top: 24px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+
+        .practice-eyebrow-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            background-color: #ffffff;
+            border: 1px solid #e8eaf2;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #626a80;
+            margin-bottom: 8px;
+
+            &.is-branch {
+                background-color: #eaddff;
+                border-color: #d2bbff;
+                color: #5a00c6;
+            }
+        }
+
+        .practice-section-title {
+            font-size: 1.375rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #11152d;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .practice-section-subtitle {
+            font-size: 0.875rem;
+            color: #626a80;
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+    }
+
+    // Unified Surface Card (Filter Card, Branch Setup Card, Notice Card)
+    .practice-surface-card {
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        padding: 16px 20px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04), 0 1px 2px rgba(17, 21, 45, 0.02);
+    }
+
+    // Format Pill Bar (Generated Mode)
+    .practice-format-track {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 10px;
+        background-color: #f4f6fb;
+    }
+
+    .practice-format-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background-color: transparent;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #626a80;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+        &:hover:not(.is-active) {
+            color: #11152d;
+        }
+
+        &.is-active {
+            background-color: #ffffff;
+            border-color: #e8eaf2;
+            color: #0077fe;
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(17, 21, 45, 0.04);
+        }
+    }
+
+    .practice-filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+
+        .practice-filter-input,
+        .practice-filter-select,
+        .form-select,
+        .form-control {
+            height: 38px;
+            border: 1px solid #e8eaf2;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            color: #11152d;
+            background-color: #ffffff;
+
+            &:focus {
+                border-color: #0077fe;
+                box-shadow: 0 0 0 3px rgba(0, 119, 254, 0.12);
+            }
+        }
+    }
+
+    .practice-filter-footer {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #f1f4f9;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: #626a80;
+    }
+
+    // Single-Row Horizontal Selection & Launch Bar
+    .practice-action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 20px;
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04), 0 1px 2px rgba(17, 21, 45, 0.02);
+
+        .practice-action-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .practice-select-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid #e8eaf2;
+            background-color: #ffffff;
+            color: #11152d;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+
+            &:hover:not(:disabled) {
+                background-color: #f7f8fc;
+                border-color: #d7dbe7;
+            }
+
+            &:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+        }
+
+        .practice-selection-progress {
+            width: 96px;
+            height: 6px;
+            border-radius: 999px;
+            background-color: #f1f4f9;
+            overflow: hidden;
+
+            .practice-selection-progress-fill {
+                height: 100%;
+                border-radius: 999px;
+                background-color: #0077fe;
+                transition: width 0.2s ease;
+            }
+        }
+
+        .practice-action-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+    }
+
+    .past-paper-list,
+    .practice-cards-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .past-paper-card {
+        padding: 16px 20px;
+        border-radius: 12px;
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04), 0 1px 2px rgba(17, 21, 45, 0.02);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        cursor: pointer;
+
+        &:hover {
+            border-color: #d7dbe7;
+            box-shadow: 0 6px 16px rgba(17, 21, 45, 0.05);
+        }
+
+        &.is-selected {
+            border-color: #0077fe;
+            background-color: #f8faff;
+        }
+
+        .past-paper-checkbox {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #0077fe;
+        }
+
+        .past-paper-marks-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: #f4f2ff;
+            border: 1px solid #e8eaf2;
+            color: #11152d;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+    }
+
+    .branch-badge-soft {
+        background-color: #eaddff;
+        color: #5a00c6;
+        border: 1px solid #d2bbff;
+    }
+
+    .branch-coverage-tree {
+        .branch-coverage-row {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease;
+
+            &:hover {
+                background-color: var(--cm-canvas, #f7f8fc);
+                border-color: var(--cm-border, #e8eaf2);
+            }
+        }
+    }
 }
 
 @keyframes fadeIn {

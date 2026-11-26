@@ -18,9 +18,9 @@ export default function UsersTable({
     onPageChange,
 }) {
     return (
-        <div className="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div className="admin-table-card">
             {/* Table Toolbar */}
-            <div className="p-3 p-md-4 border-bottom d-flex flex-column flex-sm-row sm:align-items-center justify-content-between gap-3">
+            <div className="p-3 p-md-4 border-bottom d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
                 <div className="d-flex align-items-center gap-2">
                     <h3 className="h6 fw-bold text-dark mb-0">Platform User Directory</h3>
                     {meta?.total !== undefined && (
@@ -30,7 +30,7 @@ export default function UsersTable({
                     )}
                 </div>
 
-                <div className="position-relative" style={{ minWidth: 260 }}>
+                <div className="position-relative admin-table-search">
                     <i
                         className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-secondary"
                         aria-hidden="true"

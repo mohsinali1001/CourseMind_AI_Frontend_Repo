@@ -1,0 +1,183 @@
+// =====================================================================
+// CourseMind AI — Student Dashboard Styles (_dashboard.scss)
+// =====================================================================
+
+.dashboard-page {
+    .cm-dash-card {
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    }
+
+    // Quick Tool Launchpad (2-column horizontal tile grid)
+    .dashboard-launchpad-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .dashboard-launchpad-tile {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: 9px;
+        border: 1px solid #e8eaf2;
+        background-color: #fafbfd;
+        text-decoration: none;
+        color: #11152d;
+        font-size: 12.5px;
+        font-weight: 600;
+        min-width: 0;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+            background-color: #eff6ff;
+            border-color: #bfdbfe;
+            color: #0077fe;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #0077fe;
+            outline-offset: 2px;
+        }
+
+        .dashboard-launchpad-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+    }
+
+    .dashboard-primary-cta {
+        background-color: #0077fe;
+        color: #ffffff !important;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+
+        &:hover {
+            background-color: #0066dc;
+            color: #ffffff !important;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #0077fe;
+            outline-offset: 2px;
+        }
+    }
+
+    .dashboard-secondary-btn {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid #e8eaf2;
+        background-color: #ffffff;
+        color: #11152d;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+
+        &:hover {
+            background-color: #f7f8fc;
+            border-color: #d7dbe7;
+            color: #0077fe;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #0077fe;
+            outline-offset: 2px;
+        }
+    }
+
+    // Complete Academic Intelligence Journey Grid
+    .dashboard-tools-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+
+        @media (max-width: 1199.98px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (max-width: 575.98px) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .dashboard-tool-card {
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        padding: 16px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 4px 12px rgba(17, 21, 45, 0.05);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #0077fe;
+            outline-offset: 2px;
+        }
+    }
+}
+
+// CourseCard Metadata Pills & Footer
+.cm-course-card {
+    background-color: #ffffff;
+    border: 1px solid #e8eaf2;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+
+    &:hover {
+        border-color: #d7dbe7;
+        box-shadow: 0 6px 18px rgba(17, 21, 45, 0.06);
+    }
+
+    .cm-course-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .cm-course-footer {
+        padding-top: 12px;
+        margin-top: 16px;
+        border-top: 1px solid #f1f4f9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: #626a80;
+    }
+}

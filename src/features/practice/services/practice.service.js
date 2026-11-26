@@ -136,6 +136,91 @@ export const practiceService = {
         );
         return unwrap(response);
     },
+
+    /**
+     * List reviewed past-paper questions for a course, optionally filtered by topic.
+     * @param {string} courseId
+     * @param {{ topic_id?: string | null, limit?: number }} [params]
+     * @returns {Promise<{ questions: Array<object>, total: number }>}
+     */
+    async getPastPaperQuestions(courseId, params = {}) {
+        const queryParams = {
+            limit: params.limit || 100,
+        };
+        if (params.topic_id) {
+            queryParams.topic_id = params.topic_id;
+        }
+
+        const response = await apiClient.get(
+            `/courses/${courseId}/ai/practice/past-paper/questions`,
+            { params: queryParams }
+        );
+        return unwrap(response);
+    },
+
+    /**
+     * Start a past-paper practice session from reviewed past-paper question IDs.
+     * @param {string} courseId
+     * @param {{ question_ids: string[], topic_id?: string | null }} payload
+     * @returns {Promise<{ session_id: string, practice_type: 'past_paper', total_questions: number, questions: Array<object> }>}
+     */
+    async startPastPaperSession(courseId, payload) {
+        const body = {
+            question_ids: payload.question_ids,
+        };
+        if (payload.topic_id) {
+            body.topic_id = payload.topic_id;
+        }
+
+        const response = await apiClient.post(
+            `/courses/${courseId}/ai/practice/past-paper/sessions`,
+            body
+        );
+        return unwrap(response);
+    },
+
+    /**
+     * Submit a written answer to a past-paper question in an active session.
+     * @param {string} courseId
+     * @param {string} sessionId
+     * @param {{ question_id: string, response_text: string, response_time_seconds?: number | null }} payload
+     * @returns {Promise<{ attempt_id: string, session_id: string, question_id: string, saved: boolean, marking_status: 'needs_review', message: string, answered_questions: number, total_questions: number }>}
+     */
+    async submitPastPaperAttempt(courseId, sessionId, payload) {
+        const body = {
+            question_id: payload.question_id,
+            response_text: payload.response_text,
+        };
+        if (payload.response_time_seconds != null) {
+            body.response_time_seconds = payload.response_time_seconds;
+        }
+
+        const response = await apiClient.post(
+            `/courses/${courseId}/ai/practice/past-paper/sessions/${sessionId}/attempts`,
+            body
+        );
+        return unwrap(response);
+    },
+
+    /**
+     * Start a Depth-First Search (DFS) branch practice session for a syllabus topic subtree.
+     * @param {string} courseId
+     * @param {string} topicId
+     * @param {{ max_questions_per_topic?: number, max_total_questions?: number }} payload
+     * @returns {Promise<{ session_id: string, root_topic: { id: string, title: string }, algorithm: string, total_questions: number, topic_coverage: Array<object>, questions: Array<object> }>}
+     */
+    async startBranchSession(courseId, topicId, payload = {}) {
+        const body = {
+            max_questions_per_topic: payload.max_questions_per_topic ?? 5,
+            max_total_questions: payload.max_total_questions ?? 50,
+        };
+
+        const response = await apiClient.post(
+            `/courses/${courseId}/ai/practice/topics/${topicId}/branch-session`,
+            body
+        );
+        return unwrap(response);
+    },
 };
 
 export default practiceService;

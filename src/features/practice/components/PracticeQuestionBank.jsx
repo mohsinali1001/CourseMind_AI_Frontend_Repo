@@ -91,6 +91,10 @@ export default function PracticeQuestionBank({
 
     const selectedCount = selectedIds.size;
     const canStartSession = selectedCount > 0 && selectedCount <= MAX_SESSION_QUESTIONS;
+    const selectionProgress = Math.min(
+        100,
+        Math.round((selectedCount / MAX_SESSION_QUESTIONS) * 100)
+    );
 
     const allFilteredSelected =
         filteredQuestions.length > 0 &&
@@ -122,17 +126,15 @@ export default function PracticeQuestionBank({
     };
 
     return (
-        <div className="practice-question-bank">
+        <div className="practice-question-bank d-flex flex-column gap-4">
             {/* 1. Format Switcher Tabs & Filters Card */}
-            <div className="card border-0 shadow-sm rounded-4 p-3.5 bg-white mb-4">
-                {/* Format Filter Tabs (Stitch design) */}
-                <div className="d-flex align-items-center gap-1.5 p-1 rounded-3 bg-light border border-light-subtle flex-wrap mb-3.5">
+            <div className="practice-surface-card">
+                {/* Format Filter Tabs */}
+                <div className="practice-format-track">
                     <button
                         type="button"
-                        className={`btn btn-sm px-3 py-1.5 rounded-2 text-xs fw-semibold transition-all d-inline-flex align-items-center gap-1.5 ${
-                            formatFilter === 'all'
-                                ? 'bg-white text-primary shadow-2xs'
-                                : 'text-secondary hover-text-dark border-0'
+                        className={`practice-format-pill ${
+                            formatFilter === 'all' ? 'is-active' : ''
                         }`}
                         onClick={() => setFormatFilter('all')}
                     >
@@ -146,14 +148,12 @@ export default function PracticeQuestionBank({
                         <button
                             key={opt.value}
                             type="button"
-                            className={`btn btn-sm px-3 py-1.5 rounded-2 text-xs fw-semibold transition-all d-inline-flex align-items-center gap-1.5 ${
-                                formatFilter === opt.value
-                                    ? 'bg-white text-primary shadow-2xs'
-                                    : 'text-secondary hover-text-dark border-0'
+                            className={`practice-format-pill ${
+                                formatFilter === opt.value ? 'is-active' : ''
                             }`}
                             onClick={() => setFormatFilter(opt.value)}
                         >
-                            <i className={`bi ${opt.icon} text-2xs`} aria-hidden="true" />
+                            <i className={`bi ${opt.icon}`} aria-hidden="true" />
                             <span>{opt.label}</span>
                             <span className="badge rounded-pill bg-light text-secondary border border-light-subtle text-2xs">
                                 {formatCounts[opt.value] || 0}
@@ -162,39 +162,37 @@ export default function PracticeQuestionBank({
                     ))}
                 </div>
 
-                <div className="row g-2.5 align-items-center">
+                {/* Filter Inputs Row */}
+                <div className="practice-filter-row">
                     {/* Search Field */}
-                    <div className="col-12 col-md-5">
-                        <div className="position-relative">
-                            <i
-                                className="bi bi-search position-absolute top-50 start-0 translate-middle-y ps-3 text-muted"
-                                aria-hidden="true"
-                                style={{ zIndex: 4, fontSize: '0.8125rem' }}
-                            />
-                            <input
-                                type="search"
-                                className="form-control form-control-sm ps-5 pe-4 rounded-3 text-xs bg-light border-light-subtle"
-                                placeholder="Search questions…"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                style={{ height: 38 }}
-                                aria-label="Search questions"
-                            />
-                            {searchQuery && (
-                                <button
-                                    type="button"
-                                    className="btn btn-link btn-sm position-absolute top-50 end-0 translate-middle-y pe-2.5 text-muted p-0"
-                                    onClick={() => setSearchQuery('')}
-                                    aria-label="Clear search"
-                                >
-                                    <i className="bi bi-x-circle-fill text-muted" style={{ fontSize: '0.8125rem' }} />
-                                </button>
-                            )}
-                        </div>
+                    <div className="position-relative flex-grow-1" style={{ minWidth: 220 }}>
+                        <i
+                            className="bi bi-search position-absolute top-50 start-0 translate-middle-y ps-3 text-muted"
+                            aria-hidden="true"
+                            style={{ zIndex: 4, fontSize: '0.8125rem' }}
+                        />
+                        <input
+                            type="search"
+                            className="form-control ps-5 pe-4 practice-filter-input"
+                            placeholder="Search questions…"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            aria-label="Search questions"
+                        />
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                className="btn btn-link btn-sm position-absolute top-50 end-0 translate-middle-y pe-2.5 text-muted p-0"
+                                onClick={() => setSearchQuery('')}
+                                aria-label="Clear search"
+                            >
+                                <i className="bi bi-x-circle-fill text-muted" style={{ fontSize: '0.8125rem' }} />
+                            </button>
+                        )}
                     </div>
 
                     {/* Topic Filter */}
-                    <div className="col-12 col-sm-6 col-md-4">
+                    <div style={{ minWidth: 200, flex: '1 1 220px', maxWidth: 280 }}>
                         <TopicSelect
                             topics={topics}
                             value={selectedTopicId}
@@ -207,12 +205,11 @@ export default function PracticeQuestionBank({
                     </div>
 
                     {/* Difficulty Filter */}
-                    <div className="col-12 col-sm-6 col-md-3">
+                    <div style={{ minWidth: 160, flex: '0 1 180px' }}>
                         <select
-                            className="form-select form-select-sm rounded-3 text-xs bg-light border-light-subtle"
+                            className="form-select practice-filter-select"
                             value={difficultyFilter}
                             onChange={(e) => setDifficultyFilter(e.target.value)}
-                            style={{ height: 38 }}
                             aria-label="Filter by difficulty"
                         >
                             <option value="all">All Difficulties</option>
@@ -223,29 +220,31 @@ export default function PracticeQuestionBank({
                     </div>
                 </div>
 
-                {hasActiveFilters && (
-                    <div className="d-flex align-items-center justify-content-between mt-3 pt-2.5 border-top border-light-subtle text-2xs text-muted">
-                        <span>
-                            Showing {filteredQuestions.length} of {questions.length} questions
-                        </span>
+                {/* Result Count & Reset Footer Strip */}
+                <div className="practice-filter-footer">
+                    <span>
+                        Showing <strong className="text-dark">{filteredQuestions.length}</strong> of{' '}
+                        {questions.length} {questions.length === 1 ? 'question' : 'questions'}
+                    </span>
+                    {hasActiveFilters && (
                         <button
                             type="button"
-                            className="btn btn-link btn-sm p-0 text-primary text-decoration-none text-2xs d-inline-flex align-items-center gap-1"
+                            className="btn btn-link btn-sm p-0 text-primary text-decoration-none text-xs fw-semibold d-inline-flex align-items-center gap-1"
                             onClick={handleResetFilters}
                         >
                             <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
                             <span>Reset Filters</span>
                         </button>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
 
-            {/* 2. Floating / Sticky Selection Bar */}
-            <div className="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div className="d-flex align-items-center gap-3">
+            {/* 2. Single-Row Horizontal Selection & Launch Bar */}
+            <div className="practice-action-bar">
+                <div className="practice-action-left">
                     <button
                         type="button"
-                        className="btn btn-sm btn-light border border-light-subtle text-xs rounded-3 d-inline-flex align-items-center gap-1.5"
+                        className="practice-select-all-btn"
                         onClick={handleToggleAll}
                         disabled={filteredQuestions.length === 0}
                     >
@@ -258,15 +257,29 @@ export default function PracticeQuestionBank({
                         <span>{allFilteredSelected ? 'Deselect All' : 'Select All'}</span>
                     </button>
 
-                    <span className="text-xs text-secondary">
-                        <strong className="text-dark">{selectedCount}</strong> of{' '}
-                        {MAX_SESSION_QUESTIONS} selected
-                    </span>
+                    <div className="d-flex align-items-center gap-2.5">
+                        <div
+                            className="practice-selection-progress"
+                            role="progressbar"
+                            aria-valuenow={selectionProgress}
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                        >
+                            <div
+                                className="practice-selection-progress-fill"
+                                style={{ width: `${selectionProgress}%` }}
+                            />
+                        </div>
+                        <span className="text-xs text-secondary text-nowrap">
+                            Selected: <strong className="text-dark">{selectedCount}</strong> of{' '}
+                            {MAX_SESSION_QUESTIONS}
+                        </span>
+                    </div>
 
                     {selectedCount > 0 && (
                         <button
                             type="button"
-                            className="btn btn-link btn-sm p-0 text-muted text-decoration-none text-2xs"
+                            className="btn btn-link btn-sm p-0 text-muted text-decoration-none text-xs"
                             onClick={onClearSelect}
                         >
                             Clear
@@ -274,11 +287,11 @@ export default function PracticeQuestionBank({
                     )}
                 </div>
 
-                <div className="d-flex align-items-center gap-2">
+                <div className="practice-action-right">
                     <Button
                         variant="white"
                         size="sm"
-                        className="text-xs px-3 border shadow-2xs d-inline-flex align-items-center gap-1.5"
+                        className="text-xs px-3 py-2 border shadow-2xs d-inline-flex align-items-center gap-1.5 rounded-3"
                         onClick={onOpenGenerate}
                     >
                         <i className="bi bi-stars text-primary" aria-hidden="true" />
@@ -288,7 +301,7 @@ export default function PracticeQuestionBank({
                     <Button
                         variant="primary"
                         size="sm"
-                        className="text-xs px-3.5 shadow-2xs d-inline-flex align-items-center gap-1.5"
+                        className="text-xs fw-semibold px-3.5 py-2 shadow-2xs d-inline-flex align-items-center gap-1.5 rounded-3"
                         onClick={onStartSession}
                         disabled={!canStartSession || isStarting}
                     >
@@ -301,7 +314,9 @@ export default function PracticeQuestionBank({
                             <>
                                 <i className="bi bi-play-fill fs-6" aria-hidden="true" />
                                 <span>
-                                    Start Practice ({selectedCount > 0 ? selectedCount : 'Select'})
+                                    {selectedCount > 0
+                                        ? `Start Practice (${selectedCount} ${selectedCount === 1 ? 'Question' : 'Questions'})`
+                                        : 'Start Practice (Select)'}
                                 </span>
                             </>
                         )}
@@ -313,7 +328,7 @@ export default function PracticeQuestionBank({
             {isLoading ? (
                 <PracticeSkeleton count={4} />
             ) : filteredQuestions.length === 0 ? (
-                <div className="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                <div className="practice-surface-card p-5 text-center">
                     <div
                         className="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3 text-muted"
                         style={{ width: 48, height: 48 }}
@@ -350,7 +365,7 @@ export default function PracticeQuestionBank({
                     </div>
                 </div>
             ) : (
-                <div className="d-flex flex-column gap-3">
+                <div className="practice-cards-list">
                     {filteredQuestions.map((q, idx) => (
                         <PracticeQuestionCard
                             key={q.id}

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
+import BranchCoveragePanel from './BranchCoveragePanel';
 import { COURSE_TAB, coursePath } from '@/constants/routes';
 import {
     DIFFICULTY_BADGES,
@@ -24,6 +25,10 @@ export default function PracticeSessionResults({
 }) {
     const questions = session?.questions || [];
     const totalQuestions = questions.length;
+    const isPastPaperSession = session?.practice_type === 'past_paper';
+    const isBranchSession =
+        session?.algorithm === 'Depth-First Search' ||
+        (Array.isArray(session?.topic_coverage) && session.topic_coverage.length > 0);
 
     const {
         correctCount,
@@ -90,8 +95,130 @@ export default function PracticeSessionResults({
         }
     }
 
+    if (isPastPaperSession) {
+        return (
+            <div className="practice-results mx-auto" style={{ maxWidth: 960 }}>
+                <div className="card border border-light-subtle rounded-4 p-4 p-md-5 bg-white text-center mb-4 shadow-sm practice-results-card position-relative overflow-hidden">
+                    <div
+                        className="badge-soft-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                        style={{ width: 68, height: 68 }}
+                    >
+                        <i className="bi bi-journal-check fs-2 text-primary" aria-hidden="true" />
+                    </div>
+
+                    <div className="d-flex justify-content-center mb-2">
+                        <span className="badge badge-soft-warning rounded-pill text-xs fw-bold px-3 py-1 border border-warning-subtle">
+                            Saved • Needs Review (Not Auto-Graded)
+                        </span>
+                    </div>
+
+                    <h2 className="h4 fw-bold text-dark mb-1">Past-Paper Session Completed</h2>
+                    <p className="text-secondary text-xs mb-4 mx-auto" style={{ maxWidth: 540 }}>
+                        All {totalAnswered} of {totalQuestions} written past-paper responses have been saved. Answers are not automatically marked.
+                    </p>
+
+                    <div className="row g-2.5 justify-content-center mb-4">
+                        <div className="col-6 col-md-4">
+                            <div className="p-3 rounded-3 bg-light border border-light-subtle text-center">
+                                <span className="text-secondary text-2xs text-uppercase fw-bold d-block mb-1">
+                                    Answers Saved
+                                </span>
+                                <span className="fs-4 fw-bold text-dark">
+                                    {totalAnswered} / {totalQuestions}
+                                </span>
+                            </div>
+                        </div>
+                        <div className="col-6 col-md-4">
+                            <div className="p-3 rounded-3 bg-light border border-light-subtle text-center">
+                                <span className="text-secondary text-2xs text-uppercase fw-bold d-block mb-1">
+                                    Total Time
+                                </span>
+                                <span className="fs-4 fw-bold text-dark">
+                                    {formatDuration(totalTimeSeconds)}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="d-flex flex-wrap align-items-center justify-content-center gap-2.5">
+                        <Button
+                            variant="white"
+                            size="sm"
+                            className="text-xs px-3.5 py-2 border shadow-2xs d-inline-flex align-items-center gap-1.5"
+                            onClick={onExit}
+                        >
+                            <i className="bi bi-arrow-left text-primary" aria-hidden="true" />
+                            <span>Return to Past-Paper Practice</span>
+                        </Button>
+                        <Link
+                            to={coursePath(courseId, COURSE_TAB.PAST_PAPERS)}
+                            className="btn btn-primary btn-sm text-xs px-4 py-2 shadow-2xs d-inline-flex align-items-center gap-1.5 text-decoration-none"
+                        >
+                            <span>View Past Papers Tab</span>
+                            <i className="bi bi-arrow-right" aria-hidden="true" />
+                        </Link>
+                    </div>
+                </div>
+
+                <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                    <div className="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-light-subtle">
+                        <h3 className="fs-6 fw-bold text-dark mb-0">Saved Written Responses</h3>
+                        <span className="text-xs text-secondary">{totalQuestions} questions</span>
+                    </div>
+                    <div className="d-flex flex-column gap-3.5">
+                        {questions.map((q, idx) => {
+                            const attempt = attempts[q.id];
+                            return (
+                                <div key={q.id || idx} className="card rounded-3 p-3.5 border border-light-subtle bg-white">
+                                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                                            <span className="badge bg-light text-dark border border-light-subtle fw-bold text-2xs px-2.5 py-1 rounded-pill">
+                                                Q{idx + 1}
+                                            </span>
+                                            {q.paper_year && (
+                                                <span className="badge badge-soft-primary rounded-pill text-2xs fw-semibold px-2 py-0.5">
+                                                    {q.paper_year}
+                                                </span>
+                                            )}
+                                            {q.marks != null && (
+                                                <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2 py-0.5">
+                                                    {q.marks} Marks
+                                                </span>
+                                            )}
+                                        </div>
+                                        <span className="badge badge-soft-warning rounded-pill text-2xs fw-semibold px-2.5 py-1 border border-warning-subtle">
+                                            Saved • Needs Review
+                                        </span>
+                                    </div>
+                                    <h4 className="fs-6 fw-bold text-dark mb-3 text-break lh-base">
+                                        {q.question_text}
+                                    </h4>
+                                    {attempt?.writtenText && (
+                                        <div className="p-3 rounded-2 bg-light border border-light-subtle text-xs">
+                                            <span className="fw-bold text-dark d-block mb-1">Your Saved Response:</span>
+                                            <p className="text-secondary mb-0 text-break font-monospace" style={{ whiteSpace: 'pre-wrap' }}>
+                                                {attempt.writtenText}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="practice-results mx-auto" style={{ maxWidth: 960 }}>
+            {isBranchSession && (
+                <BranchCoveragePanel
+                    algorithm={session.algorithm}
+                    rootTopicTitle={session.root_topic?.title}
+                    topicCoverage={session.topic_coverage}
+                />
+            )}
             {/* 1. Header Performance Card */}
             <div className="card border border-light-subtle rounded-4 p-4 p-md-5 bg-white text-center mb-4 shadow-sm practice-results-card position-relative overflow-hidden">
                 <div

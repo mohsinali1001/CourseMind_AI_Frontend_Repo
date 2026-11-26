@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import Offcanvas from 'react-bootstrap/Offcanvas';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 
@@ -8,40 +9,14 @@ export default function MainLayout() {
     const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
     const location = useLocation();
 
-    // Close mobile drawer whenever route changes
+    // Auto-close mobile drawer whenever route changes
     useEffect(() => {
-        if (isMobileDrawerOpen) {
-            setIsMobileDrawerOpen(false);
-        }
-    }, [location.pathname, isMobileDrawerOpen]);
-
-    // Handle Escape key to close mobile drawer
-    useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (e.key === 'Escape' && isMobileDrawerOpen) {
-                setIsMobileDrawerOpen(false);
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isMobileDrawerOpen]);
-
-    // Prevent background scrolling when mobile drawer is open
-    useEffect(() => {
-        if (isMobileDrawerOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [isMobileDrawerOpen]);
+        setIsMobileDrawerOpen(false);
+    }, [location.pathname]);
 
     return (
         <div className="app-shell d-flex min-vh-100 bg-canvas">
-            {/* Desktop Sticky Sidebar */}
+            {/* Desktop Sticky Sidebar (>= 992px) */}
             <div className="d-none d-lg-block flex-shrink-0">
                 <Sidebar
                     isCollapsed={isCollapsed}
@@ -49,24 +24,23 @@ export default function MainLayout() {
                 />
             </div>
 
-            {/* Mobile Off-canvas Drawer & Backdrop */}
-            {isMobileDrawerOpen && (
-                <>
-                    <div
-                        className="sidebar-backdrop position-fixed inset-0"
-                        onClick={() => setIsMobileDrawerOpen(false)}
-                        aria-hidden="true"
+            {/* Mobile Offcanvas Navigation Drawer (< 992px) */}
+            <Offcanvas
+                id="mobile-nav-drawer"
+                show={isMobileDrawerOpen}
+                onHide={() => setIsMobileDrawerOpen(false)}
+                placement="start"
+                className="app-mobile-nav-offcanvas d-lg-none"
+                aria-label="Mobile navigation drawer"
+            >
+                <Offcanvas.Body>
+                    <Sidebar
+                        isMobile
+                        onNavigate={() => setIsMobileDrawerOpen(false)}
+                        onCloseMobile={() => setIsMobileDrawerOpen(false)}
                     />
-                    <div
-                        className="sidebar-drawer position-fixed top-0 bottom-0 start-0 z-index-modal bg-white shadow-lg"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="Navigation drawer"
-                    >
-                        <Sidebar isMobile onNavigate={() => setIsMobileDrawerOpen(false)} />
-                    </div>
-                </>
-            )}
+                </Offcanvas.Body>
+            </Offcanvas>
 
             {/* Main Application Area */}
             <div
@@ -74,7 +48,10 @@ export default function MainLayout() {
                     isCollapsed ? 'app-main--collapsed' : ''
                 }`}
             >
-                <Navbar onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)} />
+                <Navbar
+                    isMobileNavOpen={isMobileDrawerOpen}
+                    onOpenMobileDrawer={() => setIsMobileDrawerOpen(true)}
+                />
 
                 <main className="app-content flex-grow-1 p-3 p-sm-4 p-md-5">
                     <div className="container-fluid p-0" style={{ maxWidth: 1400 }}>

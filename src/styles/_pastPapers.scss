@@ -1,6 +1,110 @@
 // ── Past Papers Feature Styles ───────────────────────────────────────────────
 
 .past-papers-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .pp-card {
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    }
+
+    // Extraction Review Banner
+    .pp-review-banner {
+        padding: 16px 20px;
+        border-radius: 12px;
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .pp-review-tabs {
+        background-color: #f4f6fb;
+        padding: 4px;
+        border-radius: 10px;
+        border: 1px solid #e8eaf2;
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .pp-review-tab {
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #626a80;
+        cursor: pointer;
+        outline: none;
+        transition: all 0.15s ease;
+
+        &:hover:not(.is-active) {
+            color: #11152d;
+        }
+
+        &:focus-visible {
+            box-shadow: 0 0 0 2px rgba(0, 119, 254, 0.35);
+        }
+
+        &.is-active {
+            background-color: #ffffff;
+            color: #0077fe;
+            border-color: #e2e8f0;
+            box-shadow: 0 1px 2px rgba(17, 21, 45, 0.05);
+        }
+    }
+
+    // Desktop Table Layout (zero horizontal overflow on >= 992px)
+    .pp-table {
+        table-layout: fixed;
+        width: 100%;
+        margin-bottom: 0;
+
+        thead th {
+            padding: 12px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #626a80;
+            background-color: #fafbfd;
+            border-bottom: 1px solid #e8eaf2;
+            text-transform: uppercase;
+            white-space: nowrap;
+
+            &:first-child {
+                padding-left: 20px;
+            }
+
+            &:last-child {
+                padding-right: 20px;
+            }
+        }
+
+        tbody td {
+            padding: 14px 10px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f4f9;
+
+            &:first-child {
+                padding-left: 20px;
+            }
+
+            &:last-child {
+                padding-right: 20px;
+            }
+        }
+    }
+
     .hover-row {
         transition: background-color 0.15s ease;
 
@@ -9,8 +113,125 @@
         }
     }
 
-    .table > :not(caption) > * > * {
-        border-bottom-color: #edf0f7;
+    // Action Buttons & Row Utilities
+    .pp-row-actions {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .pp-review-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pp-action-btn {
+        height: 32px;
+        padding: 0 11px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+    }
+
+    .pp-action-divider {
+        width: 1px;
+        height: 18px;
+        background-color: #e8eaf2;
+        margin: 0 2px;
+        flex-shrink: 0;
+    }
+
+    .pp-icon-btn {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        background-color: transparent;
+        color: #626a80;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+            background-color: #f1f4f9;
+            color: #11152d;
+        }
+
+        &.is-danger:hover {
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
+    }
+
+    // Topic Chips
+    .pp-topic-chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .pp-topic-chip {
+        max-width: 185px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 11.5px;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .pp-topic-edit-btn {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        background-color: transparent;
+        color: #626a80;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+        &:hover {
+            border-color: #0077fe;
+            color: #0077fe;
+            background-color: #eff6ff;
+        }
+    }
+
+    // Mobile Card Stack (< 992px)
+    .pp-mobile-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .pp-mobile-card {
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #e8eaf2;
+        background-color: #ffffff;
+        box-shadow: 0 1px 2px rgba(17, 21, 45, 0.03);
     }
 }
 

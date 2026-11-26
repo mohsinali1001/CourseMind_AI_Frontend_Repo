@@ -3,12 +3,13 @@ import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import UserProfileModal from '@/features/auth/components/UserProfileModal';
+import BrandLogo from '@/components/shared/BrandLogo';
 import { getInitials } from '@/utils/getInitials';
 import NotificationBell from '@/features/notifications/components/NotificationBell';
 import { ROLES } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 
-export default function Navbar({ onOpenMobileDrawer }) {
+export default function Navbar({ isMobileNavOpen = false, onOpenMobileDrawer }) {
     const { user } = useAuth();
     const { logout, isPending: isLoggingOut } = useLogout();
     const location = useLocation();
@@ -17,9 +18,10 @@ export default function Navbar({ onOpenMobileDrawer }) {
     const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
     const dropdownRef = useRef(null);
 
+    const isAdmin = user?.role === ROLES.ADMIN;
+    const homeRoute = isAdmin ? ROUTES.ADMIN : ROUTES.DASHBOARD;
     const hasAvatar = Boolean(user?.avatar_url && failedAvatarUrl !== user?.avatar_url);
 
-    // Close dropdown on click outside
     useEffect(() => {
         function handleClickOutside(event) {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -30,7 +32,6 @@ export default function Navbar({ onOpenMobileDrawer }) {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // Derive page context based on path
     const pageTitle = (() => {
         const path = location.pathname;
         if (path === ROUTES.DASHBOARD) return 'Dashboard';
@@ -43,63 +44,76 @@ export default function Navbar({ onOpenMobileDrawer }) {
     })();
 
     return (
-        <header className="app-navbar sticky-top d-flex align-items-center justify-content-between px-3 px-md-4 border-bottom border-slate-100">
-            {/* Left: Mobile Toggle & Page Context */}
-            <div className="d-flex align-items-center gap-3">
+        <header className="app-navbar sticky-top d-flex align-items-center justify-content-between px-3 px-lg-4">
+            {/* Left: Mobile Hamburger + Compact BrandLogo | Desktop Page Context */}
+            <div className="d-flex align-items-center gap-2 gap-lg-3 min-w-0">
                 <button
                     type="button"
                     onClick={onOpenMobileDrawer}
-                    className="btn btn-sm btn-ghost p-2 rounded-2 text-dark d-lg-none d-flex align-items-center justify-content-center"
+                    className="app-navbar__hamburger d-lg-none"
                     aria-label="Open navigation menu"
+                    aria-expanded={isMobileNavOpen}
+                    aria-controls="mobile-nav-drawer"
                 >
-                    <i className="bi bi-list fs-5" aria-hidden="true" />
+                    <i className="bi bi-list fs-4" aria-hidden="true" />
                 </button>
 
-                <div className="d-flex align-items-center gap-2">
-                    <span className="fw-bold text-dark fs-6 tracking-tight mb-0">{pageTitle}</span>
-                    <span className="text-muted d-none d-sm-inline">•</span>
-                    <span className="badge badge-soft-neutral d-none d-sm-inline-flex text-xs">
-                        Academic Workspace
+                {/* Mobile Compact BrandLogo */}
+                <div className="d-lg-none d-flex align-items-center min-w-0">
+                    <div className="app-navbar__brand-full">
+                        <BrandLogo variant="full" height={28} to={homeRoute} />
+                    </div>
+                    <div className="app-navbar__brand-emblem">
+                        <BrandLogo variant="emblem" height={30} to={homeRoute} />
+                    </div>
+                </div>
+
+                {/* Desktop Page Title */}
+                <div className="d-none d-lg-flex align-items-center gap-2 min-w-0">
+                    <span className="fw-bold text-dark fs-6 tracking-tight mb-0 text-truncate">
+                        {pageTitle}
+                    </span>
+                    <span className="text-muted">•</span>
+                    <span className="badge badge-soft-neutral text-xs">
+                        {isAdmin ? 'System Administration' : 'Academic Workspace'}
                     </span>
                 </div>
             </div>
 
-            {/* Right: Role indicator & User Menu */}
-            <div className="d-flex align-items-center gap-2 gap-md-3">
-                {user?.role === ROLES.ADMIN && (
+            {/* Right: Notification Bell & User Account Menu */}
+            <div className="d-flex align-items-center flex-shrink-0" style={{ gap: 8 }}>
+                {isAdmin && (
                     <span className="badge badge-soft-violet rounded-pill px-2.5 py-1 text-xs d-none d-md-inline-flex align-items-center gap-1">
                         <i className="bi bi-shield-fill text-purple" aria-hidden="true" />
                         <span>Administrator</span>
                     </span>
                 )}
 
-                {/* Notification Bell */}
-                {user && <NotificationBell />}
+                {user && !isAdmin && <NotificationBell />}
 
-                {/* User Profile Dropdown */}
                 <div className="position-relative" ref={dropdownRef}>
                     <button
                         type="button"
                         onClick={() => setDropdownOpen((prev) => !prev)}
-                        className="btn btn-ghost p-1 ps-2 pe-2 rounded-pill d-flex align-items-center gap-2 border-0 shadow-none text-dark"
+                        className="btn btn-ghost p-1 rounded-pill d-flex align-items-center gap-2 border-0 shadow-none text-dark"
                         aria-expanded={dropdownOpen}
                         aria-haspopup="true"
-                        aria-label="User account menu"
+                        aria-label="Open account profile"
                     >
                         {hasAvatar ? (
                             <img
                                 src={user.avatar_url}
                                 alt={user.full_name || 'User'}
                                 className="rounded-circle shadow-sm object-fit-cover flex-shrink-0"
-                                style={{ width: 34, height: 34 }}
+                                style={{ width: 36, height: 36 }}
                                 onError={() => setFailedAvatarUrl(user?.avatar_url)}
                             />
                         ) : (
                             <div
                                 className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
                                 style={{
-                                    width: 34,
-                                    height: 34,
+                                    width: 36,
+                                    height: 36,
                                     background: 'linear-gradient(135deg, #0077fe, #6366f1)',
                                 }}
                             >
@@ -107,113 +121,134 @@ export default function Navbar({ onOpenMobileDrawer }) {
                             </div>
                         )}
 
-                        <span className="text-xs fw-semibold d-none d-sm-inline text-truncate" style={{ maxWidth: 120 }}>
+                        <span className="text-xs fw-semibold d-none d-md-inline text-truncate" style={{ maxWidth: 120 }}>
                             {user?.full_name || 'Student'}
                         </span>
 
-                        <i className="bi bi-chevron-down text-muted text-xs" aria-hidden="true" />
+                        <i className="bi bi-chevron-down text-muted text-xs d-none d-md-inline" aria-hidden="true" />
                     </button>
 
-                    {/* Dropdown Menu */}
                     {dropdownOpen && (
                         <div
-                            className="dropdown-menu dropdown-menu-end show shadow-lg border border-slate-100 rounded-3 p-2 mt-2 position-absolute"
-                            style={{ minWidth: 240, right: 0, zIndex: 1050 }}
+                            className="app-user-dropdown position-absolute"
                             role="menu"
                         >
-                            {/* Profile Header */}
-                            <div className="px-3 py-2 border-bottom border-slate-100 mb-1">
-                                <div className="d-flex align-items-center gap-2 mb-1.5">
-                                    {hasAvatar ? (
-                                        <img
-                                            src={user.avatar_url}
-                                            alt={user.full_name || 'User'}
-                                            className="rounded-circle border shadow-2xs object-fit-cover flex-shrink-0"
-                                            style={{ width: 34, height: 34 }}
-                                            onError={() => setFailedAvatarUrl(user?.avatar_url)}
-                                        />
-                                    ) : (
-                                        <div
-                                            className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
-                                            style={{
-                                                width: 34,
-                                                height: 34,
-                                                background: 'linear-gradient(135deg, #0077fe, #6366f1)',
-                                            }}
-                                        >
-                                            {getInitials(user?.full_name)}
-                                        </div>
-                                    )}
-                                    <div className="min-w-0 flex-grow-1">
-                                        <div className="text-xs fw-bold text-dark text-truncate">
-                                            {user?.full_name || 'Student'}
-                                        </div>
-                                        <div className="text-2xs text-muted text-truncate">
-                                            {user?.email || ''}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <span
-                                        className={`badge ${user?.role === ROLES.ADMIN
-                                            ? 'badge-soft-violet'
-                                            : 'badge-soft-primary'
-                                            } text-xs`}
+                            <div className="app-user-dropdown__header">
+                                {hasAvatar ? (
+                                    <img
+                                        src={user.avatar_url}
+                                        alt={user.full_name || 'User'}
+                                        className="rounded-circle border shadow-2xs object-fit-cover flex-shrink-0"
+                                        style={{ width: 38, height: 38 }}
+                                        onError={() => setFailedAvatarUrl(user?.avatar_url)}
+                                    />
+                                ) : (
+                                    <div
+                                        className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
+                                        style={{
+                                            width: 38,
+                                            height: 38,
+                                            background: 'linear-gradient(135deg, #0077fe, #6366f1)',
+                                        }}
                                     >
-                                        {user?.role === ROLES.ADMIN ? 'Administrator' : 'Student Account'}
+                                        {getInitials(user?.full_name)}
+                                    </div>
+                                )}
+                                <div className="app-user-dropdown__identity">
+                                    <div className="app-user-dropdown__name">
+                                        {user?.full_name || (isAdmin ? 'Administrator' : 'Student')}
+                                    </div>
+                                    <div className="app-user-dropdown__email">
+                                        {user?.email || ''}
+                                    </div>
+                                    <span
+                                        className={`badge app-user-dropdown__role ${
+                                            isAdmin ? 'badge-soft-violet' : 'badge-soft-primary'
+                                        }`}
+                                    >
+                                        {isAdmin ? 'Administrator' : 'Student'}
                                     </span>
                                 </div>
                             </div>
 
-                            {/* Nav Options */}
+                            {isAdmin ? (
+                                <>
+                                    <Link
+                                        to={ROUTES.ADMIN}
+                                        onClick={() => setDropdownOpen(false)}
+                                        className={`app-user-dropdown__item ${
+                                            location.pathname === ROUTES.ADMIN ? 'is-active' : ''
+                                        }`}
+                                        role="menuitem"
+                                    >
+                                        <i className="bi bi-speedometer2" aria-hidden="true" />
+                                        <span>Admin Dashboard</span>
+                                    </Link>
+                                    <Link
+                                        to={ROUTES.ADMIN_USERS}
+                                        onClick={() => setDropdownOpen(false)}
+                                        className={`app-user-dropdown__item ${
+                                            location.pathname.startsWith(ROUTES.ADMIN_USERS) ? 'is-active' : ''
+                                        }`}
+                                        role="menuitem"
+                                    >
+                                        <i className="bi bi-people" aria-hidden="true" />
+                                        <span>Manage Users</span>
+                                    </Link>
+                                    <Link
+                                        to={ROUTES.ADMIN_COURSES}
+                                        onClick={() => setDropdownOpen(false)}
+                                        className={`app-user-dropdown__item ${
+                                            location.pathname.startsWith(ROUTES.ADMIN_COURSES) ? 'is-active' : ''
+                                        }`}
+                                        role="menuitem"
+                                    >
+                                        <i className="bi bi-collection" aria-hidden="true" />
+                                        <span>All Courses</span>
+                                    </Link>
+                                </>
+                            ) : (
+                                <>
+                                    <Link
+                                        to={ROUTES.DASHBOARD}
+                                        onClick={() => setDropdownOpen(false)}
+                                        className={`app-user-dropdown__item ${
+                                            location.pathname === ROUTES.DASHBOARD ? 'is-active' : ''
+                                        }`}
+                                        role="menuitem"
+                                    >
+                                        <i className="bi bi-grid-1x2" aria-hidden="true" />
+                                        <span>Dashboard</span>
+                                    </Link>
+                                    <Link
+                                        to={ROUTES.COURSES}
+                                        onClick={() => setDropdownOpen(false)}
+                                        className={`app-user-dropdown__item ${
+                                            location.pathname.startsWith(ROUTES.COURSES) ? 'is-active' : ''
+                                        }`}
+                                        role="menuitem"
+                                    >
+                                        <i className="bi bi-journal-bookmark" aria-hidden="true" />
+                                        <span>My Courses</span>
+                                    </Link>
+                                </>
+                            )}
+
                             <button
                                 type="button"
                                 onClick={() => {
                                     setDropdownOpen(false);
                                     setIsProfileModalOpen(true);
                                 }}
-                                className="dropdown-item rounded-2 text-xs py-2 d-flex align-items-center gap-2 text-secondary"
+                                className="app-user-dropdown__item"
                                 role="menuitem"
                             >
-                                <i className="bi bi-person-gear text-muted" aria-hidden="true" />
-                                <span>Profile & Settings</span>
+                                <i className="bi bi-person-gear" aria-hidden="true" />
+                                <span>Account Profile</span>
                             </button>
 
-                            <Link
-                                to={ROUTES.DASHBOARD}
-                                onClick={() => setDropdownOpen(false)}
-                                className="dropdown-item rounded-2 text-xs py-2 d-flex align-items-center gap-2 text-secondary"
-                                role="menuitem"
-                            >
-                                <i className="bi bi-grid-1x2 text-muted" aria-hidden="true" />
-                                <span>Dashboard</span>
-                            </Link>
+                            <div className="app-user-dropdown__divider" role="separator" />
 
-                            <Link
-                                to={ROUTES.COURSES}
-                                onClick={() => setDropdownOpen(false)}
-                                className="dropdown-item rounded-2 text-xs py-2 d-flex align-items-center gap-2 text-secondary"
-                                role="menuitem"
-                            >
-                                <i className="bi bi-journal-bookmark text-muted" aria-hidden="true" />
-                                <span>My Courses</span>
-                            </Link>
-
-                            {user?.role === ROLES.ADMIN && (
-                                <Link
-                                    to={ROUTES.ADMIN}
-                                    onClick={() => setDropdownOpen(false)}
-                                    className="dropdown-item rounded-2 text-xs py-2 d-flex align-items-center gap-2 text-secondary"
-                                    role="menuitem"
-                                >
-                                    <i className="bi bi-shield-lock text-muted" aria-hidden="true" />
-                                    <span>Admin Dashboard</span>
-                                </Link>
-                            )}
-
-                            <div className="dropdown-divider my-1 border-slate-100" />
-
-                            {/* Logout Action */}
                             <button
                                 type="button"
                                 onClick={() => {
@@ -221,7 +256,7 @@ export default function Navbar({ onOpenMobileDrawer }) {
                                     logout();
                                 }}
                                 disabled={isLoggingOut}
-                                className="dropdown-item rounded-2 text-xs py-2 d-flex align-items-center gap-2 text-danger"
+                                className="app-user-dropdown__item app-user-dropdown__item--danger"
                                 role="menuitem"
                             >
                                 <i
@@ -235,7 +270,6 @@ export default function Navbar({ onOpenMobileDrawer }) {
                 </div>
             </div>
 
-            {/* Profile & Settings Modal */}
             <UserProfileModal
                 show={isProfileModalOpen}
                 onHide={() => setIsProfileModalOpen(false)}

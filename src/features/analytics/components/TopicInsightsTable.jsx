@@ -241,110 +241,102 @@ export default function TopicInsightsTable({
     };
 
     return (
-        <div className="card border border-light-subtle shadow-sm rounded-4 bg-white insights-table-card">
+        <div className="insights-table-card">
             {/* ── Toolbar: Search, Filters, and Sort ──────────────────────────── */}
-            <div className="p-3.5 border-bottom border-light-subtle bg-white">
-                <div className="d-flex flex-wrap align-items-center gap-2.5">
+            <div className="insights-toolbar">
+                <div className="insights-filter-grid">
                     {/* Search */}
-                    <div className="flex-grow-1" style={{ minWidth: 220 }}>
-                        <div className="input-group input-group-sm">
-                            <span className="input-group-text bg-light border-end-0 text-muted">
-                                <i className="bi bi-search" aria-hidden="true" />
-                            </span>
-                            <input
-                                type="text"
-                                className="form-control bg-light border-start-0 text-xs"
-                                style={{ height: 38 }}
-                                placeholder="Search syllabus topics..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                            />
-                            {search && (
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-light border border-start-0 text-muted px-2.5"
-                                    onClick={() => setSearch('')}
-                                    title="Clear search"
-                                >
-                                    <i className="bi bi-x fs-6" aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
+                    <div className="position-relative">
+                        <i
+                            className="bi bi-search position-absolute top-50 start-0 translate-middle-y ps-3 text-muted"
+                            aria-hidden="true"
+                            style={{ fontSize: '0.8125rem', pointerEvents: 'none' }}
+                        />
+                        <input
+                            type="text"
+                            className="form-control insights-control ps-5 pe-4"
+                            placeholder="Search syllabus topics..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            aria-label="Search syllabus topics"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                className="btn btn-link btn-sm position-absolute top-50 end-0 translate-middle-y pe-2.5 text-muted p-0"
+                                onClick={() => setSearch('')}
+                                title="Clear search"
+                                aria-label="Clear search"
+                            >
+                                <i className="bi bi-x-circle-fill" style={{ fontSize: '0.8125rem' }} aria-hidden="true" />
+                            </button>
+                        )}
                     </div>
 
                     {/* Filter: Leaf vs Parent */}
-                    <div style={{ width: 150 }}>
-                        <select
-                            className="form-select form-select-sm bg-light text-xs"
-                            style={{ height: 38 }}
-                            value={leafFilter}
-                            onChange={(e) => setLeafFilter(e.target.value)}
-                            aria-label="Filter by topic type"
-                        >
-                            <option value="ALL">All Topic Types</option>
-                            <option value="LEAF_ONLY">Leaf Topics Only</option>
-                            <option value="PARENT_ONLY">Parent Units Only</option>
-                        </select>
-                    </div>
+                    <select
+                        className="form-select insights-control"
+                        value={leafFilter}
+                        onChange={(e) => setLeafFilter(e.target.value)}
+                        aria-label="Filter by topic type"
+                    >
+                        <option value="ALL">All Topic Types</option>
+                        <option value="LEAF_ONLY">Leaf Topics Only</option>
+                        <option value="PARENT_ONLY">Parent Units Only</option>
+                    </select>
 
                     {/* Filter: Performance */}
-                    <div style={{ width: 165 }}>
-                        <select
-                            className="form-select form-select-sm bg-light text-xs"
-                            style={{ height: 38 }}
-                            value={performanceFilter}
-                            onChange={(e) => setPerformanceFilter(e.target.value)}
-                            aria-label="Filter by performance"
-                        >
-                            <option value="ALL">All Performance</option>
-                            <option value={PERFORMANCE_LABELS.WEAK}>Weak (&lt; 50%)</option>
-                            <option value={PERFORMANCE_LABELS.DEVELOPING}>Developing (50-79%)</option>
-                            <option value={PERFORMANCE_LABELS.STRONG}>Strong (&ge; 80%)</option>
-                            <option value={PERFORMANCE_LABELS.NOT_ASSESSED}>Not Yet Assessed</option>
-                        </select>
-                    </div>
+                    <select
+                        className="form-select insights-control"
+                        value={performanceFilter}
+                        onChange={(e) => setPerformanceFilter(e.target.value)}
+                        aria-label="Filter by performance"
+                    >
+                        <option value="ALL">All Performance</option>
+                        <option value={PERFORMANCE_LABELS.WEAK}>Weak (&lt; 50%)</option>
+                        <option value={PERFORMANCE_LABELS.DEVELOPING}>Developing (50-79%)</option>
+                        <option value={PERFORMANCE_LABELS.STRONG}>Strong (&ge; 80%)</option>
+                        <option value={PERFORMANCE_LABELS.NOT_ASSESSED}>Not Yet Assessed</option>
+                    </select>
 
                     {/* Sort */}
-                    <div style={{ width: 185 }}>
-                        <select
-                            className="form-select form-select-sm bg-light text-xs"
-                            style={{ height: 38 }}
-                            value={sortOption}
-                            onChange={(e) => setSortOption(e.target.value)}
-                            aria-label="Sort topics"
-                        >
-                            {SORT_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    Sort: {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                    <select
+                        className="form-select insights-control"
+                        value={sortOption}
+                        onChange={(e) => setSortOption(e.target.value)}
+                        aria-label="Sort topics"
+                    >
+                        {SORT_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                                Sort: {opt.label}
+                            </option>
+                        ))}
+                    </select>
                 </div>
+            </div>
 
-                {/* Filter summary strip */}
-                <div className="d-flex align-items-center justify-content-between gap-2 mt-3 pt-2.5 border-top border-light-subtle flex-wrap">
-                    <span className="text-xs text-secondary">
-                        Showing <strong className="text-dark fw-bold">{totalVisibleCount}</strong> of{' '}
-                        <strong className="text-dark fw-bold">{topics.length}</strong> topics
-                        {isHierarchyView ? ' (Curriculum Hierarchy)' : ''}
-                    </span>
-                    {(search || performanceFilter !== 'ALL' || leafFilter !== 'ALL' || sortOption !== 'tree') && (
-                        <button
-                            type="button"
-                            className="btn btn-link btn-xs p-0 text-primary text-decoration-none fw-semibold d-inline-flex align-items-center gap-1"
-                            onClick={() => {
-                                setSearch('');
-                                setPerformanceFilter('ALL');
-                                setLeafFilter('ALL');
-                                setSortOption('tree');
-                            }}
-                        >
-                            <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
-                            <span>Reset filters &amp; view</span>
-                        </button>
-                    )}
-                </div>
+            {/* Dedicated Count & Reset Sub-Bar */}
+            <div className="insights-subbar">
+                <span>
+                    Showing <strong className="text-dark fw-bold">{totalVisibleCount}</strong> of{' '}
+                    <strong className="text-dark fw-bold">{topics.length}</strong> topics
+                    {isHierarchyView ? ' (Curriculum Hierarchy)' : ''}
+                </span>
+                {(search || performanceFilter !== 'ALL' || leafFilter !== 'ALL' || sortOption !== 'tree') && (
+                    <button
+                        type="button"
+                        className="btn btn-link btn-xs p-0 text-primary text-decoration-none fw-semibold d-inline-flex align-items-center gap-1"
+                        onClick={() => {
+                            setSearch('');
+                            setPerformanceFilter('ALL');
+                            setLeafFilter('ALL');
+                            setSortOption('tree');
+                        }}
+                    >
+                        <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
+                        <span>Reset filters &amp; view</span>
+                    </button>
+                )}
             </div>
 
             {/* ── Empty filter results ────────────────────────────────────────── */}
@@ -404,15 +396,19 @@ export default function TopicInsightsTable({
                                           return (
                                               <div key={key} className="insights-grid-row insights-grid-parent" role="row">
                                                   {/* 1. Topic */}
-                                                  <div className="d-flex align-items-center gap-1.5 min-w-0" role="cell">
+                                                  <div className="d-flex align-items-center min-w-0" style={{ gap: 8 }} role="cell">
                                                       <i className="bi bi-folder2 text-primary fs-6 flex-shrink-0" aria-hidden="true" />
                                                       <span
-                                                          className="fw-bold text-dark text-sm text-truncate"
+                                                          className="fw-semibold text-truncate"
+                                                          style={{ color: '#11152D' }}
                                                           title={topic.topic_title}
                                                       >
                                                           {topic.topic_title}
                                                       </span>
-                                                      <span className="badge badge-soft-primary text-2xs rounded-pill ms-1 fw-normal flex-shrink-0">
+                                                      <span
+                                                          className="badge badge-soft-primary text-2xs rounded-pill fw-semibold flex-shrink-0"
+                                                          style={{ padding: '2px 8px' }}
+                                                      >
                                                           Unit • {unitLabel}
                                                       </span>
                                                   </div>
@@ -480,18 +476,22 @@ export default function TopicInsightsTable({
                                           >
                                               {/* 1. Topic */}
                                               <div
-                                                  className={`d-flex align-items-center gap-1.5 min-w-0 ${isChild ? 'ps-3' : ''}`}
+                                                  className="d-flex align-items-center min-w-0"
+                                                  style={{ paddingLeft: isChild ? 20 : 0, gap: 8 }}
                                                   role="cell"
                                               >
                                                   {isChild && (
-                                                      <i className="bi bi-arrow-return-right text-muted text-xs flex-shrink-0" aria-hidden="true" />
+                                                      <span className="d-inline-flex align-items-center flex-shrink-0" style={{ gap: 6 }}>
+                                                          <span className="text-muted" aria-hidden="true">↳</span>
+                                                          <i className="bi bi-file-earmark-text text-secondary" aria-hidden="true" />
+                                                      </span>
                                                   )}
-                                                  <i
-                                                      className={`bi ${isChild ? 'bi-file-earmark-text text-secondary' : 'bi-file-earmark-text text-primary'} text-sm flex-shrink-0`}
-                                                      aria-hidden="true"
-                                                  />
+                                                  {!isChild && (
+                                                      <i className="bi bi-file-earmark-text text-primary flex-shrink-0" aria-hidden="true" />
+                                                  )}
                                                   <span
-                                                      className="fw-medium text-dark text-sm text-truncate"
+                                                      className="fw-medium text-truncate"
+                                                      style={{ color: '#11152D' }}
                                                       title={topic.topic_title}
                                                   >
                                                       {topic.topic_title}
@@ -502,21 +502,18 @@ export default function TopicInsightsTable({
                                               <div role="cell">
                                                   {courseHasFrequencyData ? (
                                                       <div>
-                                                          <div className="d-flex align-items-center gap-1.5 min-w-0">
-                                                              <div
-                                                                  className="progress flex-grow-1"
-                                                                  style={{ height: 5, minWidth: 35 }}
-                                                              >
+                                                          <div className="insights-freq-row">
+                                                              <div className="insights-freq-track">
                                                                   <div
-                                                                      className="progress-bar bg-primary"
+                                                                      className="insights-freq-fill"
                                                                       style={{ width: `${Math.min(100, Math.max(0, frequencyPct))}%` }}
                                                                   />
                                                               </div>
-                                                              <span className="fw-semibold text-xs text-dark flex-shrink-0">
+                                                              <span className="insights-freq-pct">
                                                                   {frequencyPct}%
                                                               </span>
                                                           </div>
-                                                          <div className="text-2xs text-muted mt-0.5">
+                                                          <div className="insights-freq-papers">
                                                               {topic.papers_with_topic ?? 0}/{topic.total_ready_papers ?? 0} papers
                                                           </div>
                                                       </div>
@@ -611,24 +608,28 @@ export default function TopicInsightsTable({
                                               role="row"
                                           >
                                               {/* 1. Topic */}
-                                              <div className="d-flex align-items-center gap-1.5 min-w-0" role="cell">
+                                              <div className="d-flex align-items-center min-w-0" style={{ gap: 8 }} role="cell">
                                                   <i
-                                                      className={`bi ${isParent ? 'bi-folder2 text-primary' : 'bi-file-earmark-text text-secondary'} text-sm flex-shrink-0`}
+                                                      className={`bi ${isParent ? 'bi-folder2 text-primary' : 'bi-file-earmark-text text-secondary'} flex-shrink-0`}
                                                       aria-hidden="true"
                                                   />
                                                   <span
-                                                      className={`text-sm text-truncate ${isParent ? 'fw-bold text-dark' : 'fw-medium text-dark'}`}
+                                                      className={`text-truncate ${isParent ? 'fw-semibold' : 'fw-medium'}`}
+                                                      style={{ color: '#11152D' }}
                                                       title={topic.topic_title}
                                                   >
                                                       {topic.topic_title}
                                                   </span>
                                                   {topic.parent_title && (
-                                                      <span className="badge badge-soft-neutral text-2xs rounded-pill ms-1 text-muted fw-normal flex-shrink-0">
+                                                      <span className="badge badge-soft-neutral text-2xs rounded-pill text-muted fw-normal flex-shrink-0">
                                                           in {topic.parent_title}
                                                       </span>
                                                   )}
                                                   {isParent && (
-                                                      <span className="badge badge-soft-primary text-2xs rounded-pill ms-1 fw-normal flex-shrink-0">
+                                                      <span
+                                                          className="badge badge-soft-primary text-2xs rounded-pill fw-semibold flex-shrink-0"
+                                                          style={{ padding: '2px 8px' }}
+                                                      >
                                                           Unit
                                                       </span>
                                                   )}
@@ -638,21 +639,18 @@ export default function TopicInsightsTable({
                                               <div role="cell">
                                                   {courseHasFrequencyData ? (
                                                       <div>
-                                                          <div className="d-flex align-items-center gap-1.5 min-w-0">
-                                                              <div
-                                                                  className="progress flex-grow-1"
-                                                                  style={{ height: 5, minWidth: 35 }}
-                                                              >
+                                                          <div className="insights-freq-row">
+                                                              <div className="insights-freq-track">
                                                                   <div
-                                                                      className="progress-bar bg-primary"
+                                                                      className="insights-freq-fill"
                                                                       style={{ width: `${Math.min(100, Math.max(0, frequencyPct))}%` }}
                                                                   />
                                                               </div>
-                                                              <span className="fw-semibold text-xs text-dark flex-shrink-0">
+                                                              <span className="insights-freq-pct">
                                                                   {frequencyPct}%
                                                               </span>
                                                           </div>
-                                                          <div className="text-2xs text-muted mt-0.5">
+                                                          <div className="insights-freq-papers">
                                                               {topic.papers_with_topic ?? 0}/{topic.total_ready_papers ?? 0} papers
                                                           </div>
                                                       </div>
@@ -749,19 +747,17 @@ export default function TopicInsightsTable({
                     </div>
 
                     {/* ── Mobile & Tablet Stacked Card Layout (< 992px) ────────── */}
-                    <div className="d-block d-lg-none p-3.5">
-                        <div className="d-flex flex-column gap-3">
-                            {topics.filter(matchesFilter).map((topic) => (
-                                <TopicInsightsMobileCard
-                                    key={`card-${topic.topic_id}`}
-                                    topic={topic}
-                                    courseHasFrequencyData={courseHasFrequencyData}
-                                    onPractiseClick={handlePractiseClick}
-                                    formatRecency={formatRecency}
-                                    formatDate={formatDate}
-                                />
-                            ))}
-                        </div>
+                    <div className="d-block d-lg-none insights-mobile-list">
+                        {topics.filter(matchesFilter).map((topic) => (
+                            <TopicInsightsMobileCard
+                                key={`card-${topic.topic_id}`}
+                                topic={topic}
+                                courseHasFrequencyData={courseHasFrequencyData}
+                                onPractiseClick={handlePractiseClick}
+                                formatRecency={formatRecency}
+                                formatDate={formatDate}
+                            />
+                        ))}
                     </div>
                 </>
             )}

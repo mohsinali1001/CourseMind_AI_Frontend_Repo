@@ -108,7 +108,7 @@ export default function RegisterForm() {
                         variant="gradient"
                         isLoading={isPending}
                         loadingText="Creating Account..."
-                        className="w-100 py-3 rounded-3 shadow-sm font-semibold"
+                        className="w-100 py-3 rounded-3 shadow-sm font-semibold auth-submit-btn"
                         rightIcon={<i className="bi bi-arrow-right" aria-hidden="true" />}
                     >
                         Create Academic Account

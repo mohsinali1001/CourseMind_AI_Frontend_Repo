@@ -1,10 +1,3 @@
-/**
- * Formats date into human-friendly relative label matching Stitch design:
- * - "Today, 10:42 AM"
- * - "Yesterday, 3:15 PM"
- * - "Oct 21" (current year)
- * - "Oct 21, 2025" (older)
- */
 function formatSessionDate(dateString) {
     if (!dateString) return '';
     const date = new Date(dateString);
@@ -25,12 +18,8 @@ function formatSessionDate(dateString) {
 
     const timeStr = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-    if (isToday) {
-        return `Today, ${timeStr}`;
-    }
-    if (isYesterday) {
-        return `Yesterday, ${timeStr}`;
-    }
+    if (isToday) return `Today, ${timeStr}`;
+    if (isYesterday) return `Yesterday, ${timeStr}`;
 
     if (date.getFullYear() === now.getFullYear()) {
         return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
@@ -39,8 +28,7 @@ function formatSessionDate(dateString) {
 }
 
 /**
- * ChatSessionItem - Individual session entry in the Chat History sidebar.
- * Displays title, timestamp, active highlight, and evidence indicators.
+ * ChatSessionItem - Left-aligned session card for desktop rail and mobile Offcanvas drawer.
  */
 export default function ChatSessionItem({
     session,
@@ -51,76 +39,40 @@ export default function ChatSessionItem({
     const formattedDate = formatSessionDate(session.updated_at || session.created_at);
     const title = session.title || 'Untitled Session';
 
-    // Evidence indicator determination
     const evidence = session.evidence_strength;
-    let dotClass = 'bg-success';
-    let evidenceText = 'Well supported';
-    let evidenceTextColor = 'text-success';
-
+    let dotColor = '#10b981';
     if (evidence === 'insufficient' || session.insufficient_evidence) {
-        dotClass = 'bg-danger opacity-75';
-        evidenceText = 'Limited evidence';
-        evidenceTextColor = 'text-muted';
+        dotColor = '#ef4444';
     } else if (evidence === 'partial') {
-        dotClass = 'bg-warning';
-        evidenceText = 'Partly supported';
-        evidenceTextColor = 'text-warning-emphasis';
+        dotColor = '#f59e0b';
     }
 
     return (
-        <article
+        <button
+            type="button"
             onClick={() => !isLoadingDetail && onSelect(session.id)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelect(session.id);
-                }
-            }}
-            className={`session-history-item group position-relative d-flex flex-column p-2.5 rounded-3 cursor-pointer transition-all border text-start w-100 ${
-                isActive
-                    ? 'active-session-item bg-primary bg-opacity-10 border-primary border-opacity-25 shadow-2xs'
-                    : 'bg-white border-light-subtle hover-bg-subtle'
-            }`}
+            className={`cm-session-item ${isActive ? 'cm-session-item--active' : ''}`}
             title={title}
             aria-current={isActive ? 'true' : undefined}
-            style={{ minHeight: '60px' }}
         >
-            <div className="d-flex align-items-center justify-content-between gap-1 mb-1">
-                <h3
-                    className={`text-xs mb-0 text-truncate flex-grow-1 ${
-                        isActive ? 'fw-bold text-dark' : 'fw-medium text-secondary'
-                    }`}
-                    style={{ fontSize: '13px' }}
-                >
-                    {title}
-                </h3>
-
+            <div className="d-flex align-items-start justify-content-between gap-2 w-100">
+                <h4 className="cm-session-title">{title}</h4>
                 {isLoadingDetail && isActive ? (
                     <span
-                        className="spinner-border spinner-border-sm text-primary flex-shrink-0"
+                        className="spinner-border spinner-border-sm text-primary flex-shrink-0 mt-0.5"
                         style={{ width: '0.75rem', height: '0.75rem' }}
                         aria-hidden="true"
                     />
                 ) : evidence ? (
                     <span
-                        className={`rounded-circle flex-shrink-0 ${dotClass}`}
-                        style={{ width: 6, height: 6 }}
-                        title={evidenceText}
+                        className="rounded-circle flex-shrink-0 mt-1"
+                        style={{ width: 6, height: 6, backgroundColor: dotColor }}
                         aria-hidden="true"
                     />
                 ) : null}
             </div>
 
-            <div className="d-flex align-items-center justify-content-between text-2xs text-muted" style={{ fontSize: '11px' }}>
-                <span>{formattedDate}</span>
-                {evidence && (
-                    <span className={`fw-medium ${evidenceTextColor}`}>
-                        {evidenceText}
-                    </span>
-                )}
-            </div>
-        </article>
+            <span className="cm-session-date">{formattedDate}</span>
+        </button>
     );
 }

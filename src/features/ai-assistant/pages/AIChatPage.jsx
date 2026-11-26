@@ -14,8 +14,7 @@ import ChatSessionList from '../components/ChatSessionList';
 
 /**
  * AIChatPage - Main course AI Assistant Workspace with Chat History & Session Resumption.
- * Grounded strictly in uploaded course documents with cited sources,
- * answer depth & style preferences, evidence rating controls, and multi-session resume.
+ * Cohesive border-bounded shell with integrated desktop history rail and mobile Offcanvas drawer.
  */
 export default function AIChatPage() {
     const { courseId } = useParams();
@@ -86,17 +85,7 @@ export default function AIChatPage() {
         refetch: refetchSessions,
     } = useChatSessions(courseId);
 
-    // Sidebar & Drawer responsive visibility
-    const [showHistory, setShowHistory] = useState(true);
     const [showMobileHistory, setShowMobileHistory] = useState(false);
-
-    const handleToggleHistory = () => {
-        if (typeof window !== 'undefined' && window.innerWidth < 992) {
-            setShowMobileHistory((prev) => !prev);
-        } else {
-            setShowHistory((prev) => !prev);
-        }
-    };
 
     const handleSelectSession = async (targetSessionId) => {
         await loadSession(targetSessionId);
@@ -119,19 +108,17 @@ export default function AIChatPage() {
     };
 
     return (
-        <div className="ai-chat-workspace pb-4">
+        <div className="ai-chat-workspace pb-3">
             {/* Mobile History Drawer (Offcanvas) */}
             <Offcanvas
                 show={showMobileHistory}
                 onHide={() => setShowMobileHistory(false)}
                 placement="start"
-                className="chat-history-offcanvas"
-                style={{ maxWidth: '300px' }}
+                className="cm-chat-history-offcanvas"
             >
                 <Offcanvas.Body className="p-0 h-100">
                     <ChatSessionList
                         sessions={sessions}
-                        total={sessionCount}
                         isLoading={isSessionsLoading}
                         isError={isSessionsError}
                         error={sessionsError}
@@ -146,41 +133,35 @@ export default function AIChatPage() {
                 </Offcanvas.Body>
             </Offcanvas>
 
-            {/* Main Chat Workspace Container */}
-            <div className="chat-layout-container">
-                {/* Desktop History Sidebar */}
-                {showHistory && (
-                    <aside className="chat-history-sidebar d-none d-lg-flex" id="chat-history-sidebar">
-                        <ChatSessionList
-                            sessions={sessions}
-                            total={sessionCount}
-                            isLoading={isSessionsLoading}
-                            isError={isSessionsError}
-                            error={sessionsError}
-                            refetch={refetchSessions}
-                            activeSessionId={sessionId}
-                            loadingSessionId={loadingSessionId}
-                            onSelectSession={handleSelectSession}
-                            onNewChat={handleNewChat}
-                            isMobile={false}
-                        />
-                    </aside>
-                )}
+            {/* Unified Border-Bounded Chat Workspace Shell */}
+            <div className="chat-shell">
+                {/* Desktop Left Rail: Integrated History Sidebar */}
+                <aside className="chat-history-sidebar d-none d-lg-flex" id="chat-history-sidebar">
+                    <ChatSessionList
+                        sessions={sessions}
+                        isLoading={isSessionsLoading}
+                        isError={isSessionsError}
+                        error={sessionsError}
+                        refetch={refetchSessions}
+                        activeSessionId={sessionId}
+                        loadingSessionId={loadingSessionId}
+                        onSelectSession={handleSelectSession}
+                        onNewChat={handleNewChat}
+                        isMobile={false}
+                    />
+                </aside>
 
-                {/* Right Column: Active Conversation Card */}
-                <div className="chat-workspace-card flex-grow-1 min-w-0">
-                    {/* 1. Header */}
+                {/* Right Main Pane: Header, Scrollable Canvas, Unified Bottom Dock */}
+                <div className="chat-main-pane">
                     <ChatHeader
                         readyCount={readyCount}
                         hasMessages={messages.length > 0}
                         sessionCount={sessionCount}
                         activeSessionTitle={activeSession?.title || null}
-                        isHistoryOpen={showHistory}
-                        onToggleHistory={handleToggleHistory}
+                        onOpenMobileHistory={() => setShowMobileHistory(true)}
                         onNewChat={handleNewChat}
                     />
 
-                    {/* 2. Message History / Empty State Area */}
                     <ChatMessageList
                         messages={messages}
                         isPending={isPending}
@@ -192,7 +173,6 @@ export default function AIChatPage() {
                         onRate={rateMessage}
                     />
 
-                    {/* 3. Message Composer with ChatOptionsBar */}
                     <ChatComposer
                         value={questionText}
                         onChange={setQuestionText}

@@ -26,7 +26,7 @@ export default function PastPaperTable({
 
     if (questions.length === 0) {
         return (
-            <div className="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+            <div className="pp-card p-5 text-center">
                 <div
                     className="badge-soft-neutral rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
                     style={{ width: 56, height: 56 }}
@@ -54,23 +54,23 @@ export default function PastPaperTable({
     }
 
     return (
-        <div className={`card border-0 shadow-sm rounded-4 bg-white overflow-hidden ${isFetching ? 'opacity-75' : ''}`}>
+        <div className={`pp-card overflow-hidden ${isFetching ? 'opacity-75' : ''}`}>
             {/* Desktop Table View (>= 992px) */}
-            <div className="d-none d-lg-block table-responsive">
-                <table className="table table-hover align-middle mb-0">
-                    <thead className="bg-light border-bottom">
-                        <tr className="text-secondary label-sm text-uppercase">
-                            <th className="py-3 px-3" scope="col" style={{ width: 80 }}>Q#</th>
-                            <th className="py-3 px-3" scope="col" style={{ minWidth: 280 }}>Question Text & Prompt</th>
-                            <th className="py-3 px-3" scope="col" style={{ width: 100 }}>Type</th>
-                            <th className="py-3 px-3" scope="col" style={{ width: 80 }}>Marks</th>
-                            <th className="py-3 px-3" scope="col" style={{ width: 70 }}>Year</th>
-                            <th className="py-3 px-3" scope="col" style={{ width: 120 }}>Status</th>
-                            <th className="py-3 px-3" scope="col" style={{ minWidth: 200 }}>Mapped Topics</th>
-                            <th className="py-3 px-3 text-end" scope="col" style={{ width: 140 }}>Actions</th>
+            <div className="d-none d-lg-block">
+                <table className="table table-hover align-middle pp-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style={{ width: 56 }}>Q#</th>
+                            <th scope="col">Question Text &amp; Prompt</th>
+                            <th scope="col" style={{ width: 76 }}>Type</th>
+                            <th scope="col" style={{ width: 84 }}>Marks</th>
+                            <th scope="col" style={{ width: 68 }}>Year</th>
+                            <th scope="col" style={{ width: 108 }}>Status</th>
+                            <th scope="col" style={{ width: '21%' }}>Mapped Topics</th>
+                            <th scope="col" className="text-end" style={{ width: 248 }}>Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y">
+                    <tbody>
                         {questions.map((question) => (
                             <PastPaperRow
                                 key={question.id}
@@ -89,7 +89,7 @@ export default function PastPaperTable({
             </div>
 
             {/* Mobile Cards View (< 992px) */}
-            <div className="d-lg-none p-3">
+            <div className="d-lg-none pp-mobile-cards">
                 {questions.map((question) => (
                     <PastPaperCard
                         key={question.id}

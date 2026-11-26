@@ -36,11 +36,11 @@ const PLATFORM_MODULES = [
     },
     {
         id: COURSE_TAB.PRACTICE,
-        title: 'MCQ Practice',
-        badge: 'Scored Sessions',
+        title: 'Practice & Drill',
+        badge: 'Multi-Mode',
         icon: 'bi-lightning-charge',
         variant: 'pink',
-        desc: 'Generate topic questions and run scored practice tests.',
+        desc: 'Format-aware AI drills, official past papers, and branch sessions.',
     },
     {
         id: COURSE_TAB.QUIZ_DUEL,
@@ -75,10 +75,10 @@ export default function DashboardToolsGuide({ courses = [] }) {
     const defaultCourseId = courses[0]?.id || null;
 
     return (
-        <div className="card border-0 shadow-sm rounded-4 bg-white p-4 p-md-5 mb-4 dashboard-tools-guide">
+        <div className="cm-dash-card p-4 p-md-5 mb-4 dashboard-tools-guide">
             <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
                 <div>
-                    <div className="d-flex align-items-center gap-2 mb-1">
+                    <div className="d-flex align-items-center gap-2 mb-1 flex-wrap">
                         <span className="badge badge-soft-primary rounded-pill px-2.5 py-1 text-2xs fw-semibold">
                             Full Prep Ecosystem
                         </span>
@@ -97,7 +97,7 @@ export default function DashboardToolsGuide({ courses = [] }) {
                 {defaultCourseId && (
                     <Link
                         to={coursePath(defaultCourseId, COURSE_TAB.OVERVIEW)}
-                        className="btn btn-white btn-sm px-3.5 py-2 rounded-3 text-secondary border border-light-subtle shadow-2xs text-decoration-none align-self-start align-self-md-center text-nowrap d-inline-flex align-items-center gap-1.5"
+                        className="dashboard-secondary-btn align-self-start align-self-md-center text-nowrap"
                     >
                         <span>Open Active Course</span>
                         <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -105,44 +105,46 @@ export default function DashboardToolsGuide({ courses = [] }) {
                 )}
             </div>
 
-            <div className="row g-3">
+            <div className="dashboard-tools-grid">
                 {PLATFORM_MODULES.map((mod) => {
                     const targetUrl = defaultCourseId
                         ? coursePath(defaultCourseId, mod.id)
                         : null;
 
                     return (
-                        <div key={mod.id} className="col-12 col-sm-6 col-lg-3">
-                            <div className="p-3.5 rounded-3 bg-light border border-light-subtle h-100 d-flex flex-column justify-content-between transition-all hover-border-primary shadow-2xs">
-                                <div>
-                                    <div className="d-flex align-items-center justify-content-between mb-2">
-                                        <span className={`icon-tile icon-tile--${mod.variant}`} style={{ width: '2.25rem', height: '2.25rem', fontSize: '1rem' }}>
-                                            <i className={`bi ${mod.icon}`} aria-hidden="true" />
-                                        </span>
-                                        <span className="badge bg-white text-secondary border border-light-subtle rounded-pill text-3xs px-2 py-0.5">
-                                            {mod.badge}
-                                        </span>
-                                    </div>
-                                    <div className="fw-bold text-xs text-dark mb-1">
-                                        {mod.title}
-                                    </div>
-                                    <p className="text-secondary text-2xs mb-0" style={{ lineHeight: 1.45 }}>
-                                        {mod.desc}
-                                    </p>
+                        <div key={mod.id} className="dashboard-tool-card">
+                            <div>
+                                <div className="d-flex align-items-center justify-content-between mb-2.5">
+                                    <span
+                                        className={`icon-tile icon-tile--${mod.variant}`}
+                                        style={{ width: '2.25rem', height: '2.25rem', fontSize: '1rem' }}
+                                    >
+                                        <i className={`bi ${mod.icon}`} aria-hidden="true" />
+                                    </span>
+                                    <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-3xs px-2 py-0.5">
+                                        {mod.badge}
+                                    </span>
                                 </div>
-
-                                {targetUrl && (
-                                    <div className="pt-2 mt-2 border-top border-light-subtle">
-                                        <Link
-                                            to={targetUrl}
-                                            className="text-primary text-3xs fw-semibold text-decoration-none d-inline-flex align-items-center gap-1 hover-primary"
-                                        >
-                                            <span>Launch tool</span>
-                                            <i className="bi bi-chevron-right" aria-hidden="true" />
-                                        </Link>
-                                    </div>
-                                )}
+                                <div className="fw-bold text-xs text-dark mb-1">
+                                    {mod.title}
+                                </div>
+                                <p className="text-secondary text-2xs mb-0" style={{ lineHeight: 1.45 }}>
+                                    {mod.desc}
+                                </p>
                             </div>
+
+                            {targetUrl && (
+                                <div className="pt-2.5 mt-3 border-top border-light-subtle">
+                                    <Link
+                                        to={targetUrl}
+                                        className="text-primary text-3xs fw-semibold text-decoration-none d-inline-flex align-items-center"
+                                        style={{ gap: 6 }}
+                                    >
+                                        <span>Launch tool</span>
+                                        <i className="bi bi-chevron-right" aria-hidden="true" />
+                                    </Link>
+                                </div>
+                            )}
                         </div>
                     );
                 })}

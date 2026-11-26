@@ -33,7 +33,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage F10 Past-paper practice and branch practice
 - [x] Stage F11 Practice feedback, session report, attempt history and mistake review
 - [x] Stage F12 Study plan upgrades and activity timeline
-- [ ] Stage F13 Course dashboard integration (not started)
+- [x] Stage F13 Course dashboard integration
 - [ ] Stage F14 Insights A: priority ranking, topic evidence and paper insights (not started)
 - [ ] Stage F15 Insights B: coverage, gaps and material linking (not started)
 - [ ] Stage F16 Insights C: knowledge map and priority weights (not started)

@@ -162,3 +162,480 @@
 .course-picker .form-select {
     text-overflow: ellipsis;
 }
+
+// ---------- Stage F13 (Phase 13A): Course Dashboard KPI & Cards ----------
+.course-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 4px;
+
+    @media (max-width: 1099px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 575px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.course-kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    min-width: 0;
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    &__label {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #626A80;
+    }
+
+    &__value {
+        font-size: 1.375rem;
+        font-weight: 700;
+        color: #11152D;
+        line-height: 1.25;
+        margin-bottom: 4px;
+    }
+
+    &__helper {
+        font-size: 0.78rem;
+        color: #626A80;
+    }
+
+    &__pill {
+        background-color: #EFF6FF;
+        color: #0058BE;
+        border: 1px solid #BFDBFE;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.5rem;
+    }
+
+    &__icon--purple {
+        color: #712AE2;
+    }
+
+    &__icon--rose {
+        color: #B10077;
+    }
+}
+
+.course-dash-card {
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    min-width: 0;
+}
+
+.course-dash-btn {
+    border-radius: 8px !important;
+}
+
+.course-dash-icon-btn {
+    border-radius: 8px !important;
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    color: #626A80;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+
+    &:hover:not(:disabled) {
+        background: #F7F8FC;
+        color: #11152D;
+        border-color: #CBD5E1;
+    }
+}
+
+.course-dash-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #0077FE;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.course-dash-neutral-pill {
+    background-color: #F7F8FC;
+    color: #626A80;
+    border: 1px solid #E8EAF2;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+}
+
+.course-mastery-bar {
+    height: 10px;
+    width: 100%;
+    background: #F1F4F9;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+
+    &__seg {
+        height: 100%;
+
+        &--strong {
+            background-color: #0077FE;
+        }
+
+        &--developing {
+            background-color: #712AE2;
+        }
+
+        &--weak {
+            background-color: #B10077;
+        }
+
+        &--pending {
+            background-color: #CBD5E1;
+        }
+    }
+}
+
+.course-mastery-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+
+    @media (max-width: 575px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.course-plan-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.course-mastery-tile {
+    background-color: #F7F8FC;
+    border: 1px solid #E8EAF2;
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-width: 0;
+}
+
+.course-mastery-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+
+    &--strong {
+        background-color: #0077FE;
+    }
+
+    &--developing {
+        background-color: #712AE2;
+    }
+
+    &--weak {
+        background-color: #B10077;
+    }
+
+    &--pending {
+        background-color: #94A3B8;
+    }
+}
+
+.course-mastery-footnote {
+    background-color: #FAFBFD;
+    border: 1px solid #E8EAF2;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.course-practice-highlight {
+    color: #B10077;
+}
+
+// ---------- Stage F13 (Phase 13B): Curriculum Topic Progress Table & Empty Course ----------
+.course-empty-onboarding {
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+
+    &__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #EFF6FF;
+        color: #0077FE;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+}
+
+.course-topic-table-card {
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+
+    &__header {
+        padding: 18px 20px;
+        border-bottom: 1px solid #E8EAF2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    &__controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__search {
+        width: 240px;
+        max-width: 100%;
+        height: 38px;
+        border-radius: 8px;
+        border-color: #E8EAF2;
+        padding-left: 32px;
+        font-size: 0.8125rem;
+    }
+
+    &__sort {
+        height: 38px;
+        border-radius: 8px;
+        border-color: #E8EAF2;
+        min-width: 190px;
+        font-size: 0.8125rem;
+    }
+
+    &__footer {
+        padding: 12px 20px;
+        background: #FAFBFD;
+        border-top: 1px solid #E8EAF2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+}
+
+.course-topic-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    thead th {
+        background: #F7F8FC;
+        color: #626A80;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 11px 20px;
+        border-bottom: 1px solid #E8EAF2;
+    }
+
+    tbody td {
+        padding: 14px 20px;
+        border-bottom: 1px solid #E8EAF2;
+        vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    tbody tr:hover {
+        background-color: #FAFBFD;
+    }
+
+    &__title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #11152D;
+    }
+
+    &__sub {
+        font-size: 0.75rem;
+        color: #626A80;
+    }
+
+    &__acc {
+        font-size: 0.84375rem;
+        font-weight: 600;
+        color: #11152D;
+    }
+}
+
+.course-topic-mastery-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.course-topic-mastery-bar {
+    width: 84px;
+    height: 6px;
+    border-radius: 999px;
+    background: #E8EAF2;
+    overflow: hidden;
+    flex-shrink: 0;
+
+    &__fill {
+        height: 100%;
+        border-radius: 999px;
+
+        &.is-strong {
+            background-color: #0077FE;
+        }
+
+        &.is-developing {
+            background-color: #712AE2;
+        }
+
+        &.is-weak {
+            background-color: #B10077;
+        }
+
+        &.is-pending {
+            background-color: #CBD5E1;
+        }
+    }
+}
+
+.course-topic-mastery-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    white-space: nowrap;
+
+    &.is-strong {
+        background: #EFF6FF;
+        color: #0058BE;
+    }
+
+    &.is-developing {
+        background: #F3E8FF;
+        color: #712AE2;
+    }
+
+    &.is-weak {
+        background: #FEF2F2;
+        color: #B10077;
+    }
+
+    &.is-pending {
+        background: #F1F4F9;
+        color: #626A80;
+    }
+}
+
+.course-topic-syllabus-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #0077FE;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.course-topic-practice-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+
+    &.is-default {
+        background: #F1F4F9;
+        color: #11152D;
+        border: 1px solid #E8EAF2;
+
+        &:hover {
+            background: #E2E8F0;
+            color: #11152D;
+        }
+    }
+
+    &.is-weak {
+        background: #FEF2F2;
+        color: #B10077;
+        border: 1px solid #FECDD3;
+
+        &:hover {
+            background: #FCE7F3;
+            color: #8B005C;
+        }
+    }
+}
+
+.course-topic-mobile-list {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #FAFBFD;
+}
+
+.course-topic-mobile-card {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #E8EAF2;
+    background: #FFFFFF;
+}
+
+.course-topic-mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.course-topic-mobile-btn {
+    min-height: 38px;
+    flex: 1 1 auto;
+}

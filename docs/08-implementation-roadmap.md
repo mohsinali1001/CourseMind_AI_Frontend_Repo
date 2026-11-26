@@ -529,7 +529,7 @@ dashboard, prerequisites, subtree
 Built
 Agents
 course-dashboard
-F13
+Built (F13)
 Study plan
 generate, current, complete
 Built

@@ -1226,3 +1226,42 @@ What was not finished and why:
   - Interactive browser testing was not run in this environment because Playwright is not installed and Chrome DevTools MCP is unavailable (`ENOENT: DevToolsActivePort`).
 Lint and build result:
   Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 8.69s.
+
+## Stage F13 (Phase 13A): Course Dashboard Service, KPI Strip & Mastery/Progress Cards   date: 2026-11-26
+Status: done
+Files created:
+  src/features/courses/services/courseDashboard.service.js - Added `getCourseDashboard(courseId)` calling `GET /courses/:id/ai/agents/course-dashboard` and returning `response.data.data`.
+  src/features/courses/hooks/useCourseDashboard.js - TanStack Query hook calling `getCourseDashboard(courseId)` when `Boolean(courseId)`.
+  src/features/courses/components/CourseDashboardStats.jsx - Responsive 4-card KPI strip (Course Coverage, Overall Mastery, Study Plan, Practice Accuracy) with loading skeletons and graceful `—` fallbacks.
+  src/features/courses/components/CourseMasteryCard.jsx - Stacked segmented mastery bar (`Strong`, `Developing`, `Weak`, `Pending`) + 4 threshold distribution tiles + independent loading/error/empty states.
+  src/features/courses/components/CourseTaskProgressCard.jsx - Active study plan task completion progress bar, real status tiles (`Done`, `Remaining`, `Skipped`), and independent loading/error/empty states.
+  src/features/courses/components/CoursePracticeCard.jsx - Aggregate practice accuracy, incorrect count highlight, and `Review Mistakes` / `Start Drill` CTAs with independent loading/error/empty states.
+Files changed:
+  src/features/courses/hooks/useCourses.js - Added `COURSE_QUERY_KEYS.dashboard(courseId)`.
+  src/features/courses/pages/CourseOverviewPage.jsx - Integrated KPI strip + 2-column readiness cards (`CourseMasteryCard`, `CourseTaskProgressCard`, `CoursePracticeCard`) alongside existing `CourseOverview` and `CourseModuleGrid`.
+  src/styles/_workspace.scss - Added responsive `.course-kpi-strip`, `.course-kpi-card`, `.course-dash-card`, `.course-mastery-bar`, `.course-mastery-tiles`, and `.course-plan-tiles` styles.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 5.61s (`dist/assets/CourseOverviewPage-Bz-Y7I3q.js` emitted).
+What was not finished and why:
+  - Phase 13B (Curriculum Topic Progress & Mastery table) is deferred to the next sub-stage.
+  - Interactive browser testing was not run in this environment because Playwright is not installed and Chrome DevTools MCP is unavailable (`ENOENT: DevToolsActivePort`).
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 5.61s.
+
+## Stage F13 (Phase 13B & Stage F13 Summary): Curriculum Topic Progress Table & Mobile Cards   date: 2026-11-26
+Status: done
+Files created:
+  src/features/courses/components/CourseTopicProgressTable.jsx - Responsive per-topic progress & mastery table (`>= 992px`) and stacked mobile cards (`< 992px`) with search filter, 4-mode sort (`Default Order`, `Weakest First`, `Strongest First`, `Most Practised`), mastery progress bar + semantic badges (`Strong`, `Developing`, `Weak`, `Not Yet Assessed`), practice accuracy (`correct / attempts`), study plan tasks column, and direct `Syllabus` / `Practice` (`Drill Weak Area`, `Initialize Drill`, `Practice`) links.
+Files changed:
+  src/features/courses/pages/CourseOverviewPage.jsx - Added empty-course onboarding card (`Upload Syllabus & Materials` + `Go to Syllabus`) and `CourseTopicProgressTable`.
+  src/styles/_workspace.scss - Added `.course-empty-onboarding`, `.course-topic-table-card`, `.course-topic-table`, `.course-topic-mastery-cell`, `.course-topic-mastery-bar`, `.course-topic-mastery-badge`, `.course-topic-syllabus-link`, `.course-topic-practice-btn`, and `.course-topic-mobile-*` styles.
+  docs/04-stage-map.md - Marked Stage F13 `[x]` complete.
+  docs/08-implementation-roadmap.md - Marked `agents/course-dashboard` as `Built (F13)`.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 6.30s (`dist/assets/CourseOverviewPage-ACL72vX8.js` emitted).
+What was not finished and why:
+  - Interactive browser testing was not run in this environment because Playwright is not installed and Chrome DevTools MCP is unavailable (`ENOENT: DevToolsActivePort`).
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 6.30s.

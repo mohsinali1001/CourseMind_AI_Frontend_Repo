@@ -5,6 +5,7 @@ export const COURSE_QUERY_KEYS = {
     all: ['courses'],
     list: (params) => ['courses', 'list', params],
     detail: (id) => ['courses', 'detail', id],
+    dashboard: (courseId) => [...COURSE_QUERY_KEYS.all, 'dashboard', courseId],
 };
 
 /**

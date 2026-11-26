@@ -2,32 +2,39 @@ import { apiClient, unwrap } from '@/services/apiClient';
 
 /**
  * Notification Service - Axios client integration for Stage F4.
- * Interacts with:
+ * Interacts strictly with:
  * - GET /notifications?limit=
  * - PATCH /notifications/:id/read
  */
-export const notificationService = {
-    /**
-     * Fetch user's latest notifications and total unread count.
-     * @param {number} [limit=30] Number of notifications to fetch (1-100)
-     * @returns {Promise<{ notifications: Array<object>, unread_count: number }>}
-     */
-    async list(limit = 30) {
-        const response = await apiClient.get('/notifications', {
-            params: { limit },
-        });
-        return unwrap(response);
-    },
+export async function getNotifications({ limit = 30 } = {}) {
+    const response = await apiClient.get('/notifications', {
+        params: { limit },
+    });
+    const raw = unwrap(response);
+    const notifications = Array.isArray(raw?.notifications)
+        ? raw.notifications
+        : Array.isArray(raw)
+        ? raw
+        : [];
+    const unreadCount = Number(raw?.unread_count ?? 0);
 
-    /**
-     * Mark an individual notification as read.
-     * @param {string} id Notification UUID
-     * @returns {Promise<object>} The updated notification record
-     */
-    async markRead(id) {
-        const response = await apiClient.patch(`/notifications/${id}/read`);
-        return unwrap(response);
-    },
+    return {
+        notifications,
+        unreadCount,
+        unread_count: unreadCount,
+    };
+}
+
+export async function markNotificationRead(notificationId) {
+    const response = await apiClient.patch(`/notifications/${notificationId}/read`);
+    return unwrap(response);
+}
+
+export const notificationService = {
+    getNotifications,
+    markNotificationRead,
+    list: (limit = 30) => getNotifications({ limit }),
+    markRead: (id) => markNotificationRead(id),
 };
 
 export default notificationService;

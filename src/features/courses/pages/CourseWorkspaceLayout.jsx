@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ErrorState from '@/components/shared/ErrorState';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import CourseWorkspaceHeader from '../components/CourseWorkspaceHeader';
@@ -8,15 +8,16 @@ import CourseWorkspaceSkeleton from '../components/CourseWorkspaceSkeleton';
 import CourseFormModal from '../components/CourseFormModal';
 import { useCourse } from '../hooks/useCourse';
 import { useUpdateCourse, useDeleteCourse } from '../hooks/useCourseMutations';
-import { ROUTES } from '@/constants/routes';
+import { COURSE_TAB, ROUTES, coursePath } from '@/constants/routes';
 import { getErrorMessage, getRequestId, isNotFoundError } from '@/utils/getErrorMessage';
 
 /**
- * CourseWorkspaceLayout - Course header + tab bar + the active tab (<Outlet />).
+ * CourseWorkspaceLayout - Conditional overview header + tab bar + the active tab (<Outlet />).
  * Loads the course once; every tab reads it through useCourseWorkspace().
  */
 export default function CourseWorkspaceLayout() {
     const { courseId } = useParams();
+    const location = useLocation();
     const navigate = useNavigate();
 
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -67,15 +68,28 @@ export default function CourseWorkspaceLayout() {
         );
     }
 
+    const overviewPath = coursePath(course.id, COURSE_TAB.OVERVIEW);
+    const bareCoursePath = `/courses/${course.id}`;
+    const isOverviewTab =
+        location.pathname === overviewPath ||
+        location.pathname === bareCoursePath ||
+        location.pathname === `${bareCoursePath}/`;
+
     return (
         <div className="course-workspace">
-            <CourseWorkspaceHeader
-                course={course}
-                onEdit={() => setIsEditModalOpen(true)}
-                onDelete={() => setIsDeleteDialogOpen(true)}
-            />
+            {isOverviewTab && (
+                <CourseWorkspaceHeader
+                    course={course}
+                    onEdit={() => setIsEditModalOpen(true)}
+                    onDelete={() => setIsDeleteDialogOpen(true)}
+                />
+            )}
 
-            <CourseWorkspaceTabs courseId={course.id} />
+            <CourseWorkspaceTabs
+                courseId={course.id}
+                course={course}
+                isOverviewTab={isOverviewTab}
+            />
 
             <Outlet context={{ course, openEdit: () => setIsEditModalOpen(true) }} />
 

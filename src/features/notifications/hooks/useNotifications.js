@@ -17,9 +17,10 @@ export function useNotifications(options = {}) {
 
     const query = useQuery({
         queryKey: notificationKeys.list(limit),
-        queryFn: () => notificationService.list(limit),
+        queryFn: () => notificationService.getNotifications({ limit }),
         enabled,
         staleTime: 15_000,
+        retry: 1,
         // Stop polling on error to prevent uncontrolled request floods
         refetchInterval: (q) => (q.state.status === 'error' ? false : DEFAULT_POLL_INTERVAL_MS),
         refetchIntervalInBackground: false,
@@ -31,7 +32,7 @@ export function useNotifications(options = {}) {
         ...query,
         data: data || null,
         notifications: data?.notifications || [],
-        unreadCount: data?.unread_count || 0,
+        unreadCount: data?.unreadCount ?? data?.unread_count ?? 0,
         isLoading: query.isLoading,
         isFetching: query.isFetching,
         isError: query.isError,

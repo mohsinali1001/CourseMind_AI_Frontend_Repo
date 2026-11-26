@@ -1336,3 +1336,48 @@ What works (tested how):
   - `npm run build` (`vite build`) → succeeded in 9.49s.
 Lint and build result:
   Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 9.49s.
+
+## Conditional Course Info Header & Workspace Tab Bar Redesign   date: 2026-11-26
+Status: done
+Files changed:
+  src/features/courses/pages/CourseWorkspaceLayout.jsx - Rendered `CourseWorkspaceHeader` strictly on the Overview tab (`/courses/:courseId/overview` or `/courses/:courseId`), keeping `<Outlet context={{ course, openEdit }} />`, `<CourseFormModal />`, and `<ConfirmDialog />` mounted across all tabs.
+  src/features/courses/components/CourseWorkspaceHeader.jsx - Updated hero actions to `36px` `8px`-radius buttons (`gap: 6px`).
+  src/features/courses/components/CourseWorkspaceTabs.jsx - Redesigned tab bar with `.workspace-tabs-bar` (`#F4F6FB`, `12px` radius), `.workspace-tabs-nav` scrollable strip, `.workspace-tab-link` (`8px` radius, `#FFFFFF` / `#0077FE` active state), document count pill, and compact course context pill (`>= 1200px`) on non-overview tabs.
+  src/styles/_workspace.scss - Updated `.workspace-hero` and `.exam-card` to `12px` radius (`overflow: hidden` on hero), and added `.workspace-tabs-bar`, `.workspace-tabs-nav`, `.workspace-tab-link`, `.workspace-tab-count`, and `.workspace-tabs-course-pill` styles.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 8.32s (`dist/assets/CourseWorkspaceLayout-Bq5xnMJ8.js` emitted).
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 8.32s.
+
+## Scroll-to-Top on Route/Tab Switch & Elevated Workspace Tabs Upgrade   date: 2026-11-26
+Status: done
+Files changed:
+  src/components/layout/MainLayout.jsx - Added `useEffect` on `location.pathname` / `location.hash` to reset `window.scrollTo`, `documentElement.scrollTop`, `body.scrollTop`, and `.app-main, .app-content, main` scroll offsets to `0` on every route/tab switch.
+  src/features/courses/components/CourseWorkspaceTabs.jsx - Replaced `scrollIntoView` with horizontal-only smooth centering (`navEl.scrollTo({ left, behavior: 'smooth' })`) on `location.pathname` change so vertical page scroll is never pulled downward.
+  src/styles/_workspace.scss - Upgraded `.workspace-tabs-bar` to an elevated white Level-1 card (`#FFFFFF`, `1px solid #E8EAF2`, `12px` radius, `padding: 6px 8px`, `box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04)`) and refined active tab pills (`#EFF6FF`, `#0077FE`, `#BFDBFE`).
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 8.18s.
+
+## Create / Edit Course Modal (`CourseFormModal.jsx`) UI & Spacing Enhancement   date: 2026-11-26
+Status: done
+Files changed:
+  src/features/courses/components/CourseFormModal.jsx - Redesigned using `<Modal centered scrollable>` with pinned header (`18px 24px`, `34px × 34px` close button), scrollable body (`20px 24px`, `gap: 20px`), pinned footer (`14px 24px`, `Cancel` + `#0077FE` `Save Changes` / `Create Course`), `Course Details` & `Exam Schedule & Study Pacing` sections (`40px` `9px`-radius inputs with `38px` left icon clearance), aligned `${titleValue.length}/200` and `${descriptionValue.length}/2000` counters, `6px`-spaced preset buttons (`1h`, `2h (Default)`, `3h`, `4h`), distinct `Remove exam date` action, and live study capacity preview inside a `10px`-radius callout.
+  src/styles/_workspace.scss - Added `.course-form-modal-dialog` (`max-width: 620px`), `.course-form-modal-content` (`16px` radius), and `.course-form-modal__*` styles.
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 13.48s.
+
+## Live Notification Bell Restoration & Demo Data Removal   date: 2026-11-26
+Status: done
+Files changed:
+  src/features/notifications/services/notification.service.js - Added `getNotifications({ limit = 30 })` (`GET /notifications?limit=`) normalizing `{ notifications, unreadCount }` and `markNotificationRead(notificationId)` (`PATCH /notifications/:id/read`).
+  src/features/notifications/hooks/useNotifications.js - Configured `retry: 1`, `30s` active-tab polling (`refetchIntervalInBackground: false`), and automatic pause on error.
+  src/features/notifications/components/NotificationBell.jsx - Removed `SAMPLE_NOTIFICATIONS`, `"Mark all read"`, and debug state switcher tabs; wired live `unreadCount` badge (`1–9`/`9+`, hidden at `0`), `Refresh` + Close header buttons, 4 live query states (`isLoading`, `isError` with `Retry`, empty `"You are all caught up"`, and populated scrollable list), `"Live sync active • Updates every 30s"` footer, outside-click/`Escape` close, and `GET /documents/:id` deep-link navigation with `404` deleted-document handling.
+  src/features/notifications/components/NotificationItem.jsx - Removed hardcoded `CS-301`/`CS-161` fallbacks; styled `10px`-radius notification rows with `36px × 36px` semantic icon tiles (`document_ready`, `document_failed`, fallback), `"Open in Documents →"` cue (`gap: 5px`), relative timestamp, and `8px` `#0077FE` unread dot.
+  src/styles/_notifications.scss - Updated `.notifications-popover` (`380px`, `max-width: calc(100vw - 24px)`, `12px` radius) and `.notif-*` styles.
+What works (tested how):
+  - Verified zero occurrences of `Russell_Norvig`, `Midterm_Review_Packet`, `Lecture08_Markov`, `CS-161`, or `Mark all read` in `src/features/notifications/`.
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 9.39s.
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 9.39s.

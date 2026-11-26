@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import Badge from '@/components/ui/Badge';
-import Button from '@/components/ui/Button';
 import ExamCountdownCard from './ExamCountdownCard';
 import { formatDate, formatRelativeTime } from '@/utils/formatDate';
 import { ROUTES } from '@/constants/routes';
@@ -80,23 +79,22 @@ export default function CourseWorkspaceHeader({ course, onEdit, onDelete }) {
                     )}
 
                     <div className="d-flex flex-wrap align-items-center gap-2 mt-4">
-                        <Button
-                            variant="white"
-                            size="sm"
+                        <button
+                            type="button"
+                            className="workspace-hero__action-btn workspace-hero__action-btn--edit"
                             onClick={onEdit}
-                            leftIcon={<i className="bi bi-pencil" aria-hidden="true" />}
                         >
-                            Edit course
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="sm"
+                            <i className="bi bi-pencil" aria-hidden="true" />
+                            <span>Edit course</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="workspace-hero__action-btn workspace-hero__action-btn--delete"
                             onClick={onDelete}
-                            leftIcon={<i className="bi bi-trash3" aria-hidden="true" />}
-                            className="text-danger"
                         >
-                            Delete
-                        </Button>
+                            <i className="bi bi-trash3" aria-hidden="true" />
+                            <span>Delete</span>
+                        </button>
                     </div>
                 </div>
 

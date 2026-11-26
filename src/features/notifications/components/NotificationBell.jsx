@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useNotifications } from '../hooks/useNotifications';
@@ -8,88 +8,29 @@ import { documentService } from '@/features/documents/services/document.service'
 import { coursePath, COURSE_TAB } from '@/constants/routes';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 
-// Stitch Reference Sample Notifications (used when feed has no live data or for interactive preview)
-const SAMPLE_NOTIFICATIONS = [
-    {
-        id: 'sample-1',
-        notification_type: 'document_ready',
-        title: 'Document Processing Complete',
-        message: 'Russell_Norvig_Part1_Search.pdf has been indexed and is ready for AI study queries and quiz generation.',
-        is_read: false,
-        time_ago: '2m ago',
-        is_sample: true,
-        metadata: {
-            course_code: 'CS-301',
-            course_name: 'Artificial Intelligence',
-        },
-    },
-    {
-        id: 'sample-2',
-        notification_type: 'document_failed',
-        title: 'Document Processing Failed',
-        message: 'Midterm_Review_Packet_2024.pdf could not be parsed. The file appears to be password-protected or corrupted.',
-        is_read: false,
-        time_ago: '45m ago',
-        is_sample: true,
-        metadata: {
-            course_code: 'CS-161',
-            course_name: 'Algorithms',
-        },
-    },
-    {
-        id: 'sample-3',
-        notification_type: 'document_ready',
-        title: 'Embeddings Synchronized',
-        message: 'Lecture08_Markov_Decisions.pdf vector embeddings successfully synchronized.',
-        is_read: false,
-        time_ago: '3h ago',
-        is_sample: true,
-        metadata: {
-            course_code: 'CS-301',
-            course_name: 'Artificial Intelligence',
-        },
-    },
-];
-
 /**
- * NotificationBell - Interactive navbar bell with badge counter, 30s polling,
- * and high-fidelity Stitch popover dropdown supporting Feed, Empty, Loading, and Error states.
+ * NotificationBell - Live navbar notification bell with 30s polling,
+ * optimistic mark-as-read, and deep-link navigation to course documents.
  */
 export default function NotificationBell() {
     const [isOpen, setIsOpen] = useState(false);
     const [navigatingId, setNavigatingId] = useState(null);
-    const [activeTab, setActiveTab] = useState('feed'); // 'feed' | 'empty' | 'loading' | 'error'
-    const [readIds, setReadIds] = useState(() => new Set());
 
     const containerRef = useRef(null);
     const navigate = useNavigate();
 
     const {
         notifications = [],
-        unreadCount: _serverUnreadCount = 0,
+        unreadCount = 0,
         isLoading,
-        refetch,
         isFetching,
+        isError,
+        refetch,
     } = useNotifications();
 
     const markReadMutation = useMarkNotificationRead();
 
-    // Determine active items list
-    const hasLiveItems = notifications.length > 0;
-    const baseItems = hasLiveItems ? notifications : SAMPLE_NOTIFICATIONS;
-
-    const displayNotifications = useMemo(() => {
-        return baseItems.map((item) => ({
-            ...item,
-            is_read: readIds.has(item.id) || item.is_read,
-        }));
-    }, [baseItems, readIds]);
-
-    const finalUnreadCount = useMemo(() => {
-        return displayNotifications.filter((item) => !item.is_read).length;
-    }, [displayNotifications]);
-
-    // Close popover on click outside
+    // Close popover on outside click
     useEffect(() => {
         function handleClickOutside(event) {
             if (containerRef.current && !containerRef.current.contains(event.target)) {
@@ -112,6 +53,7 @@ export default function NotificationBell() {
                 setIsOpen(false);
             }
         }
+
         if (isOpen) {
             document.addEventListener('keydown', handleKeyDown);
         }
@@ -120,30 +62,21 @@ export default function NotificationBell() {
         };
     }, [isOpen]);
 
-    // Click handler for notification items
     const handleNotificationClick = async (notification) => {
         if (!notification || navigatingId) return;
 
-        // 1. Mark as read locally and remotely
-        setReadIds((prev) => new Set([...prev, notification.id]));
-
-        if (!notification.is_sample && !notification.is_read) {
-            try {
-                await markReadMutation.mutateAsync(notification.id);
-            } catch {
-                // Handled in mutation hook toast
-            }
+        if (!notification.is_read) {
+            markReadMutation.mutate(notification.id);
         }
 
-        // 2. If no document ID, do not navigate
-        if (!notification.document_id) {
+        const documentId = notification.document_id ?? notification.metadata?.document_id;
+        if (!documentId) {
             return;
         }
 
-        // 3. Document exists: fetch document to retrieve authoritative course_id
         setNavigatingId(notification.id);
         try {
-            const doc = await documentService.getById(notification.document_id);
+            const doc = await documentService.getById(documentId);
             if (doc?.course_id) {
                 setIsOpen(false);
                 navigate(coursePath(doc.course_id, COURSE_TAB.DOCUMENTS));
@@ -162,24 +95,7 @@ export default function NotificationBell() {
         }
     };
 
-    // Mark all as read handler
-    const handleMarkAllRead = async () => {
-        const unreadItems = displayNotifications.filter((n) => !n.is_read);
-        setReadIds((prev) => new Set([...prev, ...unreadItems.map((n) => n.id)]));
-
-        for (const item of unreadItems) {
-            if (!item.is_sample && !item.is_read) {
-                try {
-                    await markReadMutation.mutateAsync(item.id);
-                } catch {
-                    // Handled
-                }
-            }
-        }
-    };
-
-    // Badge formatting: exact up to 9, '9+' for > 9
-    const badgeLabel = finalUnreadCount > 9 ? '9+' : finalUnreadCount;
+    const badgeLabel = unreadCount > 9 ? '9+' : unreadCount;
 
     return (
         <div className="position-relative" ref={containerRef} id="notifications-widget-wrapper">
@@ -194,34 +110,22 @@ export default function NotificationBell() {
                 aria-expanded={isOpen}
                 aria-haspopup="true"
                 aria-label={
-                    finalUnreadCount > 0
-                        ? `Notifications (${finalUnreadCount} unread)`
-                        : 'Notifications'
+                    unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'
                 }
-                title={finalUnreadCount > 0 ? `${finalUnreadCount} unread notifications` : 'Notifications'}
+                title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
             >
                 <i
                     className={`bi ${
-                        finalUnreadCount > 0 || isOpen ? 'bi-bell-fill text-primary' : 'bi-bell text-secondary'
+                        unreadCount > 0 || isOpen ? 'bi-bell-fill text-primary' : 'bi-bell text-secondary'
                     } fs-5`}
                     aria-hidden="true"
                 />
 
                 {/* Unread Counter Badge */}
-                {finalUnreadCount > 0 && (
+                {unreadCount > 0 && (
                     <span
                         id="notif-badge-pill"
-                        className="position-absolute badge rounded-pill bg-primary text-white fw-bold d-flex align-items-center justify-content-center shadow-xs"
-                        style={{
-                            top: 2,
-                            right: 2,
-                            fontSize: '0.65rem',
-                            minWidth: 18,
-                            height: 18,
-                            padding: '0 4px',
-                            border: '2px solid #ffffff',
-                            lineHeight: 1,
-                        }}
+                        className="notif-trigger-badge"
                     >
                         {badgeLabel}
                     </span>
@@ -231,73 +135,97 @@ export default function NotificationBell() {
             {/* Notifications Popover Dropdown */}
             {isOpen && (
                 <div
-                    className="notifications-popover shadow-xl"
+                    className="notifications-popover"
                     id="notif-popover"
                     role="region"
-                    aria-label="Notifications list"
+                    aria-label="Notifications"
                 >
-                    {/* Header: Title, Unread Pill, Mark all read, Close */}
+                    {/* Header */}
                     <div className="notif-header">
-                        <div className="d-flex align-items-center gap-2">
+                        <div className="d-flex align-items-center gap-2 min-w-0">
                             <h3 className="notif-title">Notifications</h3>
-                            {finalUnreadCount > 0 ? (
+                            {unreadCount > 0 && (
                                 <span className="notif-unread-pill" id="notif-unread-count-pill">
-                                    {finalUnreadCount} unread
-                                </span>
-                            ) : (
-                                <span className="notif-read-pill">
-                                    All read
+                                    {unreadCount} unread
                                 </span>
                             )}
                         </div>
 
-                        <div className="d-flex align-items-center gap-1.5">
+                        <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
                             <button
                                 type="button"
-                                onClick={handleMarkAllRead}
-                                disabled={finalUnreadCount === 0}
-                                className="notif-mark-all-btn"
+                                onClick={() => refetch()}
+                                disabled={isFetching}
+                                className="notif-icon-btn"
+                                aria-label="Refresh notifications"
+                                title="Refresh notifications"
                             >
-                                Mark all read
+                                <i
+                                    className={`bi bi-arrow-repeat ${isFetching ? 'spin' : ''}`}
+                                    aria-hidden="true"
+                                />
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setIsOpen(false)}
-                                className="notif-close-btn"
+                                className="notif-icon-btn"
                                 aria-label="Close notifications"
+                                title="Close"
                             >
-                                <i className="bi bi-x fs-5" aria-hidden="true" />
+                                <i className="bi bi-x-lg" aria-hidden="true" />
                             </button>
                         </div>
                     </div>
 
-                    {/* Scrollable Notifications Body */}
-                    <div className="notif-scroll-body">
-                        {/* VIEW 1: ACTIVE FEED */}
-                        {activeTab === 'feed' && (
-                            <div className="d-flex flex-column" id="view-notif-active">
-                                {isLoading && !hasLiveItems && (
-                                    <div className="d-flex flex-column gap-2 p-1" aria-busy="true">
-                                        {[1, 2, 3].map((idx) => (
-                                            <div
-                                                key={idx}
-                                                className="p-3 rounded-3 bg-light border border-light-subtle placeholder-glow d-flex align-items-start gap-2.5"
-                                            >
-                                                <div
-                                                    className="placeholder rounded-3 flex-shrink-0"
-                                                    style={{ width: 32, height: 32 }}
-                                                />
-                                                <div className="flex-grow-1">
-                                                    <span className="placeholder col-7 rounded mb-1 d-block" />
-                                                    <span className="placeholder col-11 rounded mb-1 d-block" style={{ height: 10 }} />
-                                                    <span className="placeholder col-4 rounded d-block" style={{ height: 9 }} />
-                                                </div>
-                                            </div>
-                                        ))}
+                    {/* Body States */}
+                    {isLoading ? (
+                        <div className="notif-skeleton-list" aria-busy="true" aria-label="Loading notifications">
+                            {[1, 2, 3].map((idx) => (
+                                <div key={idx} className="notif-skeleton-row">
+                                    <div
+                                        className="cm-skeleton rounded-3 flex-shrink-0"
+                                        style={{ width: 36, height: 36 }}
+                                    />
+                                    <div className="flex-grow-1 min-w-0">
+                                        <div className="cm-skeleton rounded-2 mb-2" style={{ width: '60%', height: 13 }} />
+                                        <div className="cm-skeleton rounded-2 mb-1" style={{ width: '90%', height: 11 }} />
+                                        <div className="cm-skeleton rounded-2" style={{ width: '40%', height: 10 }} />
                                     </div>
-                                )}
-
-                                {(!isLoading || hasLiveItems) && displayNotifications.map((notification) => (
+                                </div>
+                            ))}
+                        </div>
+                    ) : isError ? (
+                        <div className="notif-state-box">
+                            <div className="notif-state-box__icon is-error" aria-hidden="true">
+                                <i className="bi bi-exclamation-triangle" />
+                            </div>
+                            <div className="notif-state-box__title">Unable to load notifications</div>
+                            <p className="notif-state-box__desc">
+                                Check your connection and try again.
+                            </p>
+                            <button
+                                type="button"
+                                className="notif-retry-btn"
+                                onClick={() => refetch()}
+                            >
+                                <i className="bi bi-arrow-repeat" aria-hidden="true" />
+                                <span>Retry</span>
+                            </button>
+                        </div>
+                    ) : notifications.length === 0 ? (
+                        <div className="notif-state-box">
+                            <div className="notif-state-box__icon is-empty" aria-hidden="true">
+                                <i className="bi bi-bell-slash" />
+                            </div>
+                            <div className="notif-state-box__title">You are all caught up</div>
+                            <p className="notif-state-box__desc">
+                                Document processing updates will appear here when you upload files.
+                            </p>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="notif-scroll-body">
+                                {notifications.map((notification) => (
                                     <NotificationItem
                                         key={notification.id}
                                         notification={notification}
@@ -306,129 +234,13 @@ export default function NotificationBell() {
                                     />
                                 ))}
                             </div>
-                        )}
 
-                        {/* VIEW 2: EMPTY STATE */}
-                        {activeTab === 'empty' && (
-                            <div className="py-5 px-4 text-center" id="view-notif-empty">
-                                <div
-                                    className="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
-                                    style={{
-                                        width: 48,
-                                        height: 48,
-                                        background: 'rgba(0, 119, 254, 0.1)',
-                                        color: '#0077fe',
-                                    }}
-                                >
-                                    <i className="bi bi-check2-all fs-4" aria-hidden="true" />
-                                </div>
-                                <h4 className="fs-6 fw-bold text-dark mb-1">You&apos;re all caught up</h4>
-                                <p className="text-secondary small mb-0 mx-auto" style={{ maxWidth: 240, fontSize: 12 }}>
-                                    New document processing updates and course alerts will appear here.
-                                </p>
+                            <div className="notif-footer">
+                                <i className="bi bi-broadcast text-primary" aria-hidden="true" />
+                                <span>Live sync active • Updates every 30s</span>
                             </div>
-                        )}
-
-                        {/* VIEW 3: LOADING SKELETON */}
-                        {activeTab === 'loading' && (
-                            <div className="p-2 d-flex flex-column gap-2" id="view-notif-loading" aria-busy="true">
-                                {[1, 2, 3].map((idx) => (
-                                    <div
-                                        key={idx}
-                                        className="p-3 rounded-3 bg-light border border-light-subtle placeholder-glow d-flex align-items-start gap-2.5"
-                                    >
-                                        <div
-                                            className="placeholder rounded-3 flex-shrink-0"
-                                            style={{ width: 32, height: 32 }}
-                                        />
-                                        <div className="flex-grow-1">
-                                            <span className="placeholder col-7 rounded mb-1 d-block" />
-                                            <span className="placeholder col-11 rounded mb-1 d-block" style={{ height: 10 }} />
-                                            <span className="placeholder col-4 rounded d-block" style={{ height: 9 }} />
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* VIEW 4: ERROR STATE */}
-                        {activeTab === 'error' && (
-                            <div className="py-4 px-3 text-center" id="view-notif-error">
-                                <div
-                                    className="rounded-circle bg-danger-subtle text-danger d-flex align-items-center justify-content-center mx-auto mb-3"
-                                    style={{ width: 48, height: 48 }}
-                                >
-                                    <i className="bi bi-cloud-slash fs-4" aria-hidden="true" />
-                                </div>
-                                <h4 className="fs-6 fw-bold text-dark mb-1">Unable to load updates</h4>
-                                <p className="text-secondary small mb-3 mx-auto" style={{ maxWidth: 240, fontSize: 12 }}>
-                                    We couldn&apos;t synchronize notifications. Please check your connection and try again.
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        refetch();
-                                        setActiveTab('feed');
-                                    }}
-                                    className="btn btn-sm btn-white border border-light-subtle px-3 py-1.5 shadow-2xs d-inline-flex align-items-center gap-1.5"
-                                    disabled={isFetching}
-                                    style={{ fontSize: 12 }}
-                                >
-                                    <i
-                                        className={`bi bi-arrow-clockwise text-primary ${
-                                            isFetching ? 'spin' : ''
-                                        }`}
-                                        aria-hidden="true"
-                                    />
-                                    <span>{isFetching ? 'Retrying...' : 'Try Again'}</span>
-                                </button>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Bottom Meta Bar & State Switcher */}
-                    <div className="notif-footer">
-                        <div className="notif-sync-status">
-                            <span className="sync-dot" aria-hidden="true" />
-                            <span className="sync-label">Real-time sync active</span>
-                        </div>
-
-                        {/* Discrete State Switcher Tabs */}
-                        <div className="notif-state-tabs">
-                            <button
-                                type="button"
-                                id="tab-btn-active"
-                                onClick={() => setActiveTab('feed')}
-                                className={`notif-tab-btn ${activeTab === 'feed' ? 'active' : ''}`}
-                            >
-                                Feed
-                            </button>
-                            <button
-                                type="button"
-                                id="tab-btn-empty"
-                                onClick={() => setActiveTab('empty')}
-                                className={`notif-tab-btn ${activeTab === 'empty' ? 'active' : ''}`}
-                            >
-                                Empty
-                            </button>
-                            <button
-                                type="button"
-                                id="tab-btn-loading"
-                                onClick={() => setActiveTab('loading')}
-                                className={`notif-tab-btn ${activeTab === 'loading' ? 'active' : ''}`}
-                            >
-                                Loading
-                            </button>
-                            <button
-                                type="button"
-                                id="tab-btn-error"
-                                onClick={() => setActiveTab('error')}
-                                className={`notif-tab-btn ${activeTab === 'error' ? 'active' : ''}`}
-                            >
-                                Error
-                            </button>
-                        </div>
-                    </div>
+                        </>
+                    )}
                 </div>
             )}
         </div>

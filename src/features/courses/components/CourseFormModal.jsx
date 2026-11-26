@@ -1,16 +1,14 @@
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Modal from '@/components/ui/Modal';
-import Input from '@/components/ui/Input';
-import Button from '@/components/ui/Button';
+import { Modal } from 'react-bootstrap';
 import { courseFormSchema, sanitizeCoursePayload } from '../schemas';
 import { getFieldErrors, getErrorMessage } from '@/utils/getErrorMessage';
-import { toDateOnly } from '@/utils/examDate';
+import { getDaysUntil, toDateOnly } from '@/utils/examDate';
 
 /**
  * CourseFormModal - Handles both Course Creation and Editing with Zod validation,
- * character counting, and server-side error mapping.
+ * live study capacity preview, character counting, and server-side error mapping.
  */
 export default function CourseFormModal({
     show,
@@ -82,7 +80,6 @@ export default function CourseFormModal({
             reset();
             onHide();
         } catch (error) {
-            // Map server-side validation error details to field errors
             const fieldErrors = getFieldErrors(error);
             if (Object.keys(fieldErrors).length > 0) {
                 Object.entries(fieldErrors).forEach(([field, msg]) => {
@@ -96,217 +93,358 @@ export default function CourseFormModal({
     };
 
     const processing = isLoading || isSubmitting;
+    const daysLeft = getDaysUntil(examDateValue);
+    const numericHours = Number(hoursPerDayValue);
+    const hasCapacityPreview =
+        daysLeft !== null &&
+        daysLeft > 0 &&
+        Number.isFinite(numericHours) &&
+        numericHours >= 0.5 &&
+        numericHours <= 12;
+    const totalCapacityHours = hasCapacityPreview
+        ? Math.round(daysLeft * numericHours * 10) / 10
+        : null;
 
     return (
         <Modal
             show={show}
             onHide={processing ? undefined : onHide}
-            title={isEditMode ? 'Edit Course' : 'Create New Course'}
-            subtitle={
-                isEditMode
-                    ? 'Update course details and syllabus metadata.'
-                    : 'Add a new course to your workspace to organize study materials and exams.'
-            }
+            centered
+            scrollable
             backdrop={processing ? 'static' : true}
             keyboard={!processing}
-            closeButton={!processing}
-            size="lg"
+            dialogClassName="course-form-modal-dialog"
+            contentClassName="course-form-modal-content"
         >
-            <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
-                {errors.root && (
-                    <div className="alert alert-danger d-flex align-items-center gap-2 mb-3 py-2 text-sm" role="alert">
-                        <i className="bi bi-exclamation-octagon-fill" aria-hidden="true" />
-                        <span>{errors.root.message}</span>
-                    </div>
+            {/* Pinned Header */}
+            <div className="course-form-modal__header">
+                <div className="min-w-0">
+                    <h2 className="course-form-modal__title">
+                        {isEditMode ? 'Edit Course' : 'Create New Course'}
+                    </h2>
+                    <p className="course-form-modal__subtitle">
+                        {isEditMode
+                            ? 'Update course details, exam date, and daily study pacing.'
+                            : 'Set up a new course workspace with exam countdown and study pacing.'}
+                    </p>
+                </div>
+                {!processing && (
+                    <button
+                        type="button"
+                        className="course-form-modal__close"
+                        onClick={onHide}
+                        aria-label="Close modal"
+                    >
+                        <i className="bi bi-x-lg" aria-hidden="true" />
+                    </button>
                 )}
+            </div>
 
-                <div className="row g-3">
-                    {/* Course Title */}
-                    <div className="col-12">
-                        <Input
-                            label="Course Title"
-                            id="course-title"
-                            required
-                            placeholder="e.g. Distributed Systems & Cloud Computing"
-                            disabled={processing}
-                            error={errors.title?.message}
-                            helperText={`${titleValue.length}/200 characters`}
-                            leftIcon={<i className="bi bi-journal-text" aria-hidden="true" />}
-                            {...register('title')}
-                        />
-                    </div>
+            {/* Scrollable Body */}
+            <Modal.Body className="course-form-modal__body">
+                <form id="course-form-modal-form" onSubmit={handleSubmit(handleFormSubmit)} noValidate>
+                    {errors.root && (
+                        <div className="alert alert-danger d-flex align-items-center gap-2 mb-3 py-2 text-sm" role="alert">
+                            <i className="bi bi-exclamation-octagon-fill" aria-hidden="true" />
+                            <span>{errors.root.message}</span>
+                        </div>
+                    )}
 
-                    {/* Course Code */}
-                    <div className="col-12 col-md-6">
-                        <Input
-                            label="Course Code"
-                            id="course-code"
-                            placeholder="e.g. CS-401"
-                            disabled={processing}
-                            error={errors.course_code?.message}
-                            helperText="Optional academic course identifier"
-                            leftIcon={<i className="bi bi-upc-scan" aria-hidden="true" />}
-                            {...register('course_code')}
-                        />
-                    </div>
+                    <div className="course-form-modal__sections">
+                        {/* SECTION 1: COURSE DETAILS */}
+                        <section>
+                            <div className="course-form-modal__section-label">Course Details</div>
 
-                    {/* Semester */}
-                    <div className="col-12 col-md-6">
-                        <Input
-                            label="Semester / Term"
-                            id="course-semester"
-                            placeholder="e.g. Fall 2025 or Term 1"
-                            disabled={processing}
-                            error={errors.semester?.message}
-                            helperText="Optional academic term or year"
-                            leftIcon={<i className="bi bi-calendar-range" aria-hidden="true" />}
-                            {...register('semester')}
-                        />
-                    </div>
-
-                    {/* Exam Date */}
-                    <div className="col-12 col-md-6">
-                        <Input
-                            label="Exam Date"
-                            id="course-exam-date"
-                            type="date"
-                            disabled={processing}
-                            error={errors.exam_date?.message}
-                            helperText="Optional. Counts down on the course page and is needed for study plans."
-                            leftIcon={<i className="bi bi-calendar-event" aria-hidden="true" />}
-                            {...register('exam_date')}
-                        />
-                        {examDateValue && (
-                            <button
-                                type="button"
-                                className="btn btn-link btn-sm p-0 mt-1 text-xs"
-                                onClick={() =>
-                                    setValue('exam_date', '', { shouldDirty: true, shouldValidate: true })
-                                }
-                                disabled={processing}
-                            >
-                                Remove exam date
-                            </button>
-                        )}
-                    </div>
-
-                    {/* Daily Study Hours */}
-                    <div className="col-12 col-md-6">
-                        <Input
-                            label="Daily Study Time (Hours)"
-                            id="course-hours-per-day"
-                            type="number"
-                            step="0.5"
-                            min="0.5"
-                            max="12"
-                            placeholder="2"
-                            disabled={processing}
-                            error={errors.hours_per_day?.message}
-                            helperText="Used by your study plan. (0.5 to 12 hrs/day)"
-                            leftIcon={<i className="bi bi-clock-history" aria-hidden="true" />}
-                            {...register('hours_per_day')}
-                        />
-                        <div className="d-flex align-items-center gap-1.5 mt-1 flex-wrap">
-                            <span className="text-2xs text-muted me-1">Presets:</span>
-                            {[1, 2, 3, 4].map((preset) => {
-                                const isCurrent = Number(hoursPerDayValue) === preset;
-                                return (
-                                    <button
-                                        key={preset}
-                                        type="button"
-                                        className={`btn btn-xs py-0.5 px-2 rounded-2 text-2xs ${
-                                            isCurrent
-                                                ? 'btn-primary fw-semibold'
-                                                : 'btn-outline-secondary border-light-subtle bg-light text-secondary'
+                            {/* Course Title */}
+                            <div>
+                                <div className="course-form-modal__label-row">
+                                    <label htmlFor="course-title" className="course-form-modal__field-label mb-0">
+                                        Course Title <span className="text-danger">*</span>
+                                    </label>
+                                    <span className="course-form-modal__counter">
+                                        {titleValue.length}/200
+                                    </span>
+                                </div>
+                                <div className="course-form-modal__input-wrap">
+                                    <i className="bi bi-journal-text course-form-modal__input-icon" aria-hidden="true" />
+                                    <input
+                                        id="course-title"
+                                        type="text"
+                                        className={`form-control course-form-modal__input ${
+                                            errors.title ? 'is-invalid' : ''
                                         }`}
-                                        onClick={() =>
-                                            setValue('hours_per_day', preset, {
-                                                shouldDirty: true,
-                                                shouldValidate: true,
-                                            })
-                                        }
+                                        placeholder="e.g. Distributed Systems & Cloud Computing"
                                         disabled={processing}
-                                    >
-                                        {preset} {preset === 1 ? 'hr' : 'hrs'}{preset === 2 ? ' (Default)' : ''}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
+                                        {...register('title')}
+                                    />
+                                </div>
+                                {errors.title && (
+                                    <div className="invalid-feedback d-block text-2xs mt-1">
+                                        {errors.title.message}
+                                    </div>
+                                )}
+                            </div>
 
-                    {/* Study Plan Calibration Info */}
-                    <div className="col-12">
-                        <div className="p-3 rounded-3 bg-light border text-xs text-secondary d-flex gap-2 align-items-start">
-                            <i className="bi bi-lightbulb text-primary fs-6 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                            <span>
-                                CourseMind uses your <strong>exam date</strong> and <strong>daily study time</strong> to pace your syllabus revision and calculate an adaptive day-by-day study plan.
-                            </span>
-                        </div>
-                    </div>
+                            {/* 2-Column Metadata Row */}
+                            <div className="course-form-modal__grid-2 mt-3">
+                                <div>
+                                    <label htmlFor="course-code" className="course-form-modal__field-label">
+                                        Course Code
+                                    </label>
+                                    <div className="course-form-modal__input-wrap">
+                                        <i className="bi bi-upc-scan course-form-modal__input-icon" aria-hidden="true" />
+                                        <input
+                                            id="course-code"
+                                            type="text"
+                                            className={`form-control course-form-modal__input ${
+                                                errors.course_code ? 'is-invalid' : ''
+                                            }`}
+                                            placeholder="e.g. CS-401"
+                                            disabled={processing}
+                                            {...register('course_code')}
+                                        />
+                                    </div>
+                                    {errors.course_code ? (
+                                        <div className="invalid-feedback d-block text-2xs mt-1">
+                                            {errors.course_code.message}
+                                        </div>
+                                    ) : (
+                                        <div className="form-text text-muted text-2xs mt-1">
+                                            Optional academic course identifier
+                                        </div>
+                                    )}
+                                </div>
 
-                    {/* Description */}
-                    <div className="col-12">
-                        <div className="form-group">
-                            <div className="d-flex align-items-center justify-content-between mb-2">
-                                <label
-                                    htmlFor="course-description"
-                                    className="form-label text-xs font-semibold text-uppercase tracking-wider mb-0"
-                                >
-                                    Description
-                                </label>
-                                <span className="text-muted text-xs">
-                                    {descriptionValue.length}/2000
+                                <div>
+                                    <label htmlFor="course-semester" className="course-form-modal__field-label">
+                                        Semester / Term
+                                    </label>
+                                    <div className="course-form-modal__input-wrap">
+                                        <i className="bi bi-calendar-range course-form-modal__input-icon" aria-hidden="true" />
+                                        <input
+                                            id="course-semester"
+                                            type="text"
+                                            className={`form-control course-form-modal__input ${
+                                                errors.semester ? 'is-invalid' : ''
+                                            }`}
+                                            placeholder="e.g. Fall 2026 or Term 1"
+                                            disabled={processing}
+                                            {...register('semester')}
+                                        />
+                                    </div>
+                                    {errors.semester ? (
+                                        <div className="invalid-feedback d-block text-2xs mt-1">
+                                            {errors.semester.message}
+                                        </div>
+                                    ) : (
+                                        <div className="form-text text-muted text-2xs mt-1">
+                                            Optional academic term or year
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* SECTION 2: EXAM SCHEDULE & STUDY PACING */}
+                        <section>
+                            <div className="course-form-modal__section-label">
+                                Exam Schedule &amp; Study Pacing
+                            </div>
+
+                            <div className="course-form-modal__grid-2">
+                                {/* Exam Date */}
+                                <div>
+                                    <label htmlFor="course-exam-date" className="course-form-modal__field-label">
+                                        Exam Date
+                                    </label>
+                                    <div className="course-form-modal__input-wrap">
+                                        <i className="bi bi-calendar-event course-form-modal__input-icon" aria-hidden="true" />
+                                        <input
+                                            id="course-exam-date"
+                                            type="date"
+                                            className={`form-control course-form-modal__input ${
+                                                errors.exam_date ? 'is-invalid' : ''
+                                            }`}
+                                            disabled={processing}
+                                            {...register('exam_date')}
+                                        />
+                                    </div>
+                                    {errors.exam_date ? (
+                                        <div className="invalid-feedback d-block text-2xs mt-1">
+                                            {errors.exam_date.message}
+                                        </div>
+                                    ) : (
+                                        <div className="form-text text-muted text-2xs mt-1">
+                                            Needed to calculate your day-by-day study plan.
+                                        </div>
+                                    )}
+                                    {examDateValue && (
+                                        <button
+                                            type="button"
+                                            className="course-form-modal__remove-date"
+                                            onClick={() =>
+                                                setValue('exam_date', '', {
+                                                    shouldDirty: true,
+                                                    shouldValidate: true,
+                                                })
+                                            }
+                                            disabled={processing}
+                                        >
+                                            <i className="bi bi-x-circle" aria-hidden="true" />
+                                            <span>Remove exam date</span>
+                                        </button>
+                                    )}
+                                </div>
+
+                                {/* Daily Study Time */}
+                                <div>
+                                    <label htmlFor="course-hours-per-day" className="course-form-modal__field-label">
+                                        Daily Study Time (Hours)
+                                    </label>
+                                    <div className="course-form-modal__input-wrap">
+                                        <i className="bi bi-clock-history course-form-modal__input-icon" aria-hidden="true" />
+                                        <input
+                                            id="course-hours-per-day"
+                                            type="number"
+                                            step="0.5"
+                                            min="0.5"
+                                            max="12"
+                                            placeholder="2"
+                                            className={`form-control course-form-modal__input ${
+                                                errors.hours_per_day ? 'is-invalid' : ''
+                                            }`}
+                                            disabled={processing}
+                                            {...register('hours_per_day')}
+                                        />
+                                    </div>
+                                    {errors.hours_per_day ? (
+                                        <div className="invalid-feedback d-block text-2xs mt-1">
+                                            {errors.hours_per_day.message}
+                                        </div>
+                                    ) : (
+                                        <div className="form-text text-muted text-2xs mt-1">
+                                            Used by your study plan (0.5–12 hrs/day).
+                                        </div>
+                                    )}
+
+                                    <div className="course-form-modal__presets">
+                                        <span className="course-form-modal__presets-label">Presets:</span>
+                                        {[1, 2, 3, 4].map((preset) => {
+                                            const isCurrent = Number(hoursPerDayValue) === preset;
+                                            return (
+                                                <button
+                                                    key={preset}
+                                                    type="button"
+                                                    className={`course-form-modal__preset-btn ${
+                                                        isCurrent ? 'is-active' : ''
+                                                    }`}
+                                                    onClick={() =>
+                                                        setValue('hours_per_day', preset, {
+                                                            shouldDirty: true,
+                                                            shouldValidate: true,
+                                                        })
+                                                    }
+                                                    disabled={processing}
+                                                >
+                                                    {preset}h{preset === 2 ? ' (Default)' : ''}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Study Pacing Callout */}
+                            <div className="course-form-modal__callout">
+                                <i className="bi bi-lightbulb course-form-modal__callout-icon" aria-hidden="true" />
+                                <span className="course-form-modal__callout-text">
+                                    {hasCapacityPreview ? (
+                                        <>
+                                            With <strong>{daysLeft} {daysLeft === 1 ? 'day' : 'days'}</strong> remaining at{' '}
+                                            <strong>{numericHours} hrs/day</strong>, your study plan has{' '}
+                                            <strong>~{totalCapacityHours} hrs</strong> of total revision capacity.
+                                        </>
+                                    ) : (
+                                        <>
+                                            CourseMind uses your <strong>exam date</strong> and{' '}
+                                            <strong>daily study time</strong> to pace your syllabus revision and build an adaptive day-by-day study plan.
+                                        </>
+                                    )}
                                 </span>
                             </div>
-                            <textarea
-                                id="course-description"
-                                rows={4}
-                                className={`form-control ${errors.description ? 'is-invalid' : ''}`}
-                                placeholder="Describe topics covered, grading breakdown, or exam expectations..."
-                                disabled={processing}
-                                aria-invalid={Boolean(errors.description)}
-                                aria-describedby={errors.description ? 'course-description-error' : undefined}
-                                {...register('description')}
-                            />
-                            {errors.description && (
-                                <div
-                                    id="course-description-error"
-                                    className="invalid-feedback d-flex align-items-center gap-1 mt-1 text-xs"
-                                    style={{ display: 'flex' }}
-                                >
-                                    <i className="bi bi-exclamation-circle" aria-hidden="true" />
-                                    <span>{errors.description.message}</span>
-                                </div>
-                            )}
-                            <div className="form-text text-muted text-xs mt-1">
-                                Brief overview of what this course covers.
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div className="d-flex align-items-center justify-content-end gap-2 pt-4 mt-3 border-top">
-                    <Button
-                        variant="white"
-                        size="sm"
-                        onClick={onHide}
-                        disabled={processing}
-                        className="px-3 py-2"
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        type="submit"
-                        variant="gradient"
-                        size="sm"
-                        isLoading={processing}
-                        loadingText={isEditMode ? 'Saving changes...' : 'Creating course...'}
-                        className="px-4 py-2 rounded-3 shadow-sm"
-                    >
-                        {isEditMode ? 'Save Changes' : 'Create Course'}
-                    </Button>
-                </div>
-            </form>
+                            {/* Description */}
+                            <div className="mt-3">
+                                <div className="course-form-modal__label-row">
+                                    <label htmlFor="course-description" className="course-form-modal__field-label mb-0">
+                                        Description
+                                    </label>
+                                    <span className="course-form-modal__counter">
+                                        {descriptionValue.length}/2000
+                                    </span>
+                                </div>
+                                <textarea
+                                    id="course-description"
+                                    rows={3}
+                                    className={`form-control course-form-modal__textarea ${
+                                        errors.description ? 'is-invalid' : ''
+                                    }`}
+                                    placeholder="Describe topics covered, grading breakdown, or exam expectations..."
+                                    disabled={processing}
+                                    aria-invalid={Boolean(errors.description)}
+                                    aria-describedby={errors.description ? 'course-description-error' : undefined}
+                                    {...register('description')}
+                                />
+                                {errors.description && (
+                                    <div
+                                        id="course-description-error"
+                                        className="invalid-feedback d-flex align-items-center gap-1 mt-1 text-xs"
+                                        style={{ display: 'flex' }}
+                                    >
+                                        <i className="bi bi-exclamation-circle" aria-hidden="true" />
+                                        <span>{errors.description.message}</span>
+                                    </div>
+                                )}
+                            </div>
+                        </section>
+                    </div>
+                </form>
+            </Modal.Body>
+
+            {/* Pinned Footer */}
+            <div className="course-form-modal__footer">
+                <button
+                    type="button"
+                    onClick={onHide}
+                    disabled={processing}
+                    className="course-form-modal__btn course-form-modal__btn--secondary"
+                >
+                    Cancel
+                </button>
+                <button
+                    type="submit"
+                    form="course-form-modal-form"
+                    disabled={processing}
+                    className="course-form-modal__btn course-form-modal__btn--primary"
+                >
+                    {processing && (
+                        <span
+                            className="spinner-border spinner-border-sm"
+                            style={{ width: 14, height: 14, borderWidth: 2 }}
+                            aria-hidden="true"
+                        />
+                    )}
+                    <span>
+                        {processing
+                            ? isEditMode
+                                ? 'Saving...'
+                                : 'Creating...'
+                            : isEditMode
+                            ? 'Save Changes'
+                            : 'Create Course'}
+                    </span>
+                </button>
+            </div>
         </Modal>
     );
 }

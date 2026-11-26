@@ -14,6 +14,20 @@ export default function MainLayout() {
         setIsMobileDrawerOpen(false);
     }, [location.pathname]);
 
+    // Reset scroll position to top on every route or workspace tab switch
+    useEffect(() => {
+        if (location.hash) return;
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        const scrollContainers = document.querySelectorAll('.app-main, .app-content, main');
+        scrollContainers.forEach((el) => {
+            if (el && typeof el.scrollTop === 'number') {
+                el.scrollTop = 0;
+            }
+        });
+    }, [location.pathname, location.hash]);
+
     return (
         <div className="app-shell d-flex min-vh-100 bg-canvas">
             {/* Desktop Sticky Sidebar (>= 992px) */}

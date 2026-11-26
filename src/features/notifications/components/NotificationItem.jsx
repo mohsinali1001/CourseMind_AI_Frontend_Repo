@@ -1,13 +1,8 @@
 import { formatRelativeTime } from '@/utils/formatDate';
 
 /**
- * NotificationItem - Visual representation of an individual notification.
- * Designed to strictly adhere to the Google Stitch UI/UX design.
- *
- * @param {object} props
- * @param {object} props.notification
- * @param {(notification: object) => void} props.onClick
- * @param {boolean} [props.isNavigating=false]
+ * NotificationItem - Live notification row with semantic icon tile,
+ * message, optional Documents deep-link cue, timestamp, and unread indicator.
  */
 export default function NotificationItem({
     notification,
@@ -20,29 +15,21 @@ export default function NotificationItem({
         message,
         is_read,
         created_at,
-        time_ago,
         document_id,
         metadata = {},
     } = notification;
 
     const isReady = notification_type === 'document_ready';
     const isFailed = notification_type === 'document_failed';
-
-    const cardTypeClass = isReady
-        ? 'notif-card-ready'
-        : isFailed
-        ? 'notif-card-failed'
-        : 'notif-card-neutral';
+    const resolvedDocumentId = document_id ?? metadata?.document_id;
 
     const iconTypeClass = isReady
-        ? 'icon-ready'
+        ? 'is-ready'
         : isFailed
-        ? 'icon-failed'
-        : 'icon-neutral';
+        ? 'is-failed'
+        : 'is-neutral';
 
-    const courseCode = metadata?.course_code || (isFailed ? 'CS-161' : 'CS-301');
-    const courseName = metadata?.course_name || (isFailed ? 'Algorithms' : 'Artificial Intelligence');
-    const formattedTime = time_ago || (created_at ? formatRelativeTime(created_at) : 'Just now');
+    const formattedTime = created_at ? formatRelativeTime(created_at) : 'Just now';
 
     const handleClick = () => {
         if (isNavigating) return;
@@ -62,44 +49,34 @@ export default function NotificationItem({
             tabIndex={0}
             onClick={handleClick}
             onKeyDown={handleKeyDown}
-            className={`notif-card ${cardTypeClass} ${is_read ? 'notif-card-read' : ''}`}
+            className={`notif-item ${is_read ? 'is-read' : 'is-unread'}`}
             style={{
                 cursor: isNavigating ? 'wait' : 'pointer',
-                opacity: isNavigating ? 0.7 : 1,
+                opacity: isNavigating ? 0.72 : 1,
             }}
         >
-            {/* Semantic Icon Box */}
-            <div className={`notif-icon-box ${iconTypeClass}`} aria-hidden="true">
+            {/* Semantic Icon Tile */}
+            <div className={`notif-item__icon ${iconTypeClass}`} aria-hidden="true">
                 {isReady ? (
-                    <i className="bi bi-check2 fs-6" />
+                    <i className="bi bi-check2-circle" />
                 ) : isFailed ? (
-                    <i className="bi bi-exclamation-circle fs-6" />
+                    <i className="bi bi-exclamation-circle" />
                 ) : (
-                    <i className="bi bi-check-circle fs-6" />
+                    <i className="bi bi-bell" />
                 )}
             </div>
 
-            {/* Notification Content Body */}
-            <div className="notif-content">
-                <div className="d-flex align-items-center justify-content-between mb-0.5">
-                    <span className="notif-item-title text-truncate" title={title}>
-                        {title}
-                    </span>
+            {/* Middle Content */}
+            <div className="notif-item__content">
+                <div className={`notif-item__title ${is_read ? 'is-read' : ''}`}>
+                    {title || 'Notification'}
                 </div>
 
-                <p className="notif-item-desc">{message}</p>
+                {message && <p className="notif-item__message">{message}</p>}
 
-                {/* Action Link (e.g., Review in Documents) */}
-                {(isFailed || document_id) && (
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleClick();
-                        }}
-                        className="notif-action-btn"
-                    >
-                        <span>Review in {courseCode} Documents</span>
+                {resolvedDocumentId && (
+                    <div className="notif-item__cue">
+                        <span>Open in Documents</span>
                         {isNavigating ? (
                             <span
                                 className="spinner-border spinner-border-sm"
@@ -110,25 +87,18 @@ export default function NotificationItem({
                         ) : (
                             <i className="bi bi-arrow-right" aria-hidden="true" />
                         )}
-                    </button>
+                    </div>
                 )}
 
-                {/* Metadata tags row */}
-                <div className="notif-meta-row">
-                    <span className={`notif-course-tag ${isFailed ? 'tag-muted' : ''}`}>
-                        {courseCode}
-                    </span>
-                    <span className="notif-course-name">{courseName}</span>
-                    <span className="notif-meta-dot">•</span>
-                    <span className="notif-time">{formattedTime}</span>
-                </div>
+                <div className="notif-item__time">{formattedTime}</div>
             </div>
 
-            {/* Unread indicator dot */}
+            {/* Right Unread Dot */}
             {!is_read && (
-                <div className="notif-unread-dot" aria-hidden="true">
-                    <span className="unread-indicator" />
-                </div>
+                <span
+                    className="notif-item__unread-dot"
+                    aria-label="Unread notification"
+                />
             )}
         </div>
     );

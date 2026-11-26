@@ -115,55 +115,55 @@ export default function TopicTree({
     const nodeCount = flatTopics.length;
 
     return (
-        <div className="topic-tree-panel card border-0 shadow-sm rounded-4 h-100 d-flex flex-column">
+        <div className="topic-tree-panel">
             {/* Header */}
-            <div className="p-3 border-bottom">
-                <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-                    <div>
-                        <span className="fw-bold text-dark text-sm d-block">Syllabus Structure</span>
-                        <span className="text-secondary text-xs">
-                            {unitCount} Unit{unitCount === 1 ? '' : 's'} • {nodeCount} Node{nodeCount === 1 ? '' : 's'}
-                            {filterNeedsReview && (
-                                <span className="ms-1.5 badge badge-soft-warning py-0.5 px-1.5" style={{ fontSize: '0.625rem' }}>
-                                    Needs Review Only
-                                </span>
-                            )}
+            <div className="topic-tree-panel__header">
+                <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    <div className="d-flex align-items-center gap-2 min-w-0">
+                        <span className="fw-bold text-dark text-sm">Curriculum Hierarchy</span>
+                        <span className="badge rounded-pill topic-tree-panel__count">
+                            {unitCount}u • {nodeCount}n
                         </span>
+                        {filterNeedsReview && (
+                            <span className="badge badge-soft-warning text-2xs px-2 py-0.5">
+                                Needs Review
+                            </span>
+                        )}
                     </div>
-                    <div className="d-flex gap-1">
+                    <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
                         <button
                             type="button"
-                            className="btn btn-ghost btn-sm py-1 px-2 text-xs"
+                            className="topic-tree-panel__ghost-btn"
                             onClick={handleExpandAll}
                             title="Expand all"
                             aria-label="Expand all topics"
                         >
-                            <i className="bi bi-arrows-expand me-1" aria-hidden="true" />
-                            All
+                            <i className="bi bi-arrows-expand" aria-hidden="true" />
+                            <span>Expand All</span>
                         </button>
                         <button
                             type="button"
-                            className="btn btn-ghost btn-sm py-1 px-2 text-xs"
+                            className="topic-tree-panel__ghost-btn"
                             onClick={handleCollapseAll}
                             title="Collapse all"
                             aria-label="Collapse all topics"
                         >
-                            <i className="bi bi-arrows-collapse me-1" aria-hidden="true" />
-                            Collapse
+                            <i className="bi bi-arrows-collapse" aria-hidden="true" />
+                            <span>Collapse All</span>
                         </button>
                     </div>
                 </div>
 
                 {/* Search */}
-                <div className="position-relative">
+                <div className="position-relative mt-2.5">
                     <i
-                        className="bi bi-search position-absolute top-50 start-0 translate-middle-y ps-3 text-muted"
+                        className="bi bi-search position-absolute top-50 start-0 translate-middle-y text-muted"
                         aria-hidden="true"
-                        style={{ zIndex: 4, fontSize: '0.8125rem' }}
+                        style={{ left: 12, zIndex: 4, fontSize: '0.8125rem' }}
                     />
                     <input
                         type="search"
-                        className="form-control form-control-sm ps-5"
+                        className="form-control form-control-sm topic-tree-panel__search"
                         placeholder="Filter topics…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -173,7 +173,7 @@ export default function TopicTree({
             </div>
 
             {/* Tree body */}
-            <div className="flex-grow-1 overflow-y-auto p-2" style={{ minHeight: 0 }}>
+            <div className="topic-tree-panel__body">
                 {filteredNodes.length === 0 ? (
                     <div className="text-center text-secondary text-sm py-4">
                         {filterNeedsReview

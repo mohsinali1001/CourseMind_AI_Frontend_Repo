@@ -142,7 +142,7 @@ export function ActivityTimeline({
                                 key={opt.key}
                                 type="button"
                                 onClick={() => setFilter(opt.key)}
-                                className={`btn btn-sm study-activity-filter-pill d-inline-flex align-items-center gap-1.5 ${
+                                className={`study-activity-filter-pill ${
                                     isActive ? 'is-active' : ''
                                 }`}
                                 aria-pressed={isActive}

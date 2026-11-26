@@ -5,20 +5,12 @@ import TopicPrerequisites from './TopicPrerequisites';
 import TopicLearningPathModal from './TopicLearningPathModal';
 import TopicSubtreeModal from './TopicSubtreeModal';
 import ConfidenceBadge from '@/components/shared/ConfidenceBadge';
+import ExtractionBadge from '@/components/shared/ExtractionBadge';
 import { COURSE_TAB, coursePath } from '@/constants/routes';
 import { useToggleReviewed } from '../hooks/useTopicMutations';
 
 /**
  * TopicDetailsPanel — right panel showing details and verification controls for the selected topic.
- *
- * Props:
- *  courseId      string
- *  topic         flat topic object | null
- *  topics        flat topic array
- *  prerequisites flat edge array
- *  documents     array of documents (for resolving source document title)
- *  onEdit        (topic) => void
- *  onDelete      (topic) => void
  */
 export default function TopicDetailsPanel({
     courseId,
@@ -36,7 +28,7 @@ export default function TopicDetailsPanel({
 
     if (!topic) {
         return (
-            <div className="card border-0 shadow-sm rounded-4 h-100 d-flex align-items-center justify-content-center p-4">
+            <div className="syllabus-details-card syllabus-details-card--empty">
                 <div className="text-center text-secondary">
                     <div
                         className="badge-soft-neutral rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
@@ -65,7 +57,6 @@ export default function TopicDetailsPanel({
         : null;
 
     const childCount = topics.filter((t) => t.parent_topic_id === topic.id).length;
-    const isAiExtracted = topic.origin === 'ai' || topic.origin === 'ai_extracted';
 
     // Source document name resolution
     const sourceDoc = topic.source_document_id
@@ -73,15 +64,29 @@ export default function TopicDetailsPanel({
         : null;
     const sourceDocTitle = sourceDoc?.title || sourceDoc?.original_filename;
 
-    const pageCitation = topic.source_page_start != null
-        ? `p. ${topic.source_page_start}${topic.source_page_end != null && topic.source_page_end !== topic.source_page_start ? `–${topic.source_page_end}` : ''}`
-        : null;
+    const pageCitation =
+        topic.source_page_start != null
+            ? `p. ${topic.source_page_start}${
+                  topic.source_page_end != null &&
+                  topic.source_page_end !== topic.source_page_start
+                      ? `–${topic.source_page_end}`
+                      : ''
+              }`
+            : null;
 
     // Prerequisite topic names for quick chips
     const directPrereqIds = prerequisites
         .filter((edge) => edge.topic_id === topic.id)
         .map((edge) => edge.prerequisite_topic_id);
     const directPrereqs = topics.filter((t) => directPrereqIds.includes(t.id));
+
+    const addedDateText = topic.created_at
+        ? new Date(topic.created_at).toLocaleDateString(undefined, {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+          })
+        : '—';
 
     const handleConfirm = () => {
         if (!topic.reviewed) {
@@ -94,13 +99,13 @@ export default function TopicDetailsPanel({
     };
 
     return (
-        <div className="card border-0 shadow-sm rounded-4 h-100 d-flex flex-column overflow-hidden">
+        <div className="syllabus-details-card">
             {/* Header */}
-            <div className="p-3.5 border-bottom bg-white">
+            <div className="syllabus-details-card__header">
                 {/* Breadcrumb */}
                 {breadcrumb.length > 0 && (
                     <nav aria-label="Topic hierarchy" className="mb-2">
-                        <ol className="breadcrumb breadcrumb-sm mb-0" style={{ fontSize: '0.7rem' }}>
+                        <ol className="breadcrumb breadcrumb-sm mb-0" style={{ fontSize: '0.72rem' }}>
                             {breadcrumb.map((crumb) => (
                                 <li key={crumb.id} className="breadcrumb-item text-muted">
                                     {crumb.title}
@@ -113,264 +118,152 @@ export default function TopicDetailsPanel({
                     </nav>
                 )}
 
-                {/* Status Badges Row (Needs Review, Source, Confidence) */}
-                <div className="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                    {topic.reviewed ? (
-                        <span className="badge badge-soft-success border border-success-subtle text-2xs fw-bold px-2 py-0.5 text-uppercase d-inline-flex align-items-center gap-1">
-                            <i className="bi bi-check-circle-fill" aria-hidden="true" />
-                            Verified
-                        </span>
-                    ) : (
-                        <span className="badge badge-soft-warning border border-warning-subtle text-2xs fw-bold px-2 py-0.5 text-uppercase">
-                            Needs Review
-                        </span>
-                    )}
-
-                    {(sourceDocTitle || pageCitation) && (
-                        <>
-                            <span className="text-muted text-2xs">•</span>
-                            <span className="text-secondary text-2xs d-inline-flex align-items-center gap-1" title={sourceDocTitle}>
-                                <i className="bi bi-file-earmark-text" aria-hidden="true" />
-                                <span>
-                                    Source: {sourceDocTitle ? `${sourceDocTitle} ` : ''}
-                                    {pageCitation ? `• ${pageCitation}` : ''}
-                                </span>
+                {/* Top Row: Status + Origin + Confidence (left) & Edit/Delete (right with 8px gap) */}
+                <div className="syllabus-details-card__top-row">
+                    <div className="d-flex flex-wrap align-items-center gap-2 min-w-0">
+                        {topic.reviewed ? (
+                            <span className="syllabus-status-pill is-verified">
+                                <i className="bi bi-check-circle-fill" aria-hidden="true" />
+                                <span>Verified</span>
                             </span>
-                        </>
-                    )}
+                        ) : (
+                            <span className="syllabus-status-pill is-pending">
+                                <i className="bi bi-exclamation-circle-fill" aria-hidden="true" />
+                                <span>Needs Review</span>
+                            </span>
+                        )}
 
-                    {(topic.extraction_confidence != null || topic.confidence != null) && (
-                        <>
-                            <span className="text-muted text-2xs">•</span>
+                        <ExtractionBadge origin={topic.origin} size="sm" />
+
+                        {(topic.extraction_confidence != null || topic.confidence != null) && (
                             <ConfidenceBadge
                                 confidence={topic.extraction_confidence ?? topic.confidence}
                                 showPercentageFirst
                             />
-                        </>
-                    )}
-                </div>
+                        )}
+                    </div>
 
-                <div className="d-flex align-items-start justify-content-between gap-3">
-                    <h2 className="h5 fw-bold text-dark mb-0 flex-grow-1" style={{ lineHeight: 1.35 }}>
-                        {topic.title}
-                    </h2>
-                    <div className="d-flex gap-1.5 flex-shrink-0">
-                        <Button
-                            variant="white"
-                            size="sm"
-                            className="px-2 py-1"
+                    <div className="syllabus-details-card__icon-actions">
+                        <button
+                            type="button"
+                            className="syllabus-icon-btn"
                             onClick={() => onEdit?.(topic)}
                             aria-label="Edit topic"
                             title="Edit topic details"
                         >
-                            <i className="bi bi-pencil" style={{ fontSize: '0.75rem' }} aria-hidden="true" />
-                        </Button>
-                        <Button
-                            variant="white"
-                            size="sm"
-                            className="px-2 py-1 text-danger"
+                            <i className="bi bi-pencil" aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            className="syllabus-icon-btn text-danger"
                             onClick={() => onDelete?.(topic)}
                             aria-label="Delete topic"
                             title="Delete topic"
                         >
-                            <i className="bi bi-trash3" style={{ fontSize: '0.75rem' }} aria-hidden="true" />
-                        </Button>
+                            <i className="bi bi-trash3" aria-hidden="true" />
+                        </button>
                     </div>
                 </div>
+
+                {/* Topic Title */}
+                <h2 className="syllabus-details-card__title">{topic.title}</h2>
+
+                {/* Source Citation Pill */}
+                {(sourceDocTitle || pageCitation) && (
+                    <div className="syllabus-source-pill" title={sourceDocTitle || undefined}>
+                        <i className="bi bi-file-earmark-text" aria-hidden="true" />
+                        <span>
+                            {sourceDocTitle ? `${sourceDocTitle}` : 'Source Document'}
+                            {pageCitation ? ` • ${pageCitation}` : ''}
+                        </span>
+                    </div>
+                )}
             </div>
 
-            {/* Body — scrollable */}
-            <div className="flex-grow-1 overflow-y-auto p-3.5 space-y-4" style={{ minHeight: 0 }}>
+            {/* Body */}
+            <div className="syllabus-details-card__body">
                 {/* Synthesized Scope */}
-                <section className="mb-4">
-                    <div className="label-sm text-muted fw-bold text-uppercase mb-1.5" style={{ fontSize: '0.6875rem', letterSpacing: '0.04em' }}>
-                        Synthesized Scope
-                    </div>
+                <section className="syllabus-scope-box">
+                    <div className="syllabus-section-eyebrow">Synthesized Scope</div>
                     {topic.description ? (
-                        <div
-                            className="p-3.5 rounded-3 bg-light border text-dark text-sm"
-                            style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}
-                        >
+                        <div className="text-dark text-sm" style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
                             {topic.description}
                         </div>
                     ) : (
-                        <div className="p-3 rounded-3 bg-light border text-secondary text-sm fst-italic">
+                        <div className="text-secondary text-sm fst-italic">
                             No scope description synthesized for this topic yet.
                         </div>
                     )}
                 </section>
 
-                {/* Identified Prerequisites & Hierarchy */}
-                <div className="row g-3 mb-4">
-                    <div className="col-12 col-md-6">
-                        <div className="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
-                            <span className="label-sm text-muted fw-bold text-uppercase d-block mb-2" style={{ fontSize: '0.6875rem', letterSpacing: '0.04em' }}>
-                                Identified Prerequisites
-                            </span>
-                            {directPrereqs.length > 0 ? (
-                                <div className="d-flex flex-wrap gap-1.5">
-                                    {directPrereqs.map((prereq) => (
-                                        <span
-                                            key={prereq.id}
-                                            className="badge bg-white text-dark border d-inline-flex align-items-center gap-1.5 py-1.5 px-2.5 text-xs fw-medium shadow-2xs"
-                                        >
-                                            <i className="bi bi-arrow-left text-muted" aria-hidden="true" />
-                                            {prereq.title}
-                                        </span>
-                                    ))}
-                                </div>
-                            ) : (
-                                <span className="text-secondary text-xs fst-italic">None identified</span>
-                            )}
-                        </div>
+                {/* 2-Column Summary Row: Identified Prerequisites & Unit Placement */}
+                <div className="syllabus-summary-grid">
+                    <div className="syllabus-summary-box">
+                        <div className="syllabus-section-eyebrow">Identified Prerequisites</div>
+                        {directPrereqs.length > 0 ? (
+                            <div className="d-flex flex-wrap gap-1.5">
+                                {directPrereqs.map((prereq) => (
+                                    <span
+                                        key={prereq.id}
+                                        className="badge bg-white text-dark border d-inline-flex align-items-center gap-1.5 py-1 px-2 text-xs fw-medium"
+                                    >
+                                        <i className="bi bi-arrow-left text-muted" aria-hidden="true" />
+                                        <span>{prereq.title}</span>
+                                    </span>
+                                ))}
+                            </div>
+                        ) : (
+                            <span className="text-secondary text-xs fst-italic">None identified</span>
+                        )}
                     </div>
 
-                    <div className="col-12 col-md-6">
-                        <div className="p-3 rounded-3 border bg-light bg-opacity-50 h-100">
-                            <span className="label-sm text-muted fw-bold text-uppercase d-block mb-2" style={{ fontSize: '0.6875rem', letterSpacing: '0.04em' }}>
-                                Unit Placement
-                            </span>
-                            <div className="text-xs text-dark space-y-1">
-                                <div>
-                                    <span className="text-muted me-1">Parent:</span>
-                                    <span className="fw-medium">{parentTopic ? parentTopic.title : 'Root Level'}</span>
-                                </div>
-                                <div>
-                                    <span className="text-muted me-1">Sub-topics:</span>
-                                    <span className="fw-medium">{childCount} direct children</span>
-                                </div>
+                    <div className="syllabus-summary-box">
+                        <div className="syllabus-section-eyebrow">Unit Placement</div>
+                        <div className="text-xs text-dark d-flex flex-column gap-1">
+                            <div>
+                                <span className="text-secondary me-1">Parent:</span>
+                                <span className="fw-semibold">
+                                    {parentTopic ? parentTopic.title : 'Root Level'}
+                                </span>
+                            </div>
+                            <div>
+                                <span className="text-secondary me-1">Sub-topics:</span>
+                                <span className="fw-semibold">
+                                    {childCount} {childCount === 1 ? 'direct child' : 'direct children'}
+                                </span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Details dl */}
-                <section className="mb-4">
-                    <div className="label-sm text-muted fw-bold text-uppercase mb-2" style={{ fontSize: '0.6875rem', letterSpacing: '0.04em' }}>
-                        Metadata & Origin
-                    </div>
-                    <dl className="row row-cols-2 g-2 mb-0" style={{ fontSize: '0.8rem' }}>
-                        <div className="col">
-                            <dt className="fw-normal text-muted text-xs mb-0.5">Origin</dt>
-                            <dd className="mb-0">
-                                {isAiExtracted ? (
-                                    <span className="cm-ai-chip">
-                                        <i className="bi bi-stars me-1" aria-hidden="true" />
-                                        AI Extracted
-                                    </span>
-                                ) : (
-                                    <span className="badge badge-soft-neutral text-secondary">Manual</span>
-                                )}
-                            </dd>
-                        </div>
-
-                        <div className="col">
-                            <dt className="fw-normal text-muted text-xs mb-0.5">Position</dt>
-                            <dd className="mb-0 text-dark fw-medium">{topic.position ?? 0}</dd>
-                        </div>
-
-                        {pageCitation && (
-                            <div className="col">
-                                <dt className="fw-normal text-muted text-xs mb-0.5">Source Pages</dt>
-                                <dd className="mb-0 text-dark font-monospace">{pageCitation}</dd>
-                            </div>
-                        )}
-
-                        {topic.created_at && (
-                            <div className="col">
-                                <dt className="fw-normal text-muted text-xs mb-0.5">Extracted / Added</dt>
-                                <dd className="mb-0 text-dark">
-                                    {new Date(topic.created_at).toLocaleDateString(undefined, {
-                                        year: 'numeric',
-                                        month: 'short',
-                                        day: 'numeric',
-                                    })}
-                                </dd>
-                            </div>
-                        )}
-                    </dl>
-                </section>
-
-                {/* AI Learning Tools (Stage 8C) */}
-                <section className="mb-4">
-                    <div className="label-sm text-muted mb-2 d-flex align-items-center justify-content-between">
-                        <span className="fw-bold text-uppercase" style={{ fontSize: '0.6875rem', letterSpacing: '0.04em' }}>
-                            Learning Paths & Subtree
-                        </span>
-                        <span className="badge badge-soft-primary text-2xs rounded-pill px-2 py-0.5">
-                            <i className="bi bi-stars me-1" aria-hidden="true" />
-                            AI Agents
-                        </span>
-                    </div>
-                    <div className="d-flex flex-column gap-2">
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-white border border-light-subtle d-flex align-items-center justify-content-between text-start p-2.5 rounded-3 shadow-2xs hover-shadow-xs transition-all w-100"
-                            onClick={() => setIsLearningPathOpen(true)}
-                            title="View prerequisite learning path computed by Breadth-First Search"
-                        >
-                            <div className="d-flex align-items-center gap-2.5">
-                                <span className="badge badge-soft-primary rounded-circle p-1.5 d-inline-flex align-items-center justify-content-center" style={{ width: 28, height: 28 }}>
-                                    <i className="bi bi-signpost-2 text-primary" aria-hidden="true" />
-                                </span>
-                                <div>
-                                    <span className="fw-semibold text-dark text-xs d-block">Prerequisite Path (BFS)</span>
-                                    <span className="text-secondary text-2xs">Foundational sequence to master this topic</span>
-                                </div>
-                            </div>
-                            <i className="bi bi-chevron-right text-muted text-xs" aria-hidden="true" />
-                        </button>
-
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-white border border-light-subtle d-flex align-items-center justify-content-between text-start p-2.5 rounded-3 shadow-2xs hover-shadow-xs transition-all w-100"
-                            onClick={() => setIsSubtreeOpen(true)}
-                            title="View entire descendant topic subtree computed by Depth-First Search"
-                        >
-                            <div className="d-flex align-items-center gap-2.5">
-                                <span className="badge badge-soft-info rounded-circle p-1.5 d-inline-flex align-items-center justify-content-center" style={{ width: 28, height: 28 }}>
-                                    <i className="bi bi-diagram-3 text-info" aria-hidden="true" />
-                                </span>
-                                <div>
-                                    <span className="fw-semibold text-dark text-xs d-block">Topic Subtree (DFS)</span>
-                                    <span className="text-secondary text-2xs">Full unit hierarchy and sub-topics</span>
-                                </div>
-                            </div>
-                            <i className="bi bi-chevron-right text-muted text-xs" aria-hidden="true" />
-                        </button>
-
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-white border border-light-subtle d-flex align-items-center justify-content-between text-start p-2.5 rounded-3 shadow-2xs hover-shadow-xs transition-all w-100"
-                            onClick={() =>
-                                navigate(
-                                    `${coursePath(courseId, COURSE_TAB.PRACTICE)}?mode=branch&topic=${topic.id}`
-                                )
-                            }
-                            title="Start a Depth-First Search practice session across this topic and its subtopics"
-                        >
-                            <div className="d-flex align-items-center gap-2.5">
-                                <span
-                                    className="rounded-circle p-1.5 d-inline-flex align-items-center justify-content-center"
-                                    style={{ width: 28, height: 28, backgroundColor: '#EADDFF', color: '#712AE2' }}
-                                >
-                                    <i className="bi bi-play-circle-fill" aria-hidden="true" />
-                                </span>
-                                <div>
-                                    <span className="fw-semibold text-dark text-xs d-block">Practise this branch</span>
-                                    <span className="text-secondary text-2xs">DFS drill across this topic and subtopics</span>
-                                </div>
-                            </div>
-                            <i className="bi bi-chevron-right text-muted text-xs" aria-hidden="true" />
-                        </button>
-                    </div>
-                </section>
-
-                {/* Prerequisites management */}
+                {/* 3-Column Metadata & Origin Strip */}
                 <section>
-                    <div className="label-sm text-muted fw-bold text-uppercase mb-2" style={{ fontSize: '0.6875rem', letterSpacing: '0.04em' }}>
-                        Prerequisite Management
+                    <div className="syllabus-section-eyebrow">Metadata &amp; Origin</div>
+                    <div className="syllabus-metadata-grid">
+                        <div className="syllabus-metadata-tile">
+                            <div className="syllabus-metadata-tile__label">Origin</div>
+                            <div>
+                                <ExtractionBadge origin={topic.origin} size="sm" />
+                            </div>
+                        </div>
+                        <div className="syllabus-metadata-tile">
+                            <div className="syllabus-metadata-tile__label">Position</div>
+                            <div className="syllabus-metadata-tile__value">
+                                #{topic.position ?? 0}
+                            </div>
+                        </div>
+                        <div className="syllabus-metadata-tile">
+                            <div className="syllabus-metadata-tile__label">Added / Extracted</div>
+                            <div className="syllabus-metadata-tile__value text-nowrap">
+                                {addedDateText}
+                            </div>
+                        </div>
                     </div>
+                </section>
+
+                {/* Interactive Prerequisites Manager */}
+                <section className="syllabus-prereq-card">
+                    <div className="syllabus-section-eyebrow mb-3">Prerequisite Management</div>
                     <TopicPrerequisites
                         courseId={courseId}
                         selectedTopic={topic}
@@ -378,14 +271,96 @@ export default function TopicDetailsPanel({
                         prerequisites={prerequisites}
                     />
                 </section>
+
+                {/* Unclipped Learning Paths & Subtree */}
+                <section>
+                    <div className="d-flex align-items-center justify-content-between gap-2 mb-2.5">
+                        <span className="syllabus-section-eyebrow mb-0">
+                            Learning Paths &amp; Subtree
+                        </span>
+                        <span className="badge badge-soft-primary text-2xs rounded-pill px-2 py-0.5 d-inline-flex align-items-center gap-1">
+                            <i className="bi bi-stars" aria-hidden="true" />
+                            <span>AI Agents</span>
+                        </span>
+                    </div>
+                    <div className="syllabus-agent-actions-grid">
+                        <button
+                            type="button"
+                            className="syllabus-agent-btn"
+                            onClick={() => setIsLearningPathOpen(true)}
+                            title="View prerequisite learning path computed by Breadth-First Search"
+                        >
+                            <span className="syllabus-agent-btn__icon is-primary" aria-hidden="true">
+                                <i className="bi bi-signpost-2" />
+                            </span>
+                            <div className="min-w-0 flex-grow-1">
+                                <span className="fw-semibold text-dark text-xs d-block">
+                                    Prerequisite Path (BFS)
+                                </span>
+                                <span className="text-secondary text-2xs d-block text-truncate">
+                                    Foundational sequence
+                                </span>
+                            </div>
+                            <i className="bi bi-chevron-right text-muted text-xs flex-shrink-0" aria-hidden="true" />
+                        </button>
+
+                        <button
+                            type="button"
+                            className="syllabus-agent-btn"
+                            onClick={() => setIsSubtreeOpen(true)}
+                            title="View entire descendant topic subtree computed by Depth-First Search"
+                        >
+                            <span className="syllabus-agent-btn__icon is-info" aria-hidden="true">
+                                <i className="bi bi-diagram-3" />
+                            </span>
+                            <div className="min-w-0 flex-grow-1">
+                                <span className="fw-semibold text-dark text-xs d-block">
+                                    Topic Subtree (DFS)
+                                </span>
+                                <span className="text-secondary text-2xs d-block text-truncate">
+                                    Full unit hierarchy
+                                </span>
+                            </div>
+                            <i className="bi bi-chevron-right text-muted text-xs flex-shrink-0" aria-hidden="true" />
+                        </button>
+
+                        <button
+                            type="button"
+                            className="syllabus-agent-btn is-practice"
+                            onClick={() =>
+                                navigate(
+                                    `${coursePath(courseId, COURSE_TAB.PRACTICE)}?mode=branch&topic=${topic.id}`
+                                )
+                            }
+                            title="Start a Depth-First Search practice session across this topic and its subtopics"
+                        >
+                            <span className="syllabus-agent-btn__icon is-purple" aria-hidden="true">
+                                <i className="bi bi-play-circle-fill" />
+                            </span>
+                            <div className="min-w-0 flex-grow-1">
+                                <span className="fw-semibold text-dark text-xs d-block">
+                                    Practise this branch
+                                </span>
+                                <span className="text-secondary text-2xs d-block text-truncate">
+                                    DFS drill across this topic and subtopics
+                                </span>
+                            </div>
+                            <i className="bi bi-chevron-right text-muted text-xs flex-shrink-0" aria-hidden="true" />
+                        </button>
+                    </div>
+                </section>
             </div>
 
-            {/* Action Area (Sticky Bottom Bar) */}
-            <div className="p-3 border-top bg-white d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            {/* Confirmation Footer Bar */}
+            <div
+                className={`syllabus-details-card__footer ${
+                    topic.reviewed ? 'is-verified' : 'is-pending'
+                }`}
+            >
                 <p className="text-secondary text-xs mb-0" style={{ maxWidth: 360 }}>
                     Confirming verifies topic scope for personalized drills and readiness scores.
                 </p>
-                <div className="d-flex align-items-center gap-2 shrink-0">
+                <div className="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
                     <Button
                         variant="white"
                         size="sm"
@@ -407,7 +382,7 @@ export default function TopicDetailsPanel({
                                 <span className="spinner-border spinner-border-sm" style={{ width: 14, height: 14, borderWidth: 1.5 }} />
                             ) : (
                                 <>
-                                    <i className="bi bi-check-circle-fill text-success" />
+                                    <i className="bi bi-check-circle-fill text-success" aria-hidden="true" />
                                     <span>Verified ✓</span>
                                 </>
                             )}
@@ -415,7 +390,7 @@ export default function TopicDetailsPanel({
                     ) : (
                         <button
                             type="button"
-                            className="btn btn-sm btn-primary px-4 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 rounded-3 shadow-sm"
+                            className="syllabus-confirm-btn"
                             onClick={handleConfirm}
                             disabled={toggleReviewed.isPending}
                             title="Confirm and verify this topic"
@@ -424,7 +399,7 @@ export default function TopicDetailsPanel({
                                 <span className="spinner-border spinner-border-sm" style={{ width: 14, height: 14, borderWidth: 1.5 }} />
                             ) : (
                                 <>
-                                    <i className="bi bi-check-lg" />
+                                    <i className="bi bi-check-lg" aria-hidden="true" />
                                     <span>Confirm Topic</span>
                                 </>
                             )}

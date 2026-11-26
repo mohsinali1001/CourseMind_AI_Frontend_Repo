@@ -84,11 +84,6 @@ export const updateProfileSchema = z.object({
         .nullable()
         .optional()
         .or(z.literal('')),
-    preferred_language: z
-        .string()
-        .trim()
-        .min(2, 'Language must be at least 2 characters')
-        .max(30, 'Language must be at most 30 characters'),
 });
 
 /**

@@ -83,8 +83,8 @@ export default function TopicPrerequisites({
 
                 {/* Add prerequisite inline */}
                 {addingPrereq && (
-                    <div className="d-flex gap-2 align-items-end mb-2 p-2 rounded-3 border bg-light">
-                        <div className="flex-grow-1">
+                    <div className="d-flex flex-wrap gap-2 align-items-end mb-2 p-2.5 rounded-3 border bg-light">
+                        <div className="flex-grow-1 min-w-0" style={{ minWidth: 180 }}>
                             <TopicSelect
                                 topics={addableTopics}
                                 value={chosenId}
@@ -94,7 +94,7 @@ export default function TopicPrerequisites({
                                 size="sm"
                             />
                         </div>
-                        <div className="d-flex gap-1 flex-shrink-0">
+                        <div className="d-flex gap-2 flex-shrink-0">
                             <Button
                                 variant="gradient"
                                 size="sm"

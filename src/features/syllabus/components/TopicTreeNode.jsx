@@ -48,9 +48,10 @@ export default function TopicTreeNode({
     return (
         <li>
             <div
-                className={`topic-tree-node d-flex align-items-center gap-1.5 px-2 py-1.5 rounded-3 mb-0.5
-                    ${isSelected ? 'topic-tree-node--selected' : 'topic-tree-node--idle'}`}
-                style={{ paddingLeft: `${0.5 + depth * 1.25}rem` }}
+                className={`topic-tree-node d-flex align-items-center ${
+                    isSelected ? 'topic-tree-node--selected' : 'topic-tree-node--idle'
+                }`}
+                style={{ paddingLeft: `${0.75 + depth * 1.1}rem` }}
                 onClick={() => onSelect(node.id)}
                 role="button"
                 tabIndex={0}
@@ -95,7 +96,7 @@ export default function TopicTreeNode({
 
                 {/* Title */}
                 <span
-                    className="flex-grow-1 text-truncate me-1"
+                    className="flex-grow-1 min-w-0 text-truncate"
                     style={{ fontSize: '0.8125rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? '#0058be' : '#11152d' }}
                     title={node.title}
                 >
@@ -115,17 +116,17 @@ export default function TopicTreeNode({
                 {/* Review status badge */}
                 {node.reviewed ? (
                     <span
-                        className="badge badge-soft-success text-2xs d-inline-flex align-items-center gap-0.5 flex-shrink-0"
-                        style={{ padding: '0.15rem 0.4rem' }}
+                        className="badge badge-soft-success text-2xs d-inline-flex align-items-center gap-1 flex-shrink-0"
+                        style={{ padding: '0.18rem 0.45rem' }}
                         title="Topic verified"
                     >
                         <i className="bi bi-check" aria-hidden="true" />
-                        Verified
+                        <span>Verified</span>
                     </span>
                 ) : (
                     <span
                         className="badge badge-soft-warning text-2xs fw-semibold flex-shrink-0"
-                        style={{ padding: '0.15rem 0.4rem' }}
+                        style={{ padding: '0.18rem 0.45rem' }}
                         title="Topic needs review"
                     >
                         Needs Review
@@ -134,13 +135,13 @@ export default function TopicTreeNode({
 
                 {/* Child count */}
                 {hasChildren && (
-                    <span className="badge badge-soft-neutral flex-shrink-0" style={{ fontSize: '0.6rem', padding: '0.15rem 0.4rem' }}>
+                    <span className="badge badge-soft-neutral flex-shrink-0" style={{ fontSize: '0.625rem', padding: '0.15rem 0.4rem' }}>
                         {node.children.length}
                     </span>
                 )}
 
                 {/* Reorder buttons */}
-                <div className="d-flex gap-0 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                <div className="d-flex align-items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                     <button
                         type="button"
                         className="btn p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"

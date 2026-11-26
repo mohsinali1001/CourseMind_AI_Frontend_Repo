@@ -11,12 +11,12 @@ export default function AgentAlertsList({
 }) {
     if (alerts.length === 0) {
         return (
-            <div className="card border border-light-subtle rounded-4 p-4 bg-white shadow-2xs h-100">
+            <div className="study-advisor-card h-100">
                 <div className="d-flex align-items-center gap-2 mb-2">
                     <i className="bi bi-bell text-secondary fs-5" aria-hidden="true" />
                     <h3 className="h6 fw-bold text-dark mb-0">Study Alerts</h3>
                 </div>
-                <div className="d-flex align-items-center gap-2.5 p-3 rounded-3 bg-light border border-light-subtle text-xs text-secondary mt-1">
+                <div className="study-advisor-subcard d-flex align-items-center gap-2.5 text-xs text-secondary mt-2">
                     <i className="bi bi-shield-check text-success fs-5 flex-shrink-0" aria-hidden="true" />
                     <div>
                         <strong className="text-dark d-block">All Clear</strong>
@@ -28,13 +28,13 @@ export default function AgentAlertsList({
     }
 
     return (
-        <div className="card border border-light-subtle rounded-4 p-4 bg-white shadow-2xs h-100">
-            <div className="d-flex align-items-center justify-content-between mb-3">
+        <div className="study-advisor-card h-100">
+            <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
                 <div className="d-flex align-items-center gap-2">
                     <i className="bi bi-exclamation-triangle-fill text-danger fs-5" aria-hidden="true" />
                     <h3 className="h6 fw-bold text-dark mb-0">Study Alerts</h3>
                 </div>
-                <span className="badge badge-soft-danger rounded-pill text-2xs fw-bold px-2 py-0.5">
+                <span className="study-header-pill study-header-pill--danger">
                     {alerts.length} {alerts.length === 1 ? 'alert' : 'alerts'}
                 </span>
             </div>
@@ -47,19 +47,15 @@ export default function AgentAlertsList({
                     return (
                         <div
                             key={idx}
-                            className={`p-3 rounded-3 border transition-all ${
-                                isHigh
-                                    ? 'border-danger border-opacity-30 bg-danger bg-opacity-10'
-                                    : 'border-warning border-opacity-30 bg-warning bg-opacity-10'
-                            }`}
+                            className={`study-advisor-alert ${isHigh ? 'is-high' : 'is-medium'}`}
                         >
                             <div className="d-flex align-items-start justify-content-between gap-2 mb-1">
                                 <span className="text-dark fw-bold text-xs">
                                     {isWeak ? alert.topic_title || 'Weak Topic' : 'Document Alert'}
                                 </span>
                                 <span
-                                    className={`badge rounded-pill text-2xs fw-bold px-2 py-0.5 ${
-                                        isHigh ? 'badge-soft-danger' : 'badge-soft-warning'
+                                    className={`study-header-pill ${
+                                        isHigh ? 'study-header-pill--danger' : 'study-header-pill--warning'
                                     }`}
                                 >
                                     {alert.priority || 'medium'}
@@ -70,11 +66,11 @@ export default function AgentAlertsList({
                                 {alert.message}
                             </p>
 
-                            <div className="pt-0.5">
+                            <div>
                                 {isWeak && alert.topic_id ? (
                                     <Link
                                         to={`${coursePath(courseId, COURSE_TAB.PRACTICE)}?topicId=${alert.topic_id}`}
-                                        className="btn btn-sm btn-white border text-primary text-2xs px-2.5 py-1 shadow-2xs d-inline-flex align-items-center gap-1"
+                                        className="study-practise-btn text-decoration-none"
                                     >
                                         <i className="bi bi-lightning-charge" aria-hidden="true" />
                                         <span>Practise Now</span>
@@ -82,7 +78,7 @@ export default function AgentAlertsList({
                                 ) : (
                                     <Link
                                         to={coursePath(courseId, COURSE_TAB.DOCUMENTS)}
-                                        className="btn btn-sm btn-white border text-secondary text-2xs px-2.5 py-1 shadow-2xs d-inline-flex align-items-center gap-1"
+                                        className="study-item-action-btn study-item-action-btn--neutral text-decoration-none"
                                     >
                                         <i className="bi bi-arrow-repeat" aria-hidden="true" />
                                         <span>Review Documents</span>

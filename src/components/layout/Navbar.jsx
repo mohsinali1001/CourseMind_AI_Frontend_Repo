@@ -100,26 +100,24 @@ export default function Navbar({ isMobileNavOpen = false, onOpenMobileDrawer }) 
                         aria-haspopup="true"
                         aria-label="Open account profile"
                     >
-                        {hasAvatar ? (
-                            <img
-                                src={user.avatar_url}
-                                alt={user.full_name || 'User'}
-                                className="rounded-circle shadow-sm object-fit-cover flex-shrink-0"
-                                style={{ width: 36, height: 36 }}
-                                onError={() => setFailedAvatarUrl(user?.avatar_url)}
-                            />
-                        ) : (
-                            <div
-                                className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-sm"
-                                style={{
-                                    width: 36,
-                                    height: 36,
-                                    background: 'linear-gradient(135deg, #0077fe, #6366f1)',
-                                }}
-                            >
-                                {getInitials(user?.full_name)}
-                            </div>
-                        )}
+                        <div className="sidebar-user-avatar">
+                            {hasAvatar ? (
+                                <img
+                                    src={user.avatar_url}
+                                    alt={user.full_name || 'User'}
+                                    onError={() => setFailedAvatarUrl(user?.avatar_url)}
+                                />
+                            ) : (
+                                <div
+                                    className="avatar-circle w-100 h-100 d-flex align-items-center justify-content-center fw-bold text-white text-xs"
+                                    style={{
+                                        background: 'linear-gradient(135deg, #0077fe, #6366f1)',
+                                    }}
+                                >
+                                    {getInitials(user?.full_name)}
+                                </div>
+                            )}
+                        </div>
 
                         <span className="text-xs fw-semibold d-none d-md-inline text-truncate" style={{ maxWidth: 120 }}>
                             {user?.full_name || 'Student'}

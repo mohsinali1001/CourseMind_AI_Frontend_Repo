@@ -1,5 +1,5 @@
 /**
- * SyllabusStats — three summary cards: Total, Reviewed, Pending.
+ * SyllabusStats — three harmonized KPI cards: Total Topics, Reviewed, Pending Review.
  */
 export default function SyllabusStats({ topics = [] }) {
     const total = topics.length;
@@ -7,53 +7,44 @@ export default function SyllabusStats({ topics = [] }) {
     const pending = total - reviewed;
     const pct = total > 0 ? Math.round((reviewed / total) * 100) : 0;
 
+    const cards = [
+        {
+            label: 'Total Topics',
+            value: total,
+            helper: 'In curriculum tree',
+            icon: 'bi-diagram-3',
+            tileClass: 'is-primary',
+        },
+        {
+            label: 'Reviewed',
+            value: reviewed,
+            helper: total > 0 ? `${pct}% verified` : 'No topics yet',
+            icon: 'bi-check-circle',
+            tileClass: 'is-success',
+        },
+        {
+            label: 'Pending Review',
+            value: pending,
+            helper: pending > 0 ? 'Awaiting confirmation' : 'All topics verified',
+            icon: 'bi-hourglass-split',
+            tileClass: pending > 0 ? 'is-warning' : 'is-neutral',
+        },
+    ];
+
     return (
-        <div className="row g-3 mb-4">
-            {[
-                {
-                    label: 'Total Topics',
-                    value: total,
-                    icon: 'bi-diagram-3',
-                    variant: 'primary',
-                },
-                {
-                    label: 'Reviewed',
-                    value: reviewed,
-                    sub: total > 0 ? `${pct}%` : null,
-                    icon: 'bi-check-circle',
-                    variant: 'success',
-                },
-                {
-                    label: 'Pending Review',
-                    value: pending,
-                    icon: 'bi-hourglass-split',
-                    variant: pending > 0 ? 'warning' : 'neutral',
-                },
-            ].map(({ label, value, sub, icon, variant }) => (
-                <div key={label} className="col-6 col-md-4">
-                    <div className="card border-0 shadow-sm rounded-4 p-3 h-100">
-                        <div className="d-flex align-items-center gap-3">
-                            <div
-                                className={`badge-soft-${variant} rounded-3 d-flex align-items-center justify-content-center flex-shrink-0`}
-                                style={{ width: 44, height: 44 }}
-                            >
-                                <i className={`bi ${icon} fs-5 text-${variant === 'neutral' ? 'secondary' : variant}`} aria-hidden="true" />
-                            </div>
-                            <div className="min-w-0">
-                                <div className="text-muted label-sm">{label}</div>
-                                <div className="fw-bold fs-5 text-dark lh-1 mt-1">
-                                    {value}
-                                    {sub && (
-                                        <span className="fs-6 fw-normal text-secondary ms-1">
-                                            ({sub})
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+        <section className="syllabus-kpi-grid" aria-label="Syllabus topic summary">
+            {cards.map(({ label, value, helper, icon, tileClass }) => (
+                <div key={label} className="syllabus-kpi-card">
+                    <div className="min-w-0">
+                        <div className="syllabus-kpi-card__label">{label}</div>
+                        <div className="syllabus-kpi-card__value">{value}</div>
+                        <div className="syllabus-kpi-card__helper text-truncate">{helper}</div>
+                    </div>
+                    <div className={`syllabus-kpi-card__icon ${tileClass}`} aria-hidden="true">
+                        <i className={`bi ${icon}`} />
                     </div>
                 </div>
             ))}
-        </div>
+        </section>
     );
 }

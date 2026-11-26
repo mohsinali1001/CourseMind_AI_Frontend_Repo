@@ -1,96 +1,586 @@
-// Study Plan & Autonomous Agents Styles (Stage 8)
+// Study Plan, AI Advisor & Activity Timeline Styles (Stage 8 + Stage F12)
 
 .study-plan-workspace {
     animation: fadeIn 0.25s ease-in-out;
+    min-width: 0;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Workspace Header & Segmented View Tabs
+// ─────────────────────────────────────────────────────────────────────────────
 
 .study-plan-workspace-header {
-    border: 1px solid var(--cm-border, #e2e8f0) !important;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+
+    &__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: #EFF6FF;
+        color: #0077FE;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
 }
 
-.study-plan-empty-card {
-    border: 1px solid var(--cm-border, #e2e8f0);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+.study-header-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
 
-    .rounded-3 {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    &--primary {
+        background: #EFF6FF;
+        color: #0058BE;
+        border: 1px solid #BFDBFE;
+    }
 
-        &:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+    &--neutral {
+        background: #F7F8FC;
+        color: #475569;
+        border: 1px solid #E8EAF2;
+    }
+
+    &--warning {
+        background: #FFFBEB;
+        color: #B45309;
+        border: 1px solid #FDE68A;
+    }
+
+    &--danger {
+        background: #FEF2F2;
+        color: #B91C1C;
+        border: 1px solid #FECACA;
+    }
+
+    &--success {
+        background: #ECFDF5;
+        color: #047857;
+        border: 1px solid #A7F3D0;
+    }
+}
+
+.study-header-btn {
+    height: 38px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &--primary {
+        padding: 0 16px;
+        border: 1px solid #0077FE;
+        background: #0077FE;
+        color: #FFFFFF;
+
+        &:hover:not(:disabled) {
+            background: #0066DC;
+            border-color: #0066DC;
+            color: #FFFFFF;
+        }
+
+        &:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+    }
+
+    &--secondary {
+        padding: 0 14px;
+        border: 1px solid #E8EAF2;
+        background: #FFFFFF;
+        color: #11152D;
+
+        &:hover:not(:disabled) {
+            background: #F4F6FB;
+            color: #11152D;
+        }
+
+        &:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
     }
 }
 
-.next-best-action-card {
-    background: #ffffff;
-    border: 1px solid rgba(99, 102, 241, 0.2) !important;
-    box-shadow: 0 4px 18px rgba(99, 102, 241, 0.06) !important;
-
-    &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: var(--cm-gradient, linear-gradient(135deg, #6366f1 0%, #a855f7 100%));
-    }
+.study-segmented-tabs {
+    background: #F4F6FB;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid #E8EAF2;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 100%;
 }
 
-.study-plan-timeline {
-    .form-check-input {
-        cursor: pointer;
-        border-color: #cbd5e1;
-        transition: all 0.2s ease;
+.study-segmented-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #626A80;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
 
-        &:checked {
-            background-color: var(--bs-primary);
-            border-color: var(--bs-primary);
+    &:hover {
+        color: #11152D;
+    }
+
+    &.is-active {
+        background: #FFFFFF;
+        color: #0077FE;
+        border-color: #E2E8F0;
+        box-shadow: 0 1px 2px rgba(17, 21, 45, 0.04);
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        background: #EFF6FF;
+        color: #0058BE;
+
+        &.is-danger {
+            background: #FEF2F2;
+            color: #B91C1C;
         }
-    }
-
-    .hover-border-primary:hover {
-        border-color: rgba(99, 102, 241, 0.4) !important;
-    }
-}
-
-.learning-path-stepper {
-    .border-start-dashed {
-        border-left: 2px dashed rgba(99, 102, 241, 0.3);
-        margin-left: -16px;
-        padding-left: 28px;
-    }
-
-    .learning-path-marker {
-        z-index: 2;
-        transition: all 0.2s ease;
-    }
-}
-
-.topic-subtree-list {
-    .hover-shadow-xs:hover {
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        border-color: rgba(99, 102, 241, 0.3) !important;
     }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Phase 12A: Feasibility Banner, Task Type Badges & Inline Item Actions
+// Schedule Summary Card & 4-Column Metric Grid
+// ─────────────────────────────────────────────────────────────────────────────
+
+.study-schedule-summary-card {
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+}
+
+.study-schedule-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+
+    @media (max-width: 991.98px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 575.98px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.study-schedule-metric {
+    min-width: 0;
+
+    &__label {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #626A80;
+        margin-bottom: 4px;
+    }
+
+    &__value {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-size: 1.375rem;
+        font-weight: 700;
+        color: #11152D;
+        line-height: 1.2;
+    }
+
+    &__unit {
+        font-size: 0.78125rem;
+        font-weight: 500;
+        color: #626A80;
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Study Schedule Day Cards & Task Rows (Phase 12A)
 // ─────────────────────────────────────────────────────────────────────────────
 
 .study-day-card {
-    border-radius: 12px !important;
-    border-color: #E8EAF2 !important;
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+
+    &.is-today {
+        border-color: #BFDBFE;
+    }
+
+    &.is-overdue {
+        border-color: #FECACA;
+    }
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid #E8EAF2;
+    }
+
+    &__icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: #F7F8FC;
+        color: #626A80;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+
+        &.is-today {
+            background: #EFF6FF;
+            color: #0077FE;
+        }
+
+        &.is-overdue {
+            background: #FEF2F2;
+            color: #DC2626;
+        }
+    }
+}
+
+.study-day-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+
+    &.is-today {
+        background: #EFF6FF;
+        color: #0058BE;
+    }
+
+    &.is-overdue {
+        background: #FEF2F2;
+        color: #B91C1C;
+    }
+}
+
+.study-plan-item {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #E8EAF2;
+    background: #FFFFFF;
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+
+    &:first-child {
+        margin-top: 0;
+    }
+
+    &.is-muted {
+        background: #FAFBFD;
+        opacity: 0.85;
+    }
+
+    &__left {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+        flex: 1 1 260px;
+    }
+
+    &__checkbox {
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    &__pills {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+    }
+
+    &__title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: #11152D;
+        overflow-wrap: anywhere;
+
+        &.is-muted {
+            text-decoration: line-through;
+            color: #626A80;
+        }
+    }
+
+    &__reason {
+        font-size: 0.78125rem;
+        color: #626A80;
+        margin-top: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+}
+
+.study-task-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+
+    &--review {
+        background-color: #EEF2FF;
+        color: #3730A3;
+        border: 1px solid #C7D2FE;
+    }
+
+    &--solve {
+        background-color: #F3E8FF;
+        color: #6B21A8;
+        border: 1px solid #E9D5FF;
+    }
+
+    &--revisit {
+        background-color: #FCE7F3;
+        color: #9D174D;
+        border: 1px solid #FBCFE8;
+    }
+}
+
+.study-duration-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: #F7F8FC;
+    color: #626A80;
+    border: 1px solid #E8EAF2;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.study-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+
+    &.is-done {
+        background: #ECFDF5;
+        color: #047857;
+        border: 1px solid #A7F3D0;
+    }
+
+    &.is-skipped {
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #CBD5E1;
+    }
+
+    &.is-rescheduled {
+        background: #EFF6FF;
+        color: #0058BE;
+        border: 1px solid #BFDBFE;
+    }
+}
+
+.study-utility-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #F7F8FC;
+    color: #626A80;
+    border: 1px solid #E8EAF2;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.study-item-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.study-practise-btn {
+    border: 1px solid #D8E2FF;
+    background: #EFF6FF;
+    color: #0077FE;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+        background: #DBEAFE;
+        color: #0058BE;
+    }
+}
+
+.study-item-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &--primary {
+        background: #0077FE;
+        color: #FFFFFF;
+        border: 1px solid #0077FE;
+
+        &:hover:not(:disabled) {
+            background: #0066DC;
+        }
+    }
+
+    &--done {
+        background-color: #ECFDF5;
+        color: #047857;
+        border: 1px solid #A7F3D0;
+
+        &:hover:not(:disabled) {
+            background-color: #D1FAE5;
+            border-color: #6EE7B7;
+            color: #065F46;
+        }
+    }
+
+    &--neutral {
+        background-color: #FFFFFF;
+        color: #626A80;
+        border: 1px solid #E8EAF2;
+
+        &:hover:not(:disabled) {
+            background-color: #F7F8FC;
+            color: #11152D;
+            border-color: #CBD5E1;
+        }
+    }
+
+    &--reschedule {
+        background-color: #EEF2FF;
+        color: #4338CA;
+        border: 1px solid #C7D2FE;
+
+        &:hover:not(:disabled) {
+            background-color: #E0E7FF;
+            border-color: #A5B4FC;
+            color: #3730A3;
+        }
+    }
+
+    &--undo {
+        background-color: #FFFFFF;
+        color: #475569;
+        border: 1px solid #CBD5E1;
+
+        &:hover:not(:disabled) {
+            background-color: #F8FAFC;
+            color: #11152D;
+        }
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+.study-reschedule-picker {
+    width: 100%;
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px solid #F1F4F9;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    &__input {
+        width: auto;
+        min-width: 132px;
+        max-width: 100%;
+        height: 32px;
+        border-radius: 8px;
+        border-color: #CBD5E1;
+        font-size: 0.78125rem;
+        padding: 0 8px;
+    }
 }
 
 .study-feasibility-banner {
     background-color: #FFFBEB;
     border: 1px solid #FDE68A;
     border-radius: 12px;
-    padding: 1rem 1.25rem;
+    padding: 16px 18px;
     color: #92400E;
 
     &__icon {
@@ -141,97 +631,134 @@
     }
 }
 
-.study-task-badge {
-    &--review {
-        background-color: #EEF2FF;
-        color: #3730A3;
-        border: 1px solid #C7D2FE;
-    }
+// ─────────────────────────────────────────────────────────────────────────────
+// AI Advisor Cards
+// ─────────────────────────────────────────────────────────────────────────────
 
-    &--solve {
-        background-color: #F3E8FF;
-        color: #6B21A8;
-        border: 1px solid #E9D5FF;
-    }
-
-    &--revisit {
-        background-color: #FCE7F3;
-        color: #9D174D;
-        border: 1px solid #FBCFE8;
-    }
-}
-
-.study-duration-pill {
-    background-color: #F7F8FC;
-    color: #626A80;
+.next-best-action-card {
+    background: #FFFFFF;
     border: 1px solid #E8EAF2;
-    font-weight: 600;
-}
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
 
-.study-item-action-btn {
-    border-radius: 8px !important;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.3rem 0.65rem;
-    white-space: nowrap;
-
-    &--done {
-        background-color: #ECFDF5;
-        color: #047857;
-        border: 1px solid #A7F3D0;
-
-        &:hover:not(:disabled) {
-            background-color: #D1FAE5;
-            border-color: #6EE7B7;
-            color: #065F46;
-        }
+    &__left {
+        flex: 1 1 300px;
+        min-width: 0;
     }
 
-    &--neutral {
-        background-color: #FFFFFF;
+    &__title {
+        font-size: 1.375rem;
+        font-weight: 700;
+        color: #11152D;
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__reason {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8125rem;
         color: #626A80;
+    }
+
+    &__actions {
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__score {
+        min-width: 176px;
+        padding: 16px;
+        border-radius: 10px;
+        background: #F8FAFC;
         border: 1px solid #E8EAF2;
+        text-align: center;
+        flex-shrink: 0;
 
-        &:hover:not(:disabled) {
-            background-color: #F7F8FC;
-            color: #11152D;
-            border-color: #CBD5E1;
+        @media (max-width: 575.98px) {
+            width: 100%;
         }
     }
 
-    &--reschedule {
-        background-color: #EEF2FF;
-        color: #4338CA;
-        border: 1px solid #C7D2FE;
-
-        &:hover:not(:disabled) {
-            background-color: #E0E7FF;
-            border-color: #A5B4FC;
-            color: #3730A3;
-        }
+    &__score-label {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #626A80;
+        display: block;
+        margin-bottom: 4px;
     }
 
-    &--undo {
-        background-color: #FFFFFF;
-        color: #475569;
-        border: 1px solid #CBD5E1;
+    &__score-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0077FE;
+        display: block;
+        line-height: 1.1;
+        margin-bottom: 4px;
+    }
 
-        &:hover:not(:disabled) {
-            background-color: #F8FAFC;
-            color: #11152D;
-        }
+    &__score-caption {
+        font-size: 0.72rem;
+        color: #626A80;
+        display: block;
     }
 }
 
-.study-reschedule-picker {
-    &__input {
-        width: auto;
-        min-width: 132px;
-        max-width: 100%;
-        border-radius: 8px;
-        border-color: #CBD5E1;
-        font-size: 0.75rem;
-        padding: 0.25rem 0.5rem;
+.study-advisor-card {
+    background: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+}
+
+.study-advisor-subcard {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #FAFBFD;
+    border: 1px solid #E8EAF2;
+}
+
+.study-advisor-alert {
+    padding: 14px 16px;
+    border-radius: 10px;
+
+    &.is-high {
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+    }
+
+    &.is-medium {
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+    }
+}
+
+.study-revision-row {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #E8EAF2;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    @media (min-width: 768px) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
     }
 }
 
@@ -239,7 +766,15 @@
 // Phase 12B: Merged Activity Timeline View
 // ─────────────────────────────────────────────────────────────────────────────
 
-.study-activity-header-card,
+.study-activity-header-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 4px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+}
+
 .study-activity-card {
     background-color: #FFFFFF;
     border: 1px solid #E8EAF2;
@@ -249,13 +784,17 @@
 }
 
 .study-activity-filter-pill {
-    border-radius: 999px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
     background-color: #F7F8FC;
     color: #626A80;
     border: 1px solid #E8EAF2;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    padding: 0.32rem 0.75rem;
+    cursor: pointer;
 
     &:hover {
         background-color: #EEF2FF;

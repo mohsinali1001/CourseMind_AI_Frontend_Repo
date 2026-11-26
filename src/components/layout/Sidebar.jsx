@@ -151,6 +151,7 @@ export default function Sidebar({
                     <li key={item.id}>
                         <NavLink
                             to={item.path}
+                            end={item.path === ROUTES.COURSES}
                             onClick={() => onNavigate?.()}
                             className={`app-sidebar__link ${isActive ? 'app-sidebar__link--active' : ''}`}
                             title={collapsedDesktop ? item.label : undefined}
@@ -292,32 +293,34 @@ export default function Sidebar({
             {/* 3. Pinned Bottom User Profile Footer */}
             <div className="app-sidebar__footer">
                 <div
-                    className={`d-flex align-items-center gap-2 ${
+                    className={`d-flex align-items-center ${
                         collapsedDesktop ? 'justify-content-center' : 'justify-content-between'
                     }`}
+                    style={{ gap: 10 }}
                 >
-                    <div className="d-flex align-items-center gap-2.5 overflow-hidden min-w-0">
-                        {hasAvatar ? (
-                            <img
-                                src={user.avatar_url}
-                                alt={user.full_name || 'User'}
-                                className="rounded-circle shadow-2xs object-fit-cover flex-shrink-0"
-                                style={{ width: 36, height: 36 }}
-                                onError={() => setFailedAvatarUrl(user?.avatar_url)}
-                            />
-                        ) : (
-                            <div
-                                className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle shadow-2xs"
-                                style={{
-                                    width: 36,
-                                    height: 36,
-                                    background: 'linear-gradient(135deg, #0077fe, #6366f1)',
-                                }}
-                                title={user?.full_name || 'User'}
-                            >
-                                {getInitials(user?.full_name)}
-                            </div>
-                        )}
+                    <div
+                        className="d-flex align-items-center min-w-0"
+                        style={{ gap: 10, flex: collapsedDesktop ? '0 0 auto' : '1 1 0%' }}
+                    >
+                        <div className="sidebar-user-avatar">
+                            {hasAvatar ? (
+                                <img
+                                    src={user.avatar_url}
+                                    alt={user.full_name || 'User'}
+                                    onError={() => setFailedAvatarUrl(user?.avatar_url)}
+                                />
+                            ) : (
+                                <div
+                                    className="avatar-circle w-100 h-100 d-flex align-items-center justify-content-center fw-bold text-white text-xs"
+                                    style={{
+                                        background: 'linear-gradient(135deg, #0077fe, #6366f1)',
+                                    }}
+                                    title={user?.full_name || 'User'}
+                                >
+                                    {getInitials(user?.full_name)}
+                                </div>
+                            )}
+                        </div>
 
                         {!collapsedDesktop && (
                             <div className="min-w-0 flex-grow-1">

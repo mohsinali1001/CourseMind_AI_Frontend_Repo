@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Button from '@/components/ui/Button';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import { useDeleteAccount } from '../hooks/useDeleteAccount';
 
@@ -38,26 +37,25 @@ export default function DeleteAccountSection({ onDeleted }) {
     };
 
     return (
-        <div className="danger-zone-section pt-3 border-top border-light-subtle">
-            <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-3 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25">
-                <div>
-                    <h4 className="h6 fw-bold text-danger mb-1 d-flex align-items-center gap-1.5">
-                        <i className="bi bi-exclamation-octagon-fill" aria-hidden="true" />
+        <div className="danger-zone-section">
+            <div className="danger-zone-card">
+                <div className="danger-zone-card__info">
+                    <h4 className="danger-zone-card__title">
+                        <i className="bi bi-exclamation-octagon-fill flex-shrink-0" aria-hidden="true" />
                         <span>Delete Account</span>
                     </h4>
-                    <p className="text-secondary text-xs mb-0" style={{ maxWidth: 360 }}>
-                        Permanently remove your account, profile, course files, and all learning history. This action cannot be reversed.
+                    <p className="danger-zone-card__desc">
+                        Permanently remove your account, profile, course files, and all learning history. This action cannot be undone.
                     </p>
                 </div>
-                <Button
+                <button
                     type="button"
-                    variant="white"
-                    size="sm"
-                    className="border-danger text-danger hover-bg-danger hover-text-white text-xs px-3 py-1.5 fw-semibold flex-shrink-0"
+                    className="danger-zone-card__btn"
                     onClick={handleOpen}
                 >
-                    Delete account...
-                </Button>
+                    <i className="bi bi-trash3" aria-hidden="true" />
+                    <span>Delete Account...</span>
+                </button>
             </div>
 
             <ConfirmDialog

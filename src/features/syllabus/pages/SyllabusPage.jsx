@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import EmptyState from '@/components/shared/EmptyState';
 import ErrorState from '@/components/shared/ErrorState';
-import Button from '@/components/ui/Button';
 import SyllabusStats from '../components/SyllabusStats';
 import SyllabusSkeleton from '../components/SyllabusSkeleton';
 import TopicTree from '../components/TopicTree';
@@ -192,65 +191,59 @@ export default function SyllabusPage() {
     // ── Success state ─────────────────────────────────────────────────────────
     return (
         <>
-            {/* Page header */}
-            <div className="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
-                <div>
-                    <h1 className="h4 fw-bold text-dark mb-1">Curriculum Knowledge &amp; Extraction Review</h1>
-                    <p className="text-secondary text-sm mb-0">
+            {/* Two-Zone Editorial Header */}
+            <header className="syllabus-header">
+                <div className="syllabus-header__left">
+                    <h1 className="syllabus-header__title">
+                        Curriculum Knowledge &amp; Extraction Review
+                    </h1>
+                    <p className="syllabus-header__subtitle">
                         Manage course topics, review AI-extracted curriculum nodes, and configure prerequisites.
                     </p>
-                </div>
-
-                <div className="d-flex align-items-center gap-2.5 flex-wrap">
-                    {/* Top status pills matching Stitch design */}
-                    <div className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-light border text-xs font-medium text-secondary">
-                        <span className="rounded-circle d-inline-block bg-success" style={{ width: 8, height: 8 }} />
-                        <span>{reviewedTopicsCount}/{topics.length} Topics Verified</span>
-                    </div>
-
-                    {pastPaperStats && pastPaperStats.total > 0 && (
-                        <div className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-light border text-xs font-medium text-secondary">
-                            <span className="rounded-circle d-inline-block" style={{ width: 8, height: 8, backgroundColor: '#7c3aed' }} />
-                            <span>{pastPaperStats.reviewed}/{pastPaperStats.total} Questions Verified</span>
-                        </div>
-                    )}
-
-                    <div className="d-flex gap-2 ms-sm-2">
-                        <Button
-                            variant="white"
-                            size="sm"
-                            className="px-3 py-2"
-                            onClick={() => openCreateModal(effectiveSelectedId)}
-                            title={effectiveSelectedId ? 'Add a child topic under the selected topic' : 'Add a top-level topic'}
-                        >
-                            <i className="bi bi-plus-lg me-1" aria-hidden="true" />
-                            {effectiveSelectedId ? 'Add Child' : 'Add Topic'}
-                        </Button>
-                        <Button
-                            variant="gradient"
-                            size="sm"
-                            className="px-3 py-2"
-                            onClick={() => openCreateModal(null)}
-                        >
-                            <i className="bi bi-plus-lg me-1" aria-hidden="true" />
-                            Add Top-Level Topic
-                        </Button>
+                    <div className="syllabus-header__pills">
+                        <span className="syllabus-summary-pill">
+                            <span className="syllabus-summary-pill__dot syllabus-summary-pill__dot--success" aria-hidden="true" />
+                            <span>{reviewedTopicsCount}/{topics.length} Topics Verified</span>
+                        </span>
+                        {pastPaperStats && pastPaperStats.total > 0 && (
+                            <span className="syllabus-summary-pill">
+                                <span className="syllabus-summary-pill__dot syllabus-summary-pill__dot--purple" aria-hidden="true" />
+                                <span>{pastPaperStats.reviewed}/{pastPaperStats.total} Questions Verified</span>
+                            </span>
+                        )}
                     </div>
                 </div>
-            </div>
+
+                <div className="syllabus-header__actions">
+                    <button
+                        type="button"
+                        className="syllabus-btn syllabus-btn--secondary"
+                        onClick={() => openCreateModal(effectiveSelectedId)}
+                        title={effectiveSelectedId ? 'Add a child topic under the selected topic' : 'Add a top-level topic'}
+                    >
+                        <i className="bi bi-plus-lg" aria-hidden="true" />
+                        <span>{effectiveSelectedId ? 'Add Child' : 'Add Topic'}</span>
+                    </button>
+                    <button
+                        type="button"
+                        className="syllabus-btn syllabus-btn--primary"
+                        onClick={() => openCreateModal(null)}
+                    >
+                        <i className="bi bi-plus-lg" aria-hidden="true" />
+                        <span>Add Top-Level Topic</span>
+                    </button>
+                </div>
+            </header>
 
             {/* AI Review Banner */}
             {unreviewedAiCount > 0 && (
-                <div className="card border-0 shadow-2xs rounded-4 p-3 bg-white mb-4">
-                    <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
-                        <div className="d-flex align-items-center gap-3">
-                            <div
-                                className="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0"
-                                style={{ width: 42, height: 42 }}
-                            >
-                                <i className="bi bi-stars fs-5" aria-hidden="true" />
+                <div className="syllabus-review-banner">
+                    <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div className="d-flex align-items-start align-items-sm-center gap-3 min-w-0">
+                            <div className="syllabus-review-banner__icon flex-shrink-0" aria-hidden="true">
+                                <i className="bi bi-stars" />
                             </div>
-                            <div>
+                            <div className="min-w-0">
                                 <h6 className="fw-bold text-dark mb-0.5">
                                     {unreviewedAiCount} AI-extracted topic{unreviewedAiCount === 1 ? '' : 's'} need review
                                 </h6>
@@ -260,17 +253,17 @@ export default function SyllabusPage() {
                             </div>
                         </div>
 
-                        <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                        <div className="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
                             <button
                                 type="button"
-                                className={`btn btn-sm ${filterNeedsReview ? 'btn-primary' : 'btn-outline-secondary'} text-xs fw-semibold px-3 py-1.5 rounded-3`}
+                                className={`syllabus-filter-btn ${filterNeedsReview ? 'is-active' : ''}`}
                                 onClick={() => setFilterNeedsReview(true)}
                             >
                                 Needs Review ({unreviewedAiCount})
                             </button>
                             <button
                                 type="button"
-                                className={`btn btn-sm ${!filterNeedsReview ? 'btn-primary' : 'btn-outline-secondary'} text-xs fw-semibold px-3 py-1.5 rounded-3`}
+                                className={`syllabus-filter-btn ${!filterNeedsReview ? 'is-active' : ''}`}
                                 onClick={() => setFilterNeedsReview(false)}
                             >
                                 All Topics ({topics.length})

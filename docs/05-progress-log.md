@@ -1265,3 +1265,74 @@ What was not finished and why:
   - Interactive browser testing was not run in this environment because Playwright is not installed and Chrome DevTools MCP is unavailable (`ENOENT: DevToolsActivePort`).
 Lint and build result:
   Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 6.30s.
+
+## Syllabus Page, Topic Tree & Topic Details Panel UI Enhancement   date: 2026-11-26
+Status: done
+Files changed:
+  src/features/syllabus/pages/SyllabusPage.jsx - Rebalanced two-zone editorial header with verification summary pills below the subtitle, secondary `+ Add Child` button, primary `#0077FE` `+ Add Top-Level Topic` button, and `12px`-radius AI review banner with `8px`-radius filter buttons.
+  src/features/syllabus/components/SyllabusStats.jsx - Harmonized 3-column KPI stat cards (`12px` radius, eyebrow label, `1.75rem` metric, helper subtext, `40px × 40px` `10px`-radius icon tile).
+  src/features/syllabus/components/TopicTree.jsx - Updated left panel to `12px` radius with `Curriculum Hierarchy` title, count badge, compact `Expand All`/`Collapse All` ghost buttons, and `38px` search input.
+  src/features/syllabus/components/TopicTreeNode.jsx - Added comfortable `10px 12px` padding, `8px` spacing between caret, icon, title, page chip, and badges, and `4px` gap between reorder buttons.
+  src/features/syllabus/components/TopicDetailsPanel.jsx - Removed clipping height constraints, added explicit `8px` gap between Edit and Delete buttons, `10px`-radius `Synthesized Scope`, `Identified Prerequisites`, and `Unit Placement` (fixing `"1 direct child"` grammar), 3-column `Metadata & Origin` strip, unclipped `Learning Paths & Subtree` action grid, and clear confirmation footer bar.
+  src/features/syllabus/components/TopicPrerequisites.jsx - Added `flex-wrap` and `8px` gaps to inline prerequisite selector for `360px` mobile responsiveness.
+  src/styles/_syllabus.scss - Added harmonized `12px`/`10px`/`8px` Syllabus UI classes and `< 992px` / `< 576px` responsive rules.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 8.29s (`dist/assets/SyllabusPage-RYP-IL68.js` emitted).
+What was not finished and why:
+  - Interactive browser testing was not run in this environment because Playwright is not installed and Chrome DevTools MCP is unavailable (`ENOENT: DevToolsActivePort`).
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 8.29s.
+
+## Study Plan, AI Advisor & Activity Timeline UI Consistency and Spacing Polish   date: 2026-11-26
+Status: done
+Files changed:
+  src/features/study-plan/components/StudyPlanWorkspaceHeader.jsx - Replaced oversized `24px` rounding and top gradient bar with a `12px`-radius header card, `#0077FE` primary button (`38px`), `gap: 6px` header pills, and `#F4F6FB` segmented pill track for `Study Schedule`, `AI Advisor`, and `Activity`.
+  src/features/study-plan/components/StudyPlanHeader.jsx - Updated schedule summary card with 4-column metric grid, explicit metric/unit spacing, and `6px`-tall `#0077FE` progress bar.
+  src/features/study-plan/components/StudyPlanTimeline.jsx - Harmonized KPI progress card (`12px` radius, 4-column metric grid, `6px` progress bar), day group cards (`12px` radius, `18px 20px` padding), task rows (`10px` radius, `18px` checkbox, `15px` title, `gap: 6px` helper line), and separated `Practise` button (`#EFF6FF` / `#0077FE`) from inline status actions.
+  src/features/study-plan/components/PlanItemActions.jsx - Standardized `32px`-tall `8px`-radius action buttons (`gap: 5px`) and full-width inline reschedule date picker bar.
+  src/features/study-plan/components/AgentNextBestAction.jsx - Replaced left gradient border and magenta CTA with a `12px`-radius card, `#0077FE` `Practise This Topic` + secondary `View in Insights` (`gap: 10px`), and `10px`-radius Utility Score panel.
+  src/features/study-plan/components/AgentAlertsList.jsx - Updated to `12px` outer card and calm soft-rose/amber `10px`-radius alert items.
+  src/features/study-plan/components/AgentRemindersList.jsx - Updated to `12px` outer card and calm neutral `10px`-radius reminder items.
+  src/features/study-plan/components/AgentRevisionOrder.jsx - Updated to `12px` outer card and `10px`-radius revision rows with `Practise` button.
+  src/features/study-plan/components/ActivityTimeline.jsx - Updated filter pills (`7px 14px`, `gap: 6px`) in `12px`-radius header/timeline cards.
+  src/styles/_studyPlan.scss - Harmonized `12px` card / `10px` sub-card / `8px` button geometry, `inline-flex` + `gap: 5px/6px` icon-to-text spacing, and `< 992px` / `< 576px` mobile responsiveness.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 8.71s (`dist/assets/StudyPlanPage-BZ9e1O6K.js` emitted).
+What was not finished and why:
+  - Interactive browser testing was not run in this environment because Playwright is not installed and Chrome DevTools MCP is unavailable (`ENOENT: DevToolsActivePort`).
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 8.71s.
+
+## Study Plan Item Action Buttons Spacing Fix   date: 2026-11-26
+Status: done
+Files changed:
+  src/features/study-plan/components/PlanItemActions.jsx - Replaced Bootstrap `gap-1.5` class with `.study-item-actions` (`gap: 8px`) and standardized `.study-item-action-btn` on `Done`, `Skip`, `Reschedule`, and `Undo`.
+  src/features/study-plan/components/StudyPlanTimeline.jsx - Applied `.study-item-actions` and `.study-item-action-btn` to the item action row and `Practise` link.
+  src/styles/_studyPlan.scss - Added `.study-item-actions` (`display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;`) and updated `.study-item-action-btn` (`height: 34px; padding: 0 12px; border-radius: 8px; gap: 6px; font-size: 0.8125rem;`).
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 10.13s.
+
+## Sidebar Avatar Overflow, Active/Focus States & Scrollbar Density Fix   date: 2026-11-26
+Status: done
+Files changed:
+  src/components/layout/Sidebar.jsx - Added `end={item.path === ROUTES.COURSES}` on `NavLink` to prevent dual active highlighting on nested course routes, and wrapped the footer avatar in `.sidebar-user-avatar` with `gap: 10px` flex alignment.
+  src/components/layout/Navbar.jsx - Wrapped the top-right user trigger avatar in `.sidebar-user-avatar` for consistent `36px × 36px` clipping.
+  src/styles/_layout.scss - Added `.sidebar-user-avatar` (`36px × 36px`, `overflow: hidden`, `object-fit: cover`), suppressed mouse-click `:focus` outline on `.app-sidebar__link` while keeping `:focus-visible`, tightened desktop vertical link density (`padding: 6.5px 12px`), and styled the `4px` `#CBD5E1` scrollbar on `.app-sidebar__nav`.
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 12.37s.
+
+## Account Profile & Settings Modal UI Enhancement & Field Cleanup   date: 2026-11-26
+Status: done
+Files changed:
+  src/features/auth/components/UserProfileModal.jsx - Removed `Preferred Language`, `Member Since`, and `User Role` sections/metadata; restricted dirty-field diff and `PATCH /auth/me` payload to `full_name`, `avatar_url`, `program`, and `semester`; upgraded top identity summary card (`12px` radius, `52px × 52px` avatar with initials fallback), 2-column `Profile Details` & `Academic Information` grids (`40px` inputs with `36px` icon padding), and `#0077FE` `Save Changes` footer button.
+  src/features/auth/components/DeleteAccountSection.jsx - Updated Danger Zone card (`12px` radius, `#FEF2F2` / `#FECACA`), added explicit `8px` gap between warning icon and `Delete Account`, and styled `Delete Account...` button (`36px`, `8px` radius, `gap: 6px`).
+  src/features/auth/schemas.js - Removed `preferred_language` from `updateProfileSchema` to match the updated form fields.
+  src/styles/_auth.scss - Added `.profile-identity-card`, `.profile-modal-*`, `.profile-input*`, and `.danger-zone-card` styles.
+What works (tested how):
+  - Verified `"Preferred Language"`, `"Member Since"`, `"User Role"`, and `preferred_language` no longer appear in `UserProfileModal.jsx`.
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 9.49s.
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 9.49s.

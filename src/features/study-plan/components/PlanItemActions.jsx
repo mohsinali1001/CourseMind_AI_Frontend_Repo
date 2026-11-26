@@ -59,10 +59,10 @@ export function PlanItemActions({
 
     if (isCompletedOrSkipped) {
         return (
-            <div className="d-flex align-items-center gap-1.5 flex-wrap">
+            <div className="study-item-actions">
                 <button
                     type="button"
-                    className="btn btn-sm study-item-action-btn study-item-action-btn--undo d-inline-flex align-items-center gap-1.5"
+                    className="study-item-action-btn study-item-action-btn--undo"
                     disabled={isPending}
                     onClick={() =>
                         onUpdateItem?.(item.id, { status: PLAN_ITEM_STATUS.PENDING })
@@ -78,7 +78,7 @@ export function PlanItemActions({
 
     if (isRescheduling) {
         return (
-            <div className="study-reschedule-picker d-flex flex-wrap align-items-center gap-1.5">
+            <div className="study-reschedule-picker">
                 <input
                     type="date"
                     className="form-control form-control-sm study-reschedule-picker__input"
@@ -91,7 +91,7 @@ export function PlanItemActions({
                 />
                 <button
                     type="button"
-                    className="btn btn-sm btn-primary study-item-action-btn d-inline-flex align-items-center gap-1.5"
+                    className="study-item-action-btn study-item-action-btn--primary"
                     disabled={isPending || !selectedDate}
                     onClick={handleSaveDate}
                 >
@@ -100,7 +100,7 @@ export function PlanItemActions({
                 </button>
                 <button
                     type="button"
-                    className="btn btn-sm study-item-action-btn study-item-action-btn--neutral d-inline-flex align-items-center gap-1.5"
+                    className="study-item-action-btn study-item-action-btn--neutral"
                     disabled={isPending}
                     onClick={() => setIsRescheduling(false)}
                 >
@@ -111,10 +111,10 @@ export function PlanItemActions({
     }
 
     return (
-        <div className="d-flex align-items-center gap-1.5 flex-wrap">
+        <div className="study-item-actions">
             <button
                 type="button"
-                className="btn btn-sm study-item-action-btn study-item-action-btn--done d-inline-flex align-items-center gap-1.5"
+                className="study-item-action-btn study-item-action-btn--done"
                 disabled={isPending}
                 onClick={() =>
                     onUpdateItem?.(item.id, { status: PLAN_ITEM_STATUS.DONE })
@@ -126,7 +126,7 @@ export function PlanItemActions({
             </button>
             <button
                 type="button"
-                className="btn btn-sm study-item-action-btn study-item-action-btn--neutral d-inline-flex align-items-center gap-1.5"
+                className="study-item-action-btn study-item-action-btn--neutral"
                 disabled={isPending}
                 onClick={() =>
                     onUpdateItem?.(item.id, { status: PLAN_ITEM_STATUS.SKIPPED })
@@ -138,7 +138,7 @@ export function PlanItemActions({
             </button>
             <button
                 type="button"
-                className="btn btn-sm study-item-action-btn study-item-action-btn--reschedule d-inline-flex align-items-center gap-1.5"
+                className="study-item-action-btn study-item-action-btn--reschedule"
                 disabled={isPending}
                 onClick={handleOpenReschedule}
                 aria-label={`Reschedule ${topicTitle}`}

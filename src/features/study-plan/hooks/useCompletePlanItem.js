@@ -30,6 +30,9 @@ export function useCompletePlanItem(courseId, options = {}) {
             queryClient.invalidateQueries({
                 queryKey: studyPlanKeys.current(courseId),
             });
+            queryClient.invalidateQueries({
+                queryKey: studyPlanKeys.activity(courseId),
+            });
             toast.success('Topic marked complete in your study schedule!');
             options.onSuccess?.(data, variables);
         },

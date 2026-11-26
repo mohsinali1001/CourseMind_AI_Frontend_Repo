@@ -6,6 +6,7 @@ export const studyPlanKeys = {
     course: (courseId) => ['study-plan', courseId],
     current: (courseId) => ['study-plan', courseId, 'current'],
     advisor: (courseId) => ['study-plan', courseId, 'advisor'],
+    activity: (courseId, limit = 30) => [...studyPlanKeys.all, 'activity', courseId, limit],
 };
 
 export default studyPlanKeys;

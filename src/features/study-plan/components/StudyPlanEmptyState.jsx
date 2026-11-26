@@ -13,6 +13,7 @@ export default function StudyPlanEmptyState({
     topicCount = 0,
     hasTopics = true,
     onGenerate,
+    onEditCourse,
     isGenerating = false,
 }) {
     const daysUntil = getDaysUntil(examDate);
@@ -109,6 +110,14 @@ export default function StudyPlanEmptyState({
                             <span className="badge badge-soft-success rounded-pill text-2xs">
                                 {formattedExamDate}
                             </span>
+                        ) : onEditCourse ? (
+                            <button
+                                type="button"
+                                onClick={onEditCourse}
+                                className="btn btn-link p-0 text-primary text-2xs fw-bold text-decoration-none"
+                            >
+                                {hasExamDate ? 'Update Exam Date in Course Settings →' : 'Set Exam Date in Course Settings →'}
+                            </button>
                         ) : (
                             <Link
                                 to={coursePath(courseId, COURSE_TAB.OVERVIEW)}

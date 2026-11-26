@@ -63,6 +63,30 @@ export const studyPlanService = {
         );
         return unwrap(response);
     },
+
+    async updatePlanItem(courseId, itemId, payload) {
+        const body = { status: payload.status };
+        if (payload.status === 'rescheduled' && payload.planned_date) {
+            body.planned_date = payload.planned_date;
+        }
+        const response = await apiClient.patch(
+            `/courses/${courseId}/ai/agents/study-plan/items/${itemId}`,
+            body
+        );
+        return unwrap(response);
+    },
+
+    async getActivityHistory(courseId, { limit = 30 } = {}) {
+        const response = await apiClient.get(
+            `/courses/${courseId}/ai/activity-history`,
+            { params: { limit } }
+        );
+        const raw = unwrap(response);
+        if (Array.isArray(raw)) return raw;
+        if (Array.isArray(raw?.activities)) return raw.activities;
+        if (Array.isArray(raw?.items)) return raw.items;
+        return [];
+    },
 };
 
 export default studyPlanService;

@@ -20,6 +20,43 @@ export const REMINDER_REASON = Object.freeze({
 export const STUDY_VIEW_MODE = Object.freeze({
     ADVISOR: 'advisor',
     SCHEDULE: 'schedule',
+    ACTIVITY: 'activity',
+});
+
+export const ACTIVITY_TYPE = Object.freeze({
+    PRACTICE_SESSION: 'practice_session',
+    REVISION_TASK: 'revision_task',
+});
+
+export const PLAN_ITEM_STATUS = Object.freeze({
+    PENDING: 'pending',
+    DONE: 'done',
+    SKIPPED: 'skipped',
+    RESCHEDULED: 'rescheduled',
+});
+
+export const PLAN_TASK_TYPE = Object.freeze({
+    REVIEW: 'review',
+    SOLVE: 'solve',
+    REVISIT_MISTAKES: 'revisit_mistakes',
+});
+
+export const PLAN_TASK_TYPE_META = Object.freeze({
+    [PLAN_TASK_TYPE.REVIEW]: {
+        label: 'Review',
+        icon: 'bi-book',
+        badgeClass: 'study-task-badge--review',
+    },
+    [PLAN_TASK_TYPE.SOLVE]: {
+        label: 'Solve',
+        icon: 'bi-pencil-square',
+        badgeClass: 'study-task-badge--solve',
+    },
+    [PLAN_TASK_TYPE.REVISIT_MISTAKES]: {
+        label: 'Revisit mistakes',
+        icon: 'bi-arrow-counterclockwise',
+        badgeClass: 'study-task-badge--revisit',
+    },
 });
 
 // AI Goal-based study plan generation timeout (60s)

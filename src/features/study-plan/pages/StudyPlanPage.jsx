@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import ErrorState from '@/components/shared/ErrorState';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import { useCourseWorkspace } from '@/features/courses/hooks/useCourseWorkspace';
@@ -8,6 +8,8 @@ import { useAgentDashboard } from '../hooks/useAgentDashboard';
 import { useCurrentStudyPlan } from '../hooks/useCurrentStudyPlan';
 import { useGenerateStudyPlan } from '../hooks/useGenerateStudyPlan';
 import { useCompletePlanItem } from '../hooks/useCompletePlanItem';
+import { useUpdatePlanItem } from '../hooks/useUpdatePlanItem';
+import { useActivityHistory } from '../hooks/useActivityHistory';
 import { STUDY_VIEW_MODE } from '../constants';
 
 import StudyPlanWorkspaceHeader from '../components/StudyPlanWorkspaceHeader';
@@ -20,6 +22,8 @@ import AgentDashboardSkeleton from '../components/AgentDashboardSkeleton';
 import StudyPlanTimeline from '../components/StudyPlanTimeline';
 import StudyPlanEmptyState from '../components/StudyPlanEmptyState';
 import StudyPlanSkeleton from '../components/StudyPlanSkeleton';
+import FeasibilityBanner from '../components/FeasibilityBanner';
+import ActivityTimeline from '../components/ActivityTimeline';
 
 /**
  * StudyPlanPage (Stage 8)
@@ -29,9 +33,25 @@ import StudyPlanSkeleton from '../components/StudyPlanSkeleton';
  */
 export default function StudyPlanPage() {
     const { courseId } = useParams();
-    const { course } = useCourseWorkspace();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { course, openEdit } = useCourseWorkspace();
 
-    const [activeTab, setActiveTab] = useState(STUDY_VIEW_MODE.SCHEDULE);
+    const viewParam = searchParams.get('view');
+    const activeTab = Object.values(STUDY_VIEW_MODE).includes(viewParam)
+        ? viewParam
+        : STUDY_VIEW_MODE.SCHEDULE;
+
+    const setActiveTab = (nextView) => {
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                next.set('view', nextView);
+                return next;
+            },
+            { replace: true }
+        );
+    };
+
     const [showRegenerateConfirm, setShowRegenerateConfirm] = useState(false);
 
     // Queries
@@ -57,6 +77,17 @@ export default function StudyPlanPage() {
     } = useCurrentStudyPlan(courseId);
 
     const { topics = [] } = useTopics(courseId);
+
+    const {
+        data: activityHistory = [],
+        isLoading: isActivityLoading,
+        isFetching: isActivityFetching,
+        isError: isActivityError,
+        error: activityError,
+        refetch: refetchActivity,
+    } = useActivityHistory(courseId, {
+        enabled: activeTab === STUDY_VIEW_MODE.ACTIVITY,
+    });
 
     // Topic ID to title lookup
     const topicMap = useMemo(() => {
@@ -84,6 +115,7 @@ export default function StudyPlanPage() {
         },
     });
     const completeItemMutation = useCompletePlanItem(courseId);
+    const updateItemMutation = useUpdatePlanItem(courseId);
 
     // Data extraction
     const currentPlan =
@@ -207,6 +239,9 @@ export default function StudyPlanPage() {
     const handleRefreshAll = () => {
         refetchPlan();
         refetchAdvisor();
+        if (activeTab === STUDY_VIEW_MODE.ACTIVITY) {
+            refetchActivity();
+        }
     };
 
     return (
@@ -224,7 +259,7 @@ export default function StudyPlanPage() {
                 onOpenGenerate={handleTriggerGenerate}
                 isGenerating={generateMutation.isPending}
                 onRefresh={handleRefreshAll}
-                isFetching={isPlanFetching || isAdvisorFetching}
+                isFetching={isPlanFetching || isAdvisorFetching || isActivityFetching}
             />
 
             {/* TAB 1: Daily Study Schedule */}
@@ -245,16 +280,30 @@ export default function StudyPlanPage() {
                             topicCount={topics.length}
                             hasTopics={topics.length > 0}
                             onGenerate={handleTriggerGenerate}
+                            onEditCourse={openEdit}
                             isGenerating={generateMutation.isPending}
                         />
                     ) : (
                         <div>
+                            <FeasibilityBanner
+                                feasibility={
+                                    planData?.feasibility ??
+                                    currentPlan?.feasibility ??
+                                    generateMutation.data?.feasibility
+                                }
+                                onIncreaseHours={openEdit}
+                            />
                             <StudyPlanTimeline
                                 courseId={courseId}
                                 items={currentItems}
                                 topics={topics}
+                                examDate={course?.exam_date}
                                 onCompleteItem={handleCompleteItem}
+                                onUpdateItem={(itemId, payload) =>
+                                    updateItemMutation.mutate({ itemId, ...payload })
+                                }
                                 isCompleting={completeItemMutation.isPending}
+                                isUpdatingItem={updateItemMutation.isPending}
                                 daysToExam={daysToExam}
                             />
                         </div>
@@ -305,6 +354,20 @@ export default function StudyPlanPage() {
                         </div>
                     )}
                 </div>
+            )}
+
+            {/* TAB 3: Merged Activity Timeline */}
+            {activeTab === STUDY_VIEW_MODE.ACTIVITY && (
+                <ActivityTimeline
+                    activities={activityHistory}
+                    isLoading={isActivityLoading}
+                    isFetching={isActivityFetching}
+                    isError={isActivityError}
+                    error={activityError}
+                    onRetry={() => refetchActivity()}
+                    onRefresh={() => refetchActivity()}
+                    onGoToSchedule={() => setActiveTab(STUDY_VIEW_MODE.SCHEDULE)}
+                />
             )}
 
             {/* Regenerate Confirmation Dialog */}

@@ -523,7 +523,7 @@ topic-stats
 Built
 Activity
 activity-history
-F12
+Built (F12)
 Agents
 dashboard, prerequisites, subtree
 Built
@@ -535,7 +535,7 @@ generate, current, complete
 Built
 Study plan
 PATCH item (skip, reschedule, undo)
-F12
+Built (F12)
 Quiz Duel
 start, answer
 Built

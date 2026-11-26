@@ -153,6 +153,21 @@ export default function StudyPlanWorkspaceHeader({
                             </span>
                         )}
                     </button>
+
+                    <button
+                        type="button"
+                        className={`nav-link text-xs fw-semibold px-3.5 py-1.5 rounded-3 d-inline-flex align-items-center gap-2 border-0 ${
+                            activeTab === STUDY_VIEW_MODE.ACTIVITY
+                                ? 'active bg-white text-primary shadow-2xs'
+                                : 'text-secondary hover-text-dark bg-transparent'
+                        }`}
+                        onClick={() => onChangeTab(STUDY_VIEW_MODE.ACTIVITY)}
+                        role="tab"
+                        aria-selected={activeTab === STUDY_VIEW_MODE.ACTIVITY}
+                    >
+                        <i className="bi bi-clock-history" aria-hidden="true" />
+                        <span>Activity</span>
+                    </button>
                 </div>
 
                 {hasPlan && totalCount > 0 && (

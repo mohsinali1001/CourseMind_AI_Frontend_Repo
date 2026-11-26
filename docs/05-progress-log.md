@@ -1180,3 +1180,49 @@ Lint and build result:
 - **Component Array Guards (`AttemptHistoryList.jsx`, `IncorrectReviewList.jsx`)**: Guarded `items` with `Array.isArray(items) ? items : []` before `.map()`.
 - **React Router `HydrateFallback` (`router.jsx`)**: Added `HydrateFallback: () => null` on the root route in `createBrowserRouter` to eliminate the React Router initial hydration fallback warning while `#cm-boot-preloader` handles initial boot display.
 - **Verification**: `npm run lint` (0 errors) and `npm run build` (clean Vite production build) passed.
+
+## Stage F12 (Phase 12A): Study Plan Task Types, Durations, Feasibility Warning & Item Actions   date: 2026-11-26
+Status: done
+Files created:
+  src/features/study-plan/hooks/useUpdatePlanItem.js - Mutation hook for `PATCH /courses/:id/ai/agents/study-plan/items/:itemId` with `studyPlanKeys.course(courseId)` and `studyPlanKeys.activity(courseId)` invalidation, status-specific toast feedback, and `getAiErrorMessage` error handling.
+  src/features/study-plan/components/FeasibilityBanner.jsx - Warm amber warning banner rendered when `feasibility.is_feasible === false`, displaying unscheduled task count pill, backend warning message, and `"Increase Daily Study Hours"` CTA wired to `openEdit()`.
+  src/features/study-plan/components/PlanItemActions.jsx - Inline item action controls (`Done`, `Skip`, `Reschedule` with inline `min={today}`/`max={examDate}` date picker, and `Undo` for done/skipped items).
+Files changed:
+  src/features/study-plan/constants.js - Added `PLAN_ITEM_STATUS`, `PLAN_TASK_TYPE`, and `PLAN_TASK_TYPE_META` (`review`, `solve`, `revisit_mistakes`).
+  src/features/study-plan/services/studyPlan.service.js - Added `updatePlanItem(courseId, itemId, payload)` sending only `{ status }` plus `planned_date` (`YYYY-MM-DD`) when `status === 'rescheduled'`.
+  src/features/study-plan/hooks/studyPlanKeys.js - Added `activity(courseId)` query key.
+  src/features/study-plan/components/StudyPlanTimeline.jsx - Added chronological day sorting, per-day completion count and total duration pill (`formatMinutes`), task-type badges, per-item duration pills, status pills (`Done`, `Skipped`, `Rescheduled`), muted/strikethrough styling for done/skipped items, and `PlanItemActions`.
+  src/features/study-plan/components/StudyPlanEmptyState.jsx - Added `onEditCourse` CTA (`"Set Exam Date in Course Settings"` / `"Update Exam Date in Course Settings"`) when exam date is missing or in the past.
+  src/features/study-plan/pages/StudyPlanPage.jsx - Wired `openEdit`, `FeasibilityBanner`, and `useUpdatePlanItem` while preserving the `ConfirmDialog` regeneration guard.
+  src/styles/_studyPlan.scss - Added Phase 12A styles for `.study-day-card`, `.study-feasibility-banner`, `.study-task-badge`, `.study-duration-pill`, `.study-item-action-btn`, and `.study-reschedule-picker`.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (34 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 5.93s (`dist/assets/StudyPlanPage-BjnnjqiH.js` emitted).
+What was not finished and why:
+  - Phase 12B (Activity tab / history view) is deferred to the next sub-stage.
+  - Interactive browser testing was not run in this environment because Playwright is not installed and Chrome DevTools MCP is unavailable (`ENOENT: DevToolsActivePort`).
+Lint and build result:
+  Lint: 0 errors, 34 pre-existing warnings. Build: ✓ built in 5.93s.
+
+## Stage F12 (Phase 12B & Stage F12 Summary): Merged Activity Timeline View   date: 2026-11-26
+Status: done
+Files created:
+  src/features/study-plan/hooks/useActivityHistory.js - TanStack Query hook calling `studyPlanService.getActivityHistory(courseId, { limit })`.
+  src/features/study-plan/components/ActivityTimeline.jsx - Merged chronological timeline rendering practice sessions (`practice_session`) and completed study-plan tasks (`revision_task`) with client-side filter pills (`All Activity`, `Practice Sessions`, `Completed Tasks`), `formatPercent`, `formatMinutes`, and loading/error/empty/success states.
+Files changed:
+  src/features/study-plan/constants.js - Added `STUDY_VIEW_MODE.ACTIVITY` and `ACTIVITY_TYPE` (`practice_session`, `revision_task`).
+  src/features/study-plan/services/studyPlan.service.js - Added `getActivityHistory(courseId, { limit = 30 })` calling `GET /courses/:id/ai/activity-history?limit=` with defensive array normalization.
+  src/features/study-plan/hooks/studyPlanKeys.js - Updated `activity: (courseId, limit = 30) => [...studyPlanKeys.all, 'activity', courseId, limit]`.
+  src/features/study-plan/hooks/useCompletePlanItem.js - Added `studyPlanKeys.activity(courseId)` invalidation on completion.
+  src/features/study-plan/components/StudyPlanWorkspaceHeader.jsx - Added `Activity` view tab button (`STUDY_VIEW_MODE.ACTIVITY`).
+  src/features/study-plan/pages/StudyPlanPage.jsx - Synced active view tab with `?view=schedule|advisor|activity`, wired `useActivityHistory`, and rendered `ActivityTimeline`.
+  src/styles/_studyPlan.scss - Added `.study-activity-header-card`, `.study-activity-card`, `.study-activity-filter-pill`, `.study-activity-rail`, `.study-activity-item`, `.study-activity-node`, and `.study-activity-badge` styles.
+  docs/04-stage-map.md - Marked Stage F12 `[x]` complete.
+  docs/08-implementation-roadmap.md - Marked Stage F12 endpoints (`activity-history`, `PATCH item`) `Built (F12)`.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 8.69s (`dist/assets/StudyPlanPage-DohJFrXn.js` emitted).
+What was not finished and why:
+  - Interactive browser testing was not run in this environment because Playwright is not installed and Chrome DevTools MCP is unavailable (`ENOENT: DevToolsActivePort`).
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 8.69s.

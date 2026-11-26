@@ -76,3 +76,289 @@
         border-color: rgba(99, 102, 241, 0.3) !important;
     }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Phase 12A: Feasibility Banner, Task Type Badges & Inline Item Actions
+// ─────────────────────────────────────────────────────────────────────────────
+
+.study-day-card {
+    border-radius: 12px !important;
+    border-color: #E8EAF2 !important;
+}
+
+.study-feasibility-banner {
+    background-color: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    color: #92400E;
+
+    &__icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background-color: #FEF3C7;
+        color: #D97706;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+    }
+
+    &__title {
+        color: #78350F;
+        font-size: 0.9375rem;
+    }
+
+    &__message {
+        color: #92400E;
+        line-height: 1.45;
+    }
+
+    &__pill {
+        background-color: #FEF3C7;
+        color: #B45309;
+        border: 1px solid #FCD34D;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.25rem 0.55rem;
+    }
+
+    &__cta {
+        border-radius: 8px !important;
+        border-color: #F59E0B !important;
+        background-color: #FFFFFF !important;
+        color: #92400E !important;
+        font-weight: 600;
+        font-size: 0.78rem;
+        padding: 0.4rem 0.85rem;
+
+        &:hover {
+            background-color: #FEF3C7 !important;
+            border-color: #D97706 !important;
+            color: #78350F !important;
+        }
+    }
+}
+
+.study-task-badge {
+    &--review {
+        background-color: #EEF2FF;
+        color: #3730A3;
+        border: 1px solid #C7D2FE;
+    }
+
+    &--solve {
+        background-color: #F3E8FF;
+        color: #6B21A8;
+        border: 1px solid #E9D5FF;
+    }
+
+    &--revisit {
+        background-color: #FCE7F3;
+        color: #9D174D;
+        border: 1px solid #FBCFE8;
+    }
+}
+
+.study-duration-pill {
+    background-color: #F7F8FC;
+    color: #626A80;
+    border: 1px solid #E8EAF2;
+    font-weight: 600;
+}
+
+.study-item-action-btn {
+    border-radius: 8px !important;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    white-space: nowrap;
+
+    &--done {
+        background-color: #ECFDF5;
+        color: #047857;
+        border: 1px solid #A7F3D0;
+
+        &:hover:not(:disabled) {
+            background-color: #D1FAE5;
+            border-color: #6EE7B7;
+            color: #065F46;
+        }
+    }
+
+    &--neutral {
+        background-color: #FFFFFF;
+        color: #626A80;
+        border: 1px solid #E8EAF2;
+
+        &:hover:not(:disabled) {
+            background-color: #F7F8FC;
+            color: #11152D;
+            border-color: #CBD5E1;
+        }
+    }
+
+    &--reschedule {
+        background-color: #EEF2FF;
+        color: #4338CA;
+        border: 1px solid #C7D2FE;
+
+        &:hover:not(:disabled) {
+            background-color: #E0E7FF;
+            border-color: #A5B4FC;
+            color: #3730A3;
+        }
+    }
+
+    &--undo {
+        background-color: #FFFFFF;
+        color: #475569;
+        border: 1px solid #CBD5E1;
+
+        &:hover:not(:disabled) {
+            background-color: #F8FAFC;
+            color: #11152D;
+        }
+    }
+}
+
+.study-reschedule-picker {
+    &__input {
+        width: auto;
+        min-width: 132px;
+        max-width: 100%;
+        border-radius: 8px;
+        border-color: #CBD5E1;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Phase 12B: Merged Activity Timeline View
+// ─────────────────────────────────────────────────────────────────────────────
+
+.study-activity-header-card,
+.study-activity-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E8EAF2;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+}
+
+.study-activity-filter-pill {
+    border-radius: 999px !important;
+    background-color: #F7F8FC;
+    color: #626A80;
+    border: 1px solid #E8EAF2;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.32rem 0.75rem;
+
+    &:hover {
+        background-color: #EEF2FF;
+        color: #11152D;
+        border-color: #C7D2FE;
+    }
+
+    &.is-active {
+        background-color: #0077FE;
+        color: #FFFFFF;
+        border-color: #0077FE;
+    }
+}
+
+.study-activity-rail {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: 16px;
+        top: 17px;
+        bottom: 17px;
+        width: 2px;
+        background-color: #E8EAF2;
+    }
+}
+
+.study-activity-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.study-activity-node {
+    position: relative;
+    z-index: 1;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.95rem;
+    border: 2px solid #FFFFFF;
+
+    &--practice {
+        background-color: #EFF6FF;
+        color: #0077FE;
+    }
+
+    &--task {
+        background-color: #ECFDF5;
+        color: #059669;
+    }
+
+    &--neutral {
+        background-color: #F1F5F9;
+        color: #475569;
+    }
+}
+
+.study-activity-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-bottom: 4px;
+}
+
+.study-activity-title {
+    overflow-wrap: anywhere;
+}
+
+.study-activity-badge {
+    &--practice {
+        background-color: #EFF6FF;
+        color: #0058BE;
+        border: 1px solid #BFDBFE;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+    }
+
+    &--task {
+        background-color: #ECFDF5;
+        color: #047857;
+        border: 1px solid #A7F3D0;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+    }
+
+    &--neutral {
+        background-color: #F1F5F9;
+        color: #475569;
+        border: 1px solid #CBD5E1;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+    }
+}

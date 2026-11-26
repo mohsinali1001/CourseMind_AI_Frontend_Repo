@@ -25,6 +25,16 @@ export const practiceKeys = {
         'report',
         sessionId,
     ],
+    attempts: (courseId, params = {}) => [
+        ...practiceKeys.course(courseId),
+        'attempts',
+        params,
+    ],
+    incorrect: (courseId, params = {}) => [
+        ...practiceKeys.course(courseId),
+        'incorrect',
+        params,
+    ],
 };
 
 export default practiceKeys;

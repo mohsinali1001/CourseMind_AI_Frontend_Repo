@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '@/components/ui/Button';
+import ErrorState from '@/components/shared/ErrorState';
 import BranchCoveragePanel from './BranchCoveragePanel';
+import SessionReportPanel from './SessionReportPanel';
+import { useSessionReport } from '../hooks/useSessionReport';
 import { COURSE_TAB, coursePath } from '@/constants/routes';
 import {
     DIFFICULTY_BADGES,
@@ -22,6 +25,7 @@ export default function PracticeSessionResults({
     attempts = {},
     onRestart,
     onExit,
+    onPractiseTopic,
 }) {
     const questions = session?.questions || [];
     const totalQuestions = questions.length;
@@ -29,6 +33,20 @@ export default function PracticeSessionResults({
     const isBranchSession =
         session?.algorithm === 'Depth-First Search' ||
         (Array.isArray(session?.topic_coverage) && session.topic_coverage.length > 0);
+    const isMcqSession =
+        !isPastPaperSession &&
+        questions.length > 0 &&
+        questions.every((q) => !q.question_type || q.question_type === QUESTION_TYPES.MCQ);
+
+    const {
+        data: reportData,
+        isLoading: isReportLoading,
+        isError: isReportError,
+        error: reportError,
+        refetch: refetchReport,
+    } = useSessionReport(courseId, session?.session_id, {
+        enabled: isMcqSession,
+    });
 
     const {
         correctCount,
@@ -229,6 +247,12 @@ export default function PracticeSessionResults({
                 </div>
 
                 <div className="d-flex align-items-center justify-content-center gap-2 mb-2 flex-wrap">
+                    {!isMcqSession && (
+                        <span className="badge badge-soft-neutral rounded-pill text-xs fw-bold px-3 py-1">
+                            Session Summary (Local)
+                        </span>
+                    )}
+
                     {accuracyPercent !== null && (
                         <span className={`badge ${performanceBadge} rounded-pill text-xs fw-bold px-3 py-1 shadow-2xs`}>
                             {accuracyPercent}% Graded Accuracy
@@ -317,6 +341,45 @@ export default function PracticeSessionResults({
                     </Button>
                 </div>
             </div>
+
+            {/* Stage F11: Authoritative MCQ Session Report (MCQ & Branch MCQ only) */}
+            {isMcqSession && (
+                <div className="mb-4">
+                    {isReportLoading ? (
+                        <div className="session-report-stack placeholder-glow" aria-busy="true" aria-label="Loading session report">
+                            <div className="session-report-kpis">
+                                {[0, 1, 2, 3].map((i) => (
+                                    <div key={i} className="session-report-kpi">
+                                        <span className="placeholder col-6 mb-2 rounded" style={{ height: 12 }} />
+                                        <span className="placeholder col-4 mb-2 rounded" style={{ height: 28 }} />
+                                        <span className="placeholder col-7 rounded" style={{ height: 12 }} />
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="session-report-card">
+                                <span className="placeholder col-4 mb-3 rounded" style={{ height: 18 }} />
+                                <span className="placeholder col-12 mb-2 rounded" style={{ height: 14 }} />
+                                <span className="placeholder col-10 rounded" style={{ height: 14 }} />
+                            </div>
+                        </div>
+                    ) : isReportError ? (
+                        <ErrorState
+                            title="Could not load session report"
+                            message={reportError?.message || 'Showing your local session summary below.'}
+                            onRetry={refetchReport}
+                            retryLabel="Retry Report"
+                        />
+                    ) : reportData ? (
+                        <SessionReportPanel
+                            courseId={courseId}
+                            report={reportData}
+                            questions={questions}
+                            attempts={attempts}
+                            onPractiseTopic={onPractiseTopic}
+                        />
+                    ) : null}
+                </div>
+            )}
 
             {/* 2. Detailed Question-by-Question Review */}
             <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">

@@ -1,6 +1,39 @@
 import { apiClient, unwrap } from '@/services/apiClient';
 import { GENERATE_TIMEOUT_MS } from '../constants';
 
+function normalizeHistoryResponse(response, params) {
+    const raw = response?.data?.data;
+    const items = Array.isArray(raw)
+        ? raw
+        : Array.isArray(raw?.items)
+          ? raw.items
+          : Array.isArray(raw?.attempts)
+            ? raw.attempts
+            : Array.isArray(raw?.incorrect)
+              ? raw.incorrect
+              : Array.isArray(raw?.records)
+                ? raw.records
+                : [];
+
+    const rawMeta = response?.data?.meta ?? raw?.meta ?? raw?.pagination;
+    const total = rawMeta?.total ?? items.length;
+    const limit = rawMeta?.limit ?? params?.limit ?? 15;
+    const page = rawMeta?.page ?? params?.page ?? 1;
+    const totalPages = rawMeta?.total_pages ?? Math.max(1, Math.ceil(total / limit));
+
+    return {
+        items,
+        meta: {
+            page,
+            limit,
+            total,
+            total_pages: totalPages,
+            has_next: rawMeta?.has_next ?? page < totalPages,
+            has_prev: rawMeta?.has_prev ?? page > 1,
+        },
+    };
+}
+
 /**
  * Practice Service - Axios communication for Stage 7 and Stage F9 (Format-Aware Practice).
  * Connects to:
@@ -220,6 +253,34 @@ export const practiceService = {
             body
         );
         return unwrap(response);
+    },
+
+    /**
+     * Fetch paginated MCQ practice attempt history for a course (Stage 11B).
+     * @param {string} courseId
+     * @param {{ page?: number, limit?: number }} [params]
+     * @returns {Promise<{ items: Array<object>, meta: object | null }>}
+     */
+    async getPracticeAttempts(courseId, { page = 1, limit = 15 } = {}) {
+        const response = await apiClient.get(
+            `/courses/${courseId}/practice/attempts`,
+            { params: { page, limit } }
+        );
+        return normalizeHistoryResponse(response, { page, limit });
+    },
+
+    /**
+     * Fetch paginated incorrect MCQ practice attempts for a course (Stage 11B).
+     * @param {string} courseId
+     * @param {{ page?: number, limit?: number }} [params]
+     * @returns {Promise<{ items: Array<object>, meta: object | null }>}
+     */
+    async getIncorrectPracticeAttempts(courseId, { page = 1, limit = 15 } = {}) {
+        const response = await apiClient.get(
+            `/courses/${courseId}/practice/incorrect`,
+            { params: { page, limit } }
+        );
+        return normalizeHistoryResponse(response, { page, limit });
     },
 };
 

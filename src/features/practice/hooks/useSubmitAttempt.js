@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { practiceService } from '../services/practice.service';
+import { practiceKeys } from './practiceKeys';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 
 /**
@@ -17,9 +18,15 @@ export function useSubmitAttempt(courseId, sessionId, options = {}) {
         mutationFn: (payload) =>
             practiceService.submitAttempt(courseId, sessionId, payload),
         onSuccess: (data, variables) => {
-            // Invalidate Stage 5 Topic Insights so accuracy and attempt metrics reflect immediately
+            // Invalidate Stage 5 Topic Insights & Stage 11B Attempt History/Mistakes
             queryClient.invalidateQueries({
                 queryKey: ['topic-insights', courseId],
+            });
+            queryClient.invalidateQueries({
+                queryKey: [...practiceKeys.course(courseId), 'attempts'],
+            });
+            queryClient.invalidateQueries({
+                queryKey: [...practiceKeys.course(courseId), 'incorrect'],
             });
 
             options.onSuccess?.(data, variables);

@@ -462,6 +462,516 @@
             }
         }
     }
+
+    // =====================================================================
+    // Stage F11 (Phase 11A) — Mistake Follow-Up & Session Report
+    // =====================================================================
+
+    .mistake-followup-card {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-top: 14px;
+
+        &__header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        &__eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #b45309;
+        }
+
+        &__title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #11152d;
+            margin: 0;
+        }
+
+        &__body,
+        &__step {
+            font-size: 13.5px;
+            color: #414755;
+            line-height: 1.5;
+            margin: 6px 0 0;
+        }
+
+        &__actions {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+    }
+
+    .mistake-source-pill {
+        margin-top: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1px solid #e8eaf2;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #0077fe;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            background: #f4f6fb;
+            color: #0066dc;
+        }
+    }
+
+    .mistake-btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1px solid #e8eaf2;
+        color: #11152d;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: #f4f6fb;
+            color: #11152d;
+        }
+    }
+
+    .mistake-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: #0077fe;
+        border: 1px solid #0077fe;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: #0066dc;
+            border-color: #0066dc;
+            color: #ffffff;
+        }
+    }
+
+    .session-report-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .session-report-kpis {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+
+        @media (min-width: 576px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (min-width: 992px) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    .session-report-kpi {
+        background: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        padding: 16px 18px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+
+        &__label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #626a80;
+        }
+
+        &__value {
+            font-size: 1.625rem;
+            font-weight: 700;
+            color: #11152d;
+            line-height: 1.2;
+        }
+
+        &__sub {
+            font-size: 12px;
+            color: #626a80;
+        }
+    }
+
+    .session-report-card {
+        background: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+
+        &__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #f1f4f9;
+        }
+
+        &__title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #11152d;
+            margin: 0;
+        }
+    }
+
+    .session-topic-table {
+        th {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #626a80;
+            border-bottom-color: #e8eaf2;
+            padding: 10px 12px;
+        }
+
+        td {
+            font-size: 13.5px;
+            padding: 12px;
+            border-bottom-color: #f1f4f9;
+        }
+    }
+
+    .session-topic-bar-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .session-topic-bar {
+        flex: 1;
+        height: 6px;
+        background: #eef1f6;
+        border-radius: 999px;
+        overflow: hidden;
+
+        &__fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+    }
+
+    .session-topic-pct {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #11152d;
+        min-width: 36px;
+        text-align: right;
+    }
+
+    .session-topic-mobile-item,
+    .session-incorrect-item,
+    .session-task-item {
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #eef1f6;
+        background: #fafbfd;
+    }
+
+    .session-task-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .session-source-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #0077fe;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    // =====================================================================
+    // Stage F11 (Phase 11B) — View Switcher, Attempt History & Mistake Review
+    // =====================================================================
+
+    .practice-view-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .practice-view-pill {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid #e8eaf2;
+        background: #ffffff;
+        color: #626a80;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+            background: #f4f6fb;
+            color: #11152d;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #0077fe;
+            outline-offset: 2px;
+        }
+
+        &.is-active {
+            background: #eff6ff;
+            border-color: #0077fe;
+            color: #0077fe;
+        }
+    }
+
+    .practice-view-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .practice-history-view {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .practice-history-header {
+        background: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        padding: 16px 20px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+
+        &__title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #11152d;
+            margin: 0;
+        }
+
+        &__sub {
+            font-size: 13.5px;
+            color: #626a80;
+            margin: 4px 0 0;
+        }
+    }
+
+    .practice-mistakes-bar {
+        background: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        padding: 16px 20px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .practice-mistakes-cta {
+        padding: 9px 18px;
+        border-radius: 8px;
+        border: 1px solid #0077fe;
+        background: #0077fe;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background: #0066dc;
+            border-color: #0066dc;
+        }
+
+        &:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+    }
+
+    .practice-history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .practice-history-card {
+        background: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 12px;
+        padding: 16px 20px;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+
+        &__meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        &__question {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #11152d;
+            line-height: 1.5;
+            margin: 10px 0 12px;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .practice-result-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+
+        &--correct {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        &--incorrect {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+    }
+
+    .practice-topic-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #f4f6fb;
+        color: #414755;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .practice-answer-compare {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+
+        @media (min-width: 768px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .practice-answer-box {
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #e8eaf2;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+
+        &--correct {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+
+        &--incorrect {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        &__label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            opacity: 0.85;
+        }
+
+        &__text {
+            font-size: 13px;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .practice-explanation-note {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #fafbfd;
+        border: 1px solid #eef1f6;
+        font-size: 13px;
+        color: #414755;
+        line-height: 1.5;
+    }
 }
 
 @keyframes fadeIn {

@@ -4,6 +4,7 @@ import WrittenAnswerInput from './WrittenAnswerInput';
 import ModelAnswerPanel from './ModelAnswerPanel';
 import PastPaperAnswerCard from './PastPaperAnswerCard';
 import BranchCoveragePanel from './BranchCoveragePanel';
+import MistakeFollowUpCard from './MistakeFollowUpCard';
 import {
     DIFFICULTY_BADGES,
     DIFFICULTY_LABELS,
@@ -19,6 +20,7 @@ import {
  * with dual-column academic benchmarking matching the Google Stitch reference.
  */
 export default function PracticeSessionRunner({
+    courseId,
     session,
     currentIndex = 0,
     currentQuestion,
@@ -32,6 +34,7 @@ export default function PracticeSessionRunner({
     onPrevQuestion,
     onSelectIndex,
     onExitSession,
+    onPractiseTopic,
     attempts = {},
 }) {
     const totalQuestions = session?.questions?.length || 0;
@@ -367,6 +370,18 @@ export default function PracticeSessionRunner({
                                     )}
                                 </div>
                             )}
+
+                            {hasAnsweredCurrent &&
+                                currentAttempt?.is_correct === false &&
+                                (currentAttempt?.mistake_follow_up || currentAttempt?.source) && (
+                                    <MistakeFollowUpCard
+                                        courseId={courseId}
+                                        followUp={currentAttempt.mistake_follow_up}
+                                        source={currentAttempt.source}
+                                        fallbackTopicId={currentQuestion.topic_id}
+                                        onPractiseTopic={onPractiseTopic}
+                                    />
+                                )}
                         </form>
                     )}
 

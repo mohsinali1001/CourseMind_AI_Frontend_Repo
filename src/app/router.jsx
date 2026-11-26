@@ -45,6 +45,7 @@ const placeholderTabRoutes = COURSE_TABS.filter((tab) => !SHIPPED_TABS.includes(
 export const router = createBrowserRouter([
     {
         errorElement: <RouteError />,
+        HydrateFallback: () => null,
         children: [
             { path: ROUTES.HOME, lazy: page(() => import('@/features/landing/pages/LandingPage')) },
 

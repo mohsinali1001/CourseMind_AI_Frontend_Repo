@@ -490,10 +490,10 @@ stats, users, courses
 Built
 Admin
 suspend, restore, jobs
-F17
+Built (F17)
 Health
 /health/full
-F17
+Built (F17)
 Chat
 send
 Built; options in F7

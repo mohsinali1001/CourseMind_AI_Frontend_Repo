@@ -1,19 +1,26 @@
 import { useState } from 'react';
 import PageHeader from '@/components/shared/PageHeader';
 import ErrorState from '@/components/shared/ErrorState';
+import { useAuth } from '@/hooks/useAuth';
 import UsersTable from '../components/UsersTable';
+import SuspendUserModal from '../components/SuspendUserModal';
 import { useAdminUsers } from '../hooks/useAdminUsers';
+import { useSuspendUser } from '../hooks/useSuspendUser';
+import { useRestoreUser } from '../hooks/useRestoreUser';
 import { useDebounce } from '@/hooks/useDebounce';
 import { ROUTES } from '@/constants/routes';
 
 /**
- * AdminUsersPage - Full user directory with pagination, search, and role verification.
- * Powered by GET /admin/users.
+ * AdminUsersPage - Full user directory with pagination, search, account status,
+ * suspend confirmation modal, and restore action.
  */
 export default function AdminUsersPage() {
+    const { user: currentUser } = useAuth();
     const [searchInput, setSearchInput] = useState('');
     const debouncedSearch = useDebounce(searchInput, 350);
     const [page, setPage] = useState(1);
+    const [suspendTarget, setSuspendTarget] = useState(null);
+    const [restoringUserId, setRestoringUserId] = useState(null);
     const limit = 10;
 
     const {
@@ -29,6 +36,9 @@ export default function AdminUsersPage() {
         search: debouncedSearch,
     });
 
+    const suspendMutation = useSuspendUser();
+    const restoreMutation = useRestoreUser();
+
     const handleSearchChange = (value) => {
         setSearchInput(value);
         setPage(1);
@@ -37,6 +47,26 @@ export default function AdminUsersPage() {
     const handleSearchClear = () => {
         setSearchInput('');
         setPage(1);
+    };
+
+    const handleConfirmSuspend = async ({ userId, reason }) => {
+        try {
+            await suspendMutation.mutateAsync({ userId, reason });
+            setSuspendTarget(null);
+        } catch {
+            // Error toast handled in useSuspendUser
+        }
+    };
+
+    const handleRestore = async (userId) => {
+        setRestoringUserId(userId);
+        try {
+            await restoreMutation.mutateAsync(userId);
+        } catch {
+            // Error toast handled in useRestoreUser
+        } finally {
+            setRestoringUserId(null);
+        }
     };
 
     return (
@@ -61,13 +91,24 @@ export default function AdminUsersPage() {
                 <UsersTable
                     users={users}
                     meta={meta}
+                    currentUser={currentUser}
                     isLoading={isLoading}
                     search={searchInput}
                     onSearchChange={handleSearchChange}
                     onSearchClear={handleSearchClear}
                     onPageChange={(newPage) => setPage(newPage)}
+                    onOpenSuspend={setSuspendTarget}
+                    onRestore={handleRestore}
+                    restoringUserId={restoringUserId}
                 />
             )}
+
+            <SuspendUserModal
+                user={suspendTarget}
+                isPending={suspendMutation.isPending}
+                onClose={() => setSuspendTarget(null)}
+                onConfirm={handleConfirmSuspend}
+            />
         </div>
     );
 }

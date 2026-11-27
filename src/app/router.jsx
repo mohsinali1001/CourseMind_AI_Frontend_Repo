@@ -146,6 +146,10 @@ export const router = createBrowserRouter([
                                         path: ROUTES.ADMIN_COURSES,
                                         lazy: page(() => import('@/features/admin/pages/AdminCoursesPage')),
                                     },
+                                    {
+                                        path: ROUTES.ADMIN_JOBS,
+                                        lazy: page(() => import('@/features/admin/pages/AdminJobsPage')),
+                                    },
                                 ],
                             },
                         ],

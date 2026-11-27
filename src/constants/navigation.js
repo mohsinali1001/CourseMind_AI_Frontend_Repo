@@ -57,6 +57,15 @@ export const NAVIGATION_ITEMS = Object.freeze([
         role: ROLES.ADMIN,
         status: NAVIGATION_STATUS.AVAILABLE,
     },
+    {
+        id: 'admin-jobs',
+        label: 'Processing Jobs',
+        path: ROUTES.ADMIN_JOBS,
+        icon: 'bi-cpu',
+        group: 'ADMIN',
+        role: ROLES.ADMIN,
+        status: NAVIGATION_STATUS.AVAILABLE,
+    },
 
     // ---- ACCOUNT ----
     {

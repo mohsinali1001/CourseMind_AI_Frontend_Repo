@@ -40,6 +40,7 @@ export default function Navbar({ isMobileNavOpen = false, onOpenMobileDrawer }) 
         if (path === ROUTES.ADMIN) return 'Admin Overview';
         if (path === ROUTES.ADMIN_USERS) return 'User Directory';
         if (path === ROUTES.ADMIN_COURSES) return 'Course Inventory';
+        if (path === ROUTES.ADMIN_JOBS) return 'Processing Jobs';
         return 'Workspace';
     })();
 
@@ -203,6 +204,17 @@ export default function Navbar({ isMobileNavOpen = false, onOpenMobileDrawer }) 
                                     >
                                         <i className="bi bi-collection" aria-hidden="true" />
                                         <span>All Courses</span>
+                                    </Link>
+                                    <Link
+                                        to={ROUTES.ADMIN_JOBS}
+                                        onClick={() => setDropdownOpen(false)}
+                                        className={`app-user-dropdown__item ${
+                                            location.pathname.startsWith(ROUTES.ADMIN_JOBS) ? 'is-active' : ''
+                                        }`}
+                                        role="menuitem"
+                                    >
+                                        <i className="bi bi-cpu" aria-hidden="true" />
+                                        <span>Processing Jobs</span>
                                     </Link>
                                 </>
                             ) : (

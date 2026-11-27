@@ -9,26 +9,35 @@ import { useAdminCourses } from '../hooks/useAdminCourses';
 import { usePlatformHealth } from '../hooks/usePlatformHealth';
 import { ROUTES } from '@/constants/routes';
 
-function formatServiceBadge(status) {
+function formatServiceBadge(status, isLoading = false, labels = {}) {
+    if (isLoading) {
+        return { label: 'Checking...', cls: 'badge-soft-neutral', dotCls: 'bg-secondary' };
+    }
     const normalized = String(status || '').toLowerCase();
     if (normalized === 'healthy') {
-        return { label: 'Healthy', cls: 'badge-soft-success' };
+        return {
+            label: labels.healthy || 'Healthy',
+            cls: 'badge-soft-success',
+            dotCls: 'bg-success',
+        };
     }
-    if (normalized === 'online' || normalized === 'operational') {
-        return { label: 'Operational', cls: 'badge-soft-success' };
+    if (normalized === 'degraded') {
+        return {
+            label: labels.degraded || 'Degraded',
+            cls: 'badge-soft-warning',
+            dotCls: 'bg-warning',
+        };
     }
-    if (normalized === 'standby') {
-        return { label: 'Standby', cls: 'badge-soft-neutral' };
-    }
-    if (normalized === 'degraded' || normalized === 'error') {
-        return { label: 'Degraded', cls: 'badge-soft-warning' };
-    }
-    return { label: 'Checking...', cls: 'badge-soft-neutral' };
+    return {
+        label: labels.unavailable || 'Unavailable',
+        cls: 'badge-soft-danger',
+        dotCls: 'bg-danger',
+    };
 }
 
 /**
  * AdminDashboardPage - Executive administrative command center.
- * Integrates real GET /admin/stats, GET /admin/users, and GET /admin/courses data.
+ * Integrates real GET /admin/stats, GET /admin/users, GET /admin/courses, and GET /health/full data.
  */
 export default function AdminDashboardPage() {
     const {
@@ -49,29 +58,44 @@ export default function AdminDashboardPage() {
     } = useAdminCourses({ limit: 5 });
 
     const { health, isLoading: isHealthLoading } = usePlatformHealth();
+    const checks = health?.checks || {};
 
-    const apiBadge = formatServiceBadge(isHealthLoading ? 'checking' : health?.status);
-    const dbBadge = formatServiceBadge(isHealthLoading ? 'checking' : health?.services?.database);
-    const workerBadge = formatServiceBadge(isHealthLoading ? 'checking' : health?.services?.storage);
+    const overallBadge = formatServiceBadge(health?.overallStatus, isHealthLoading);
 
     const serviceRows = [
         {
             id: 'api',
-            label: 'Backend API Server',
+            label: 'API Server',
             icon: 'bi-hdd-network text-primary',
-            badge: apiBadge,
+            badge: formatServiceBadge(checks.api, isHealthLoading),
         },
         {
-            id: 'db',
-            label: 'Supabase Database & Auth',
+            id: 'database',
+            label: 'Database',
             icon: 'bi-database text-purple',
-            badge: dbBadge,
+            badge: formatServiceBadge(checks.database, isHealthLoading),
+        },
+        {
+            id: 'ai-service',
+            label: 'AI Service',
+            icon: 'bi-stars text-primary',
+            badge: formatServiceBadge(checks.aiService, isHealthLoading),
         },
         {
             id: 'worker',
-            label: 'AI & Document Worker',
+            label: 'Worker Heartbeat',
             icon: 'bi-cpu text-secondary',
-            badge: workerBadge,
+            badge: formatServiceBadge(checks.worker, isHealthLoading),
+        },
+        {
+            id: 'gemini-key',
+            label: 'Gemini Key',
+            icon: 'bi-key text-secondary',
+            badge: formatServiceBadge(checks.geminiKey, isHealthLoading, {
+                healthy: 'Healthy',
+                degraded: 'Degraded',
+                unavailable: 'Unavailable',
+            }),
         },
     ];
 
@@ -132,14 +156,14 @@ export default function AdminDashboardPage() {
                     <div>
                         <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
                             <h3 className="admin-panel-card__title">Platform Health &amp; Status</h3>
-                            <span className={`badge ${apiBadge.cls} text-xs px-2.5 py-1 rounded-pill d-inline-flex align-items-center gap-1`}>
-                                <span className="rounded-circle bg-success" style={{ width: 6, height: 6 }} />
-                                <span>{apiBadge.label}</span>
+                            <span className={`badge ${overallBadge.cls} text-xs px-2.5 py-1 rounded-pill d-inline-flex align-items-center gap-1`}>
+                                <span className={`rounded-circle ${overallBadge.dotCls}`} style={{ width: 6, height: 6 }} />
+                                <span>{overallBadge.label}</span>
                             </span>
                         </div>
 
                         <p className="text-secondary text-sm mb-3">
-                            CourseMind AI backend services, database connections, and document processing pipeline.
+                            Live telemetry across the API server, Supabase database, AI service, worker heartbeat, and Gemini configuration.
                         </p>
 
                         <div className="d-flex flex-column gap-2 mb-4">
@@ -158,9 +182,10 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 text-xs">
-                        <span className="text-muted">
-                            Total published courses: <strong className="text-dark">{stats?.total_courses || 0}</strong>
-                        </span>
+                        <Link to={ROUTES.ADMIN_JOBS} className="admin-panel-link">
+                            <span>Jobs Monitor</span>
+                            <i className="bi bi-arrow-right" aria-hidden="true" />
+                        </Link>
                         <Link to={ROUTES.ADMIN_COURSES} className="admin-panel-link">
                             <span>Audit courses ({courses?.length || 0})</span>
                             <i className="bi bi-arrow-right" aria-hidden="true" />

@@ -5,6 +5,7 @@ export const ADMIN_QUERY_KEYS = {
     stats: ['admin', 'stats'],
     users: (params) => ['admin', 'users', params],
     courses: (params) => ['admin', 'courses', params],
+    jobs: ['admin', 'jobs'],
 };
 
 /**

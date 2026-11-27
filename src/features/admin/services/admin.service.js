@@ -57,6 +57,35 @@ export const adminService = {
         const response = await apiClient.get('/admin/courses', { params: cleanParams });
         return unwrapList(response);
     },
+
+    /**
+     * Suspend a student account with an optional administrative reason (1-500 chars).
+     * @param {string} userId
+     * @param {{ reason?: string }} [payload={}]
+     */
+    async suspendUser(userId, payload = {}) {
+        const trimmed = payload?.reason?.trim();
+        const body = trimmed ? { reason: trimmed } : {};
+        const response = await apiClient.post(`/admin/users/${userId}/suspend`, body);
+        return unwrap(response);
+    },
+
+    /**
+     * Restore a previously suspended user account.
+     * @param {string} userId
+     */
+    async restoreUser(userId) {
+        const response = await apiClient.post(`/admin/users/${userId}/restore`);
+        return unwrap(response);
+    },
+
+    /**
+     * Fetch background document processing queue counts, oldest queued job, and recent failures.
+     */
+    async getProcessingJobs() {
+        const response = await apiClient.get('/admin/jobs');
+        return unwrap(response);
+    },
 };
 
 export default adminService;

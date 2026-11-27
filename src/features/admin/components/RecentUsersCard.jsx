@@ -36,6 +36,7 @@ export default function RecentUsersCard({ users = [], isLoading = false }) {
                     <div className="d-flex flex-column" style={{ gap: '10px' }}>
                         {users.slice(0, 5).map((u) => {
                             const isAdmin = u.role === ROLES.ADMIN;
+                            const isSuspended = u.account_status === 'suspended';
                             return (
                                 <div key={u.id} className="admin-list-row">
                                     <div className="d-flex align-items-center gap-3 min-w-0">
@@ -61,13 +62,22 @@ export default function RecentUsersCard({ users = [], isLoading = false }) {
                                         </div>
                                     </div>
                                     <div className="d-flex flex-column align-items-end flex-shrink-0 text-end">
-                                        <Badge
-                                            variant={isAdmin ? 'violet' : 'primary'}
-                                            soft
-                                            className="text-xs px-2 py-0.5"
-                                        >
-                                            {isAdmin ? 'Admin' : 'Student'}
-                                        </Badge>
+                                        <div className="d-flex align-items-center gap-1.5">
+                                            <span className={`admin-status-badge ${isSuspended ? 'is-suspended' : 'is-active'}`}>
+                                                <i
+                                                    className={`bi ${isSuspended ? 'bi-pause-circle-fill' : 'bi-check-circle-fill'}`}
+                                                    aria-hidden="true"
+                                                />
+                                                <span>{isSuspended ? 'Suspended' : 'Active'}</span>
+                                            </span>
+                                            <Badge
+                                                variant={isAdmin ? 'violet' : 'primary'}
+                                                soft
+                                                className="text-xs px-2 py-0.5"
+                                            >
+                                                {isAdmin ? 'Admin' : 'Student'}
+                                            </Badge>
+                                        </div>
                                         <span className="text-muted text-xs mt-1">
                                             {formatDate(u.created_at)}
                                         </span>

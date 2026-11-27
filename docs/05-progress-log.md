@@ -1548,3 +1548,56 @@ Files changed:
   src/styles/_analytics.scss - Added `.wcal-*` styles for the Calibration Console and Live Topic Re-Rank cards.
 Lint and build result:
   Lint: 0 errors, 39 warnings. Build: ✓ built in 8.25s.
+
+## Stage F17 (Phase 17A): Admin User Account Status, Suspend Modal & Restore Action   date: 2026-11-27
+Status: done
+Files created:
+  src/features/admin/hooks/useSuspendUser.js - TanStack Query mutation calling `adminService.suspendUser(userId, { reason })`, showing toast feedback via `getErrorMessage`, and invalidating `['admin', 'users']` and `ADMIN_QUERY_KEYS.stats`.
+  src/features/admin/hooks/useRestoreUser.js - TanStack Query mutation calling `adminService.restoreUser(userId)`, showing toast feedback, and invalidating `['admin', 'users']` and `ADMIN_QUERY_KEYS.stats`.
+  src/features/admin/components/SuspendUserModal.jsx - React-Bootstrap `<Modal centered>` (`max-width: 500px`, `16px` radius) with `Suspend Account` header, caution callout, optional `0–500` character `reason` textarea with live counter, and loading-guarded `Suspend Account` danger submit.
+Files changed:
+  src/features/admin/services/admin.service.js - Added `suspendUser(userId, payload)` (`POST /admin/users/:id/suspend`, omitting empty `reason` per strict `suspendUserSchema`) and `restoreUser(userId)` (`POST /admin/users/:id/restore`).
+  src/features/admin/components/UsersTable.jsx - Upgraded to `table-layout: fixed` 6-column desktop table (`User`, `Role`, `Account Status`, `Suspension Details`, `Last Sign-In`, `Actions`) + `< 992px` stacked mobile cards, real `Student`/`Administrator` role filter pills + `Active`/`Suspended` status filter, `YOU` badge for self, `Protected` pill for `role === 'admin' || id === currentUser?.id` (never showing Suspend/Restore), and `Suspend` / `Restore` action buttons.
+  src/features/admin/components/RecentUsersCard.jsx - Added `Active` / `Suspended` account status badge alongside role badge on Admin Dashboard overview.
+  src/features/admin/pages/AdminUsersPage.jsx - Wired `useAuth`, `useSuspendUser`, `useRestoreUser`, and `SuspendUserModal`.
+  src/styles/_admin.scss - Added Phase 17A styles (`.admin-role-pill`, `.admin-status-badge`, `.admin-role-badge`, `.admin-protected-pill`, `.admin-user-action-btn`, `.admin-user-mobile-card`, `.admin-suspend-modal*`).
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (39 warnings across existing files).
+  - `npm run build` (`vite build`) → succeeded in 31.78s (`dist/assets/AdminUsersPage-D1GQ5D-c.js` emitted).
+  - Live suspension/restore enforcement against a running Node backend & Supabase Auth was not performed in this session and remains pending manual verification.
+What was not finished and why:
+  - Phase 17B (Jobs Monitor & Real Platform Health) is deferred to the next sub-stage.
+Lint and build result:
+  Lint: 0 errors, 39 warnings. Build: ✓ built in 31.78s.
+
+
+## Stage F17 (Phase 17B & Stage F17 Complete): Admin Processing Jobs Monitor & Real /health/full Check   date: 2026-11-27
+Status: done
+Files created:
+  src/features/admin/hooks/useProcessingJobs.js - Polls `GET /admin/jobs` every 30s (`refetchIntervalInBackground: false`, `retry: 1`) for queue counts, `oldest_queued_at`, and `recent_failures`.
+  src/features/admin/components/JobsSummary.jsx - 4-column `.admin-stat-card` KPI grid (`Queued Jobs`, `Processing`, `Completed`, `Failed` with `.admin-stat-card--danger` highlight when `failed > 0`).
+  src/features/admin/pages/AdminJobsPage.jsx - Editorial `Processing Jobs` monitor with `"Auto-refresh: 30s"` pill, manual `Refresh` button, oldest queued job banner, `Recent Processing Failures` desktop table + `< 992px` mobile cards (`overflow-wrap: anywhere`), and all 4 UI states.
+Files changed:
+  src/constants/routes.js - Added `ROUTES.ADMIN_JOBS = '/admin/jobs'`.
+  src/constants/navigation.js - Added `"Processing Jobs"` (`ROUTES.ADMIN_JOBS`, `bi-cpu`) to admin navigation.
+  src/components/layout/Navbar.jsx - Added `Processing Jobs` page title and admin dropdown link.
+  src/app/router.jsx - Mounted lazy-loaded `AdminJobsPage` at `ROUTES.ADMIN_JOBS` under `ProtectedRoute roles={[ROLES.ADMIN]}`.
+  src/features/admin/services/admin.service.js - Added `getProcessingJobs()` calling `GET /admin/jobs`.
+  src/features/admin/hooks/useAdminStats.js - Added `jobs: ['admin', 'jobs']` to `ADMIN_QUERY_KEYS`.
+  src/features/admin/hooks/usePlatformHealth.js - Replaced mocked `/health` fallback with real `GET /health/full` polling every 30s (`validateStatus: (s) => s === 200 || s === 503`), surfacing `API Server`, `Database`, `AI Service`, `Worker Heartbeat`, and `Gemini Key` without faking `Healthy`.
+  src/features/admin/pages/AdminDashboardPage.jsx - Updated `Platform Health & Status` card to render all 5 real health checks truthfully (`Healthy`, `Degraded`, `Unavailable`, or `Checking...`) and added `"Jobs Monitor →"` link to `ROUTES.ADMIN_JOBS`.
+  src/styles/_admin.scss - Added `.admin-jobs-page` header/action scope, `.admin-stat-card--danger`, `.admin-jobs-refresh-pill`, `.admin-jobs-oldest-banner`, `.admin-jobs-table`, `.admin-jobs-error-cell`, `.admin-jobs-mobile-card`, and `.admin-spin`.
+  docs/04-stage-map.md - Ticked Stage F17 `[x]`.
+  docs/08-implementation-roadmap.md - Updated `Admin` (`suspend, restore, jobs`) and `Health` (`/health/full`) to `Built (F17)`.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (40 warnings).
+  - `npm run build` (`vite build`) → succeeded in 14.10s (`dist/assets/AdminJobsPage-BMqd8h07.js` and `dist/assets/AdminDashboardPage-CRMmxHGu.js` emitted).
+  - Live `/admin/jobs` and `/health/full` responses against a running Node/AI backend were not executed in this session.
+What was not finished and why:
+  - Nothing omitted; Stage F17 (Phase 17A + Phase 17B) is complete.
+Decisions and API for later stages:
+  - `ADMIN_QUERY_KEYS.jobs` (`['admin', 'jobs']`) and `ROUTES.ADMIN_JOBS` (`/admin/jobs`) are available for admin monitoring.
+Differences from the spec or backend:
+  - None; `/health/full` is mounted under `/api/v1` in `CourseMind_AI_Backend_Repo/src/routes/index.js`, matching `apiClient`'s `VITE_API_URL` base.
+Lint and build result:
+  Lint: 0 errors, 40 warnings. Build: ✓ built in 14.10s.

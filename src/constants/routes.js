@@ -12,6 +12,7 @@ export const ROUTES = Object.freeze({
     ADMIN: '/admin',
     ADMIN_USERS: '/admin/users',
     ADMIN_COURSES: '/admin/courses',
+    ADMIN_JOBS: '/admin/jobs',
 });
 
 /** Path segments of the course workspace tabs (relative to /courses/:courseId). */

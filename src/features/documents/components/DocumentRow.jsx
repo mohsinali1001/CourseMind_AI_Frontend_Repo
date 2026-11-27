@@ -12,7 +12,7 @@ import { useRetryExtraction } from '../hooks/useDocumentMutations';
 import { coursePath, COURSE_TAB } from '@/constants/routes';
 import { formatDate, formatRelativeTime } from '@/utils/formatDate';
 import { formatFileSize } from '@/utils/formatFileSize';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * One document row: details, status, extraction links, and actions.
@@ -28,6 +28,7 @@ export default function DocumentRow({
     onDelete,
     isDownloading,
     isRetrying,
+    isQuotaExhausted = false,
 }) {
     const [isRetryDialogOpen, setIsRetryDialogOpen] = useState(false);
     const [dialogError, setDialogError] = useState(null);
@@ -45,7 +46,7 @@ export default function DocumentRow({
             setDialogError(null);
         },
         onError: (err) => {
-            setDialogError(getErrorMessage(err, 'Failed to re-run extraction.'));
+            setDialogError(getAiErrorMessage(err) || 'Failed to re-run extraction.');
         },
     });
 
@@ -134,40 +135,51 @@ export default function DocumentRow({
                     <div className="d-inline-flex align-items-center gap-1">
                         {/* Re-run AI extraction action (Ready syllabus & past papers only) */}
                         {isEligibleForRetry && (
-                            <button
-                                type="button"
-                                className="btn btn-sm btn-white d-inline-flex align-items-center gap-1 text-dark"
-                                onClick={() => {
-                                    setDialogError(null);
-                                    setIsRetryDialogOpen(true);
-                                }}
-                                disabled={retryExtractionMutation.isPending}
-                                title="Re-run AI extraction"
+                            <span
+                                className="d-inline-block"
+                                title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                             >
-                                {retryExtractionMutation.isPending ? (
-                                    <span className="spinner-border spinner-border-sm" aria-hidden="true" />
-                                ) : (
-                                    <i className="bi bi-arrow-repeat text-secondary" aria-hidden="true" />
-                                )}
-                                <span>Re-run</span>
-                            </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-white d-inline-flex align-items-center gap-1 text-dark"
+                                    onClick={() => {
+                                        setDialogError(null);
+                                        setIsRetryDialogOpen(true);
+                                    }}
+                                    disabled={retryExtractionMutation.isPending || isQuotaExhausted}
+                                    title={isQuotaExhausted ? 'Daily AI request limit reached' : 'Re-run AI extraction'}
+                                >
+                                    {retryExtractionMutation.isPending ? (
+                                        <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+                                    ) : (
+                                        <i className="bi bi-arrow-repeat text-secondary" aria-hidden="true" />
+                                    )}
+                                    <span>Re-run</span>
+                                </button>
+                            </span>
                         )}
 
                         {/* Standard retry for failed documents */}
                         {isFailed && (
-                            <button
-                                type="button"
-                                className="btn btn-sm btn-white"
-                                onClick={() => onRetry(doc)}
-                                disabled={isRetrying}
+                            <span
+                                className="d-inline-block"
+                                title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                             >
-                                {isRetrying ? (
-                                    <span className="spinner-border spinner-border-sm me-1" aria-hidden="true" />
-                                ) : (
-                                    <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
-                                )}
-                                Retry
-                            </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-sm btn-white"
+                                    onClick={() => onRetry(doc)}
+                                    disabled={isRetrying || isQuotaExhausted}
+                                    title={isQuotaExhausted ? 'Daily AI request limit reached' : 'Retry document processing'}
+                                >
+                                    {isRetrying ? (
+                                        <span className="spinner-border spinner-border-sm me-1" aria-hidden="true" />
+                                    ) : (
+                                        <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
+                                    )}
+                                    Retry
+                                </button>
+                            </span>
                         )}
 
                         {/* Download document */}
@@ -214,6 +226,7 @@ export default function DocumentRow({
                     doc={doc}
                     isLoading={retryExtractionMutation.isPending}
                     error={dialogError}
+                    isQuotaExhausted={isQuotaExhausted}
                 />
             )}
         </>

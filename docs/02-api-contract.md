@@ -42,9 +42,9 @@ Lists carry pagination in meta. Use error.code for logic and error.message for d
 | 503 | SERVICE_UNAVAILABLE | Storage or AI service problem | Friendly retry message (see 3.5) |
 | 500 | INTERNAL_ERROR / DATABASE_ERROR | Unexpected | Generic message plus request_id |
 
-## 3.5 Important: AI errors arrive as 503
+## 3.5 AI error passthrough & timeouts
 
-The Node AI client converts every non-OK reply from the AI service into one generic 503 "AI service is temporarily unavailable". Real causes such as "no exam date set", "document not ready", "topic has no questions" are therefore not visible to the frontend. The frontend must check these preconditions itself before calling, and disable the action with an explanation. Each stage below lists its preconditions.
+The Node AI client forwards `AI_SERVICE_4xx` errors, `429` rate/quota limits, and `503` service-unavailable errors. All AI-backed frontend hooks and views standardize error messaging through `getAiErrorMessage` (`src/utils/aiErrors.js`) while also checking preconditions (exam date set, ready documents present, syllabus topics present) before calling AI endpoints.
 
 ## 3.6 Timeouts
 
@@ -73,25 +73,36 @@ All paths are relative to /api/v1. Auth column: none, user (Bearer token), admin
 | **Method** | **Path** | **Auth** | **Body** | **Query** |
 | --- | --- | --- | --- | --- |
 | **GET** | /health | none | - | - |
+| **GET** | /health/full | none | - | - |
 | **POST** | /auth/register | none | { email, password 8-72 with letter and digit, full_name 2-150 } | - |
 | **POST** | /auth/login | none | { email, password } | - |
 | **POST** | /auth/refresh | none | { refresh_token } | - |
 | **POST** | /auth/logout | user | - | - |
+| **POST** | /auth/forgot-password | none | { email } | - |
+| **POST** | /auth/reset-password | none | { token_hash, password } | - |
 | **GET** | /auth/me | user | - | - |
-| **PATCH** | /auth/me | user | { full_name?, avatar_url? (URL or null) } | - |
+| **PATCH** | /auth/me | user | { full_name?, avatar_url?, program?, semester?, preferred_language? } | - |
+| **DELETE** | /auth/me | user | - | - |
+| **GET** | /notifications | user | - | page, limit, unread_only |
+| **PATCH** | /notifications/:id/read | user | - | - |
 | **GET** | /courses | user | - | page, limit, search, sort_by, order |
-| **POST** | /courses | user | { title, course_code?, semester?, description?, exam_date? YYYY-MM-DD } | - |
+| **POST** | /courses | user | { title, course_code?, semester?, description?, exam_date? YYYY-MM-DD, hours_per_day? } | - |
 | **GET** | /courses/:id | user | - | - |
 | **PATCH** | /courses/:id | user | any of the create fields (at least one) | - |
 | **DELETE** | /courses/:id | user | - | - |
+| **GET** | /courses/:id/ai/agents/course-dashboard | user | - | - |
 | **GET** | /admin/stats | admin | - | - |
 | **GET** | /admin/users | admin | - | page, limit, search |
+| **POST** | /admin/users/:id/suspend | admin | { reason? } | - |
+| **POST** | /admin/users/:id/restore | admin | - | - |
 | **GET** | /admin/courses | admin | - | page, limit, search |
+| **GET** | /admin/jobs | admin | - | - |
 | **POST** | /courses/:courseId/documents | user | multipart: file, document_type, title?, academic_year? | - |
 | **GET** | /courses/:courseId/documents | user | - | page, limit, search, document_type, status |
 | **GET** | /documents/:id | user | - | - |
 | **GET** | /documents/:id/download | user | - | - |
 | **POST** | /documents/:id/retry | user | - | - |
+| **POST** | /documents/:id/extraction/retry | user | - | - |
 | **DELETE** | /documents/:id | user | - | - |
 | **GET** | /courses/:courseId/topics | user | - | - |
 | **POST** | /courses/:courseId/topics | user | { title, description?, parent_topic_id?, position?, reviewed? } | - |
@@ -107,16 +118,41 @@ All paths are relative to /api/v1. Auth column: none, user (Bearer token), admin
 | **POST** | /past-questions/:id/topics | user | { topic_id } | - |
 | **DELETE** | /past-questions/:id/topics/:topicId | user | - | - |
 | **GET** | /courses/:id/ai/topic-stats | user | - | - |
-| **POST** | /courses/:id/ai/chat | user | { question 3-4000, session_id? }  (not routed yet) | - |
-| **POST** | /courses/:id/ai/practice/generate | user | { topic_id, document_id, number_of_questions 1-20, difficulty } | - |
+| **POST** | /courses/:id/ai/chat | user | { question 3-4000, session_id?, depth?, simplify?, include_examples? } | - |
+| **GET** | /courses/:id/ai/chat/sessions | user | - | - |
+| **GET** | /courses/:id/ai/chat/sessions/:sessionId | user | - | - |
+| **POST** | /courses/:id/ai/practice/generate | user | { topic_id, document_id, number_of_questions 1-20, difficulty, idempotency_key? } | - |
+| **POST** | /courses/:id/ai/practice/formats/generate | user | { topic_id, document_id, question_type, number_of_questions, difficulty } | - |
 | **POST** | /courses/:id/ai/practice/questions | user | { topic_id?, limit 1-100 } | - |
 | **POST** | /courses/:id/ai/practice/sessions | user | { topic_id?, question_ids[1-50] unique } | - |
+| **POST** | /courses/:id/ai/practice/formats/sessions | user | { topic_id?, question_ids[1-50] unique } | - |
 | **POST** | /courses/:id/ai/practice/sessions/:sessionId/attempts | user | { question_id, selected_option_id, response_time_seconds? } | - |
+| **POST** | /courses/:id/ai/practice/formats/sessions/:sessionId/attempts | user | { question_id, selected_option_id?, response_text?, self_rating?, response_time_seconds? } | - |
+| **POST** | /courses/:id/ai/practice/sessions/:sessionId/report | user | - | - |
+| **POST** | /courses/:id/ai/practice/past-paper/questions | user | { topic_id?, limit? } | - |
+| **POST** | /courses/:id/ai/practice/past-paper/sessions | user | { question_ids[1-50], topic_id? } | - |
+| **POST** | /courses/:id/ai/practice/past-paper/sessions/:sessionId/attempts | user | { question_id, response_text, response_time_seconds? } | - |
+| **POST** | /courses/:id/ai/practice/topics/:topicId/branch-session | user | { max_questions_per_topic?, max_total_questions? } | - |
+| **GET** | /courses/:id/practice/attempts | user | - | page, limit |
+| **GET** | /courses/:id/practice/incorrect | user | - | page, limit |
 | **POST** | /courses/:id/ai/agents/dashboard | user | {} | - |
 | **POST** | /courses/:id/ai/agents/prerequisites/:topicId | user | - | - |
 | **POST** | /courses/:id/ai/agents/syllabus/:topicId/subtree | user | - | - |
 | **POST** | /courses/:id/ai/agents/study-plan/generate | user | - | - |
 | **POST** | /courses/:id/ai/agents/study-plan/current | user | - | - |
 | **POST** | /courses/:id/ai/agents/study-plan/complete | user | { item_id } | - |
+| **PATCH** | /courses/:id/ai/agents/study-plan/items/:itemId | user | { action, scheduled_date?, reason? } | - |
+| **GET** | /courses/:id/ai/activity-history | user | - | limit, offset |
 | **POST** | /courses/:id/ai/quiz-duel/start | user | { topic_id } | - |
 | **POST** | /courses/:id/ai/quiz-duel/answer | user | { game_id, question_id, selected_option_id, position 0-8 } | - |
+| **GET** | /courses/:courseId/priority | user | - | - |
+| **GET** | /courses/:courseId/topics/:topicId/evidence | user | - | - |
+| **GET** | /courses/:courseId/paper-insights | user | - | - |
+| **GET** | /courses/:courseId/coverage | user | - | - |
+| **GET** | /courses/:courseId/gaps | user | - | - |
+| **GET** | /courses/:courseId/topics/:topicId/material/suggestions | user | - | limit |
+| **POST** | /courses/:courseId/topics/:topicId/material | user | { chunk_id } | - |
+| **GET** | /courses/:courseId/knowledge-map | user | - | - |
+| **GET** | /courses/:courseId/knowledge-map/topics/:topicId | user | - | limit |
+| **GET** | /courses/:courseId/priority/weights | user | - | - |
+| **PUT** | /courses/:courseId/priority/weights | user | { frequency, marks, syllabus_weight, mastery } (gated behind `ENABLE_WEIGHT_EDITING` until Stage B2) | - |

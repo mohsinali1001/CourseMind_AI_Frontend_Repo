@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { practiceService } from '../services/practice.service';
 import { practiceKeys } from './practiceKeys';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * Mutation hook to start a Depth-First Search (DFS) branch practice session.
@@ -25,10 +25,8 @@ export function useStartBranchSession(courseId, options = {}) {
         },
         onError: (err, variables, context) => {
             if (!options.suppressErrorToast) {
-                const message = getErrorMessage(
-                    err,
-                    'Could not start branch practice session.'
-                );
+                const message =
+                    getAiErrorMessage(err) || 'Could not start branch practice session.';
                 toast.error(message);
             }
             options.onError?.(err, variables, context);

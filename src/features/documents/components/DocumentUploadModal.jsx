@@ -14,7 +14,8 @@ import {
     validatePdfFile,
 } from '../schemas';
 import { formatFileSize } from '@/utils/formatFileSize';
-import { getErrorMessage, getFieldErrors } from '@/utils/getErrorMessage';
+import { getFieldErrors } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 const DEFAULT_VALUES = { document_type: '', title: '', academic_year: '' };
 
@@ -23,7 +24,13 @@ const DEFAULT_VALUES = { document_type: '', title: '', academic_year: '' };
  * The file is checked in the browser first (PDF only, at most 25 MB). Server errors
  * (duplicate file, not a real PDF, storage down) show inside the modal.
  */
-export default function DocumentUploadModal({ show, onHide, courseId, onUploaded }) {
+export default function DocumentUploadModal({
+    show,
+    onHide,
+    courseId,
+    onUploaded,
+    isQuotaExhausted = false,
+}) {
     const [file, setFile] = useState(null);
     const [fileError, setFileError] = useState(null);
     const [submitError, setSubmitError] = useState(null);
@@ -124,7 +131,7 @@ export default function DocumentUploadModal({ show, onHide, courseId, onUploaded
                     setError(name === 'file' ? 'root' : name, { type: 'server', message: fieldErrors[name] })
                 );
             } else {
-                setSubmitError(getErrorMessage(error, 'Upload failed. Please try again.'));
+                setSubmitError(getAiErrorMessage(error) || 'Upload failed. Please try again.');
             }
         } finally {
             abortRef.current = null;
@@ -312,15 +319,21 @@ export default function DocumentUploadModal({ show, onHide, courseId, onUploaded
                             Cancel
                         </Button>
                     )}
-                    <Button
-                        type="submit"
-                        variant="gradient"
-                        isLoading={isUploading}
-                        loadingText="Uploading..."
-                        leftIcon={<i className="bi bi-upload" aria-hidden="true" />}
+                    <span
+                        className="d-inline-block"
+                        title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                     >
-                        Upload PDF
-                    </Button>
+                        <Button
+                            type="submit"
+                            variant="gradient"
+                            isLoading={isUploading}
+                            disabled={isQuotaExhausted}
+                            loadingText="Uploading..."
+                            leftIcon={<i className="bi bi-upload" aria-hidden="true" />}
+                        >
+                            Upload PDF
+                        </Button>
+                    </span>
                 </div>
             </form>
         </Modal>

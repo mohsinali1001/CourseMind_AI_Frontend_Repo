@@ -24,6 +24,7 @@ export default function ExtractionRetryDialog({
     doc,
     isLoading = false,
     error = null,
+    isQuotaExhausted = false,
 }) {
     const isSyllabus = doc?.document_type === 'syllabus';
     const docTitle = doc?.title || doc?.original_filename || 'Course Document';
@@ -99,19 +100,24 @@ export default function ExtractionRetryDialog({
                     >
                         Cancel
                     </Button>
-                    <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        onClick={onConfirm}
-                        isLoading={isLoading}
-                        disabled={isLoading}
-                        loadingText="Queuing..."
-                        leftIcon={<i className="bi bi-arrow-repeat" aria-hidden="true" />}
-                        className="px-3 py-2"
+                    <span
+                        className="d-inline-block"
+                        title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                     >
-                        Re-run Extraction
-                    </Button>
+                        <Button
+                            type="button"
+                            variant="primary"
+                            size="sm"
+                            onClick={onConfirm}
+                            isLoading={isLoading}
+                            disabled={isLoading || isQuotaExhausted}
+                            loadingText="Queuing..."
+                            leftIcon={<i className="bi bi-arrow-repeat" aria-hidden="true" />}
+                            className="px-3 py-2"
+                        >
+                            Re-run Extraction
+                        </Button>
+                    </span>
                 </div>
             </div>
         </Modal>

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import Offcanvas from 'react-bootstrap/Offcanvas';
 import { useReadyDocuments } from '@/features/documents/hooks/useReadyDocuments';
 import { useCourse } from '@/features/courses/hooks/useCourse';
+import { useAiQuota } from '@/hooks/useAiQuota';
 import { useChatSession } from '../hooks/useChatSession';
 import { useChatSessions } from '../hooks/useChatSessions';
 import { DEFAULT_CHAT_PREFERENCES } from '../constants';
@@ -26,6 +27,8 @@ export default function AIChatPage() {
     // Grounding documents check
     const { documents, hasReady, isLoading: isDocsLoading } = useReadyDocuments(courseId);
     const readyCount = documents.length;
+    const remainingQuota = useAiQuota();
+    const isQuotaExhausted = remainingQuota === 0;
 
     // Chat preferences initialized from course-scoped localStorage
     const [preferences, setPreferences] = useState(() => {
@@ -162,6 +165,15 @@ export default function AIChatPage() {
                         onNewChat={handleNewChat}
                     />
 
+                    {isQuotaExhausted && (
+                        <div className="cm-quota-banner cm-quota-banner--flush" role="status">
+                            <i className="bi bi-info-circle-fill flex-shrink-0" aria-hidden="true" />
+                            <span>
+                                Daily AI limit reached (0 requests left today). Past conversations and citations remain accessible.
+                            </span>
+                        </div>
+                    )}
+
                     <ChatMessageList
                         messages={messages}
                         isPending={isPending}
@@ -179,6 +191,7 @@ export default function AIChatPage() {
                         onSend={handleSend}
                         isPending={isPending}
                         hasReadyDocs={isDocsLoading ? true : hasReady}
+                        isQuotaExhausted={isQuotaExhausted}
                         preferences={preferences}
                         onPreferenceChange={handlePreferenceChange}
                         courseCode={courseCode}

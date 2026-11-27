@@ -4,7 +4,9 @@ import EmptyState from '@/components/shared/EmptyState';
 import ErrorState from '@/components/shared/ErrorState';
 import Pagination from '@/components/shared/Pagination';
 import Button from '@/components/ui/Button';
+import AiQuotaBadge from '@/components/shared/AiQuotaBadge';
 import { useCourseWorkspace } from '@/features/courses/hooks/useCourseWorkspace';
+import { useAiQuota } from '@/hooks/useAiQuota';
 import { useDebounce } from '@/hooks/useDebounce';
 import { getErrorMessage, getRequestId } from '@/utils/getErrorMessage';
 import DocumentFilters from '../components/DocumentFilters';
@@ -25,6 +27,8 @@ import { PAGE_SIZE } from '../constants';
 export default function DocumentsPage() {
     const { course } = useCourseWorkspace();
     const courseId = course.id;
+    const remainingQuota = useAiQuota();
+    const isQuotaExhausted = remainingQuota === 0;
 
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
@@ -133,9 +137,21 @@ export default function DocumentsPage() {
                     icon="bi-cloud-arrow-up"
                     title="No documents yet"
                     description="Upload your syllabus, lecture notes or past papers as text-based PDFs. Once a document is ready, AI chat and practice can use it."
-                    actionLabel="Upload your first PDF"
-                    actionIcon="bi-upload"
-                    onAction={() => setIsUploadOpen(true)}
+                    action={
+                        <span
+                            className="d-inline-block"
+                            title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
+                        >
+                            <Button
+                                variant="gradient"
+                                onClick={() => setIsUploadOpen(true)}
+                                disabled={isQuotaExhausted}
+                                leftIcon={<i className="bi bi-upload" aria-hidden="true" />}
+                            >
+                                Upload your first PDF
+                            </Button>
+                        </span>
+                    }
                 />
             );
         }
@@ -150,6 +166,7 @@ export default function DocumentsPage() {
                     downloadingId={downloadingId}
                     retryingId={retryingId}
                     isRefreshing={isPlaceholderData}
+                    isQuotaExhausted={isQuotaExhausted}
                 />
                 <Pagination
                     page={meta.page}
@@ -173,14 +190,32 @@ export default function DocumentsPage() {
                         Upload your syllabus, lecture materials and past papers.
                     </p>
                 </div>
-                <Button
-                    variant="gradient"
-                    onClick={() => setIsUploadOpen(true)}
-                    leftIcon={<i className="bi bi-upload" aria-hidden="true" />}
-                >
-                    Upload PDF
-                </Button>
+                <div className="d-flex align-items-center gap-2.5 flex-wrap">
+                    <AiQuotaBadge />
+                    <span
+                        className="d-inline-block"
+                        title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
+                    >
+                        <Button
+                            variant="gradient"
+                            onClick={() => setIsUploadOpen(true)}
+                            disabled={isQuotaExhausted}
+                            leftIcon={<i className="bi bi-upload" aria-hidden="true" />}
+                        >
+                            Upload PDF
+                        </Button>
+                    </span>
+                </div>
             </div>
+
+            {isQuotaExhausted && (
+                <div className="cm-quota-banner" role="status">
+                    <i className="bi bi-info-circle-fill flex-shrink-0" aria-hidden="true" />
+                    <span>
+                        Daily AI limit reached (0 requests left today). New document uploads and retries are paused until daily reset, while viewing and downloading existing documents remain accessible.
+                    </span>
+                </div>
+            )}
 
             <DocumentStatsStrip stats={stats} activeStatus={status} onSelect={selectStatusFromCard} />
 
@@ -204,6 +239,7 @@ export default function DocumentsPage() {
                 onHide={() => setIsUploadOpen(false)}
                 courseId={courseId}
                 onUploaded={handleUploaded}
+                isQuotaExhausted={isQuotaExhausted}
             />
 
             <ConfirmDialog

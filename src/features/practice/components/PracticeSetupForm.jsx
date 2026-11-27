@@ -28,10 +28,11 @@ export default function PracticeSetupForm({
     initialTopicId = '',
     onGenerate,
     isLoading = false,
+    isQuotaExhausted = false,
 }) {
     const hasTopics = topics.length > 0;
     const hasDocuments = readyDocuments.length > 0;
-    const canGenerate = hasTopics && hasDocuments;
+    const canGenerate = hasTopics && hasDocuments && !isQuotaExhausted;
 
     const {
         control,
@@ -101,6 +102,17 @@ export default function PracticeSetupForm({
 
             <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
                 <Modal.Body className="p-4">
+                    {/* Precondition: Daily AI Quota Exhausted */}
+                    {isQuotaExhausted && (
+                        <div className="alert alert-warning py-2.5 px-3 text-xs rounded-3 mb-3 d-flex align-items-start gap-2" role="status">
+                            <i className="bi bi-lock-fill text-warning flex-shrink-0 mt-0.5" aria-hidden="true" />
+                            <div>
+                                <strong>Daily AI request limit reached:</strong> Generating new{' '}
+                                {selectedQuestionType === QUESTION_TYPES.MCQ ? 'MCQ' : 'format'} questions is paused until daily reset.
+                            </div>
+                        </div>
+                    )}
+
                     {/* Precondition: Missing Topics */}
                     {!hasTopics && (
                         <div className="alert alert-warning py-2.5 px-3 text-xs rounded-3 mb-3 d-flex align-items-start gap-2">
@@ -323,29 +335,34 @@ export default function PracticeSetupForm({
                     >
                         Cancel
                     </Button>
-                    <Button
-                        type="submit"
-                        variant="primary"
-                        size="sm"
-                        className="text-xs px-3.5 shadow-2xs d-inline-flex align-items-center gap-1.5"
-                        disabled={!canGenerate || isLoading}
+                    <span
+                        className="d-inline-block"
+                        title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                     >
-                        {isLoading ? (
-                            <>
-                                <span
-                                    className="spinner-border spinner-border-sm"
-                                    role="status"
-                                    aria-hidden="true"
-                                />
-                                <span>Generating…</span>
-                            </>
-                        ) : (
-                            <>
-                                <i className="bi bi-stars" aria-hidden="true" />
-                                <span>Generate Questions</span>
-                            </>
-                        )}
-                    </Button>
+                        <Button
+                            type="submit"
+                            variant="primary"
+                            size="sm"
+                            className="text-xs px-3.5 shadow-2xs d-inline-flex align-items-center gap-1.5"
+                            disabled={!canGenerate || isLoading}
+                        >
+                            {isLoading ? (
+                                <>
+                                    <span
+                                        className="spinner-border spinner-border-sm"
+                                        role="status"
+                                        aria-hidden="true"
+                                    />
+                                    <span>Generating…</span>
+                                </>
+                            ) : (
+                                <>
+                                    <i className="bi bi-stars" aria-hidden="true" />
+                                    <span>Generate Questions</span>
+                                </>
+                            )}
+                        </Button>
+                    </span>
                 </Modal.Footer>
             </form>
         </Modal>

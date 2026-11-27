@@ -150,3 +150,12 @@ These are limits of the current backends. The frontend should work around them a
 | **G8** | Course form lacks exam_date though the API supports it | **RESOLVED** (Stage 1) | Study plan cannot be generated | Added exam_date in Stage 1 courses/schemas.js. |
 | **G9** | Sidebar study-tool links are global, not per course | **RESOLVED** (Stage 1) | Links lead nowhere meaningful | Resolved: course workspace tabs are course-scoped. |
 | **G10** | The shape of POST /practice/questions was not fixed by a schema | **RESOLVED** (Stage 0) | Possible mismatch | Confirmed resolved: schema is strict and matches spec. |
+
+
+## Remaining Open Items (Stage F18 Audit)
+
+1. **Stage B2 Backend Update Pending Owner Approval (`src/app.js` & `src/modules/ai/ai.client.js`):**
+   - `Access-Control-Expose-Headers: X-AI-Requests-Remaining` is not yet exposed by Express CORS, so `useAiQuota()` remains `null` (`AiQuotaBadge` hidden) until Stage B2 is applied.
+   - `PUT` is not yet in CORS `methods`, so `ENABLE_WEIGHT_EDITING` in `src/features/analytics/constants.js` remains `false` (Priority Weights view operates in read-only mode) until Stage B2 is applied.
+2. **Manual Live-Backend Verification Pending:**
+   - Admin user suspension enforcement (`POST /admin/users/:id/suspend` & `/restore`), live `/admin/jobs` & `/health/full` responses, and end-to-end browser QA against running Node + Python AI services were not executed in this headless session.

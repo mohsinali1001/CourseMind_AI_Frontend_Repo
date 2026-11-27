@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { studyPlanService } from '../services/studyPlan.service';
 import { studyPlanKeys } from './studyPlanKeys';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * useGenerateStudyPlan - Mutation hook to generate a goal-based study plan.
@@ -32,19 +32,11 @@ export function useGenerateStudyPlan(courseId, options = {}) {
         },
         onError: (err, variables, context) => {
             const status = err?.response?.status;
-            let message = 'Failed to generate study plan.';
-
-            if (status === 400) {
-                message = getErrorMessage(
-                    err,
-                    'Please set an exam date in the future before generating a study plan.'
-                );
-            } else if (status === 503) {
-                message =
-                    'AI generation timed out or service is temporarily busy. Please try again.';
-            } else {
-                message = getErrorMessage(err, message);
-            }
+            const message =
+                status === 400
+                    ? getAiErrorMessage(err) ||
+                      'Please set an exam date in the future before generating a study plan.'
+                    : getAiErrorMessage(err) || 'Failed to generate study plan.';
 
             toast.error(message);
             options.onError?.(err, variables, context);

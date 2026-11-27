@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { quizDuelService } from '../services/quizDuel.service';
 import { quizDuelKeys } from './quizDuelKeys';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * useStartQuizDuel - Mutation hook to initialize a Quiz Duel against Minimax AI.
@@ -23,21 +23,11 @@ export function useStartQuizDuel(courseId, options = {}) {
         },
         onError: (err, variables, context) => {
             const status = err?.response?.status;
-            let message = 'Failed to start Quiz Duel.';
-
-            if (status === 400) {
-                message = getErrorMessage(
-                    err,
-                    'No active questions available for this topic. Please generate MCQs in Practice first.'
-                );
-            } else if (status === 503) {
-                const serverMsg = err?.response?.data?.error?.message;
-                message = serverMsg
-                    ? `${serverMsg}. Please verify that the Python AI service is running and this topic has active 4-option MCQs generated in Practice.`
-                    : 'Could not start duel: please verify that the Python AI service is running and this topic has active 4-option MCQs in Practice.';
-            } else {
-                message = getErrorMessage(err, message);
-            }
+            const message =
+                status === 400
+                    ? getAiErrorMessage(err) ||
+                      'No active questions available for this topic. Please generate MCQs in Practice first.'
+                    : getAiErrorMessage(err) || 'Failed to start Quiz Duel.';
 
             toast.error(message, { duration: 6000 });
             options.onError?.(err, variables, context);

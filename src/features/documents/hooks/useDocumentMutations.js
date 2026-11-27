@@ -22,7 +22,7 @@ export function useUploadDocument(courseId, options = {}) {
             options.onSuccess?.(data, variables, context);
         },
         onError: (error, variables, context) => {
-            if (!isCanceled(error)) toast.error(getErrorMessage(error, 'Upload failed. Please try again.'));
+            if (!isCanceled(error)) toast.error(getAiErrorMessage(error) || 'Upload failed. Please try again.');
             options.onError?.(error, variables, context);
         },
     });
@@ -43,7 +43,7 @@ export function useRetryDocument(courseId) {
             if (getErrorStatus(error) === 409) {
                 queryClient.invalidateQueries({ queryKey: documentKeys.course(courseId) });
             }
-            toast.error(getErrorMessage(error, 'Could not retry this document.'));
+            toast.error(getAiErrorMessage(error) || 'Could not retry this document.');
         },
     });
 }
@@ -70,15 +70,13 @@ export function useRetryExtraction(courseId, options = {}) {
         onError: (error, variables, context) => {
             const status = getErrorStatus(error);
             let message;
-            if (status === 429) {
-                message = getAiErrorMessage(error);
-            } else if (status === 409) {
+            if (status === 409) {
                 // Show actual backend message on 409 conflict
                 message =
                     error?.response?.data?.error?.message ||
                     getErrorMessage(error, 'The document must finish processing before extraction can be rerun.');
             } else {
-                message = getErrorMessage(error, 'Could not re-run extraction.');
+                message = getAiErrorMessage(error) || 'Could not re-run extraction.';
             }
             toast.error(message);
             options.onError?.(error, variables, context);

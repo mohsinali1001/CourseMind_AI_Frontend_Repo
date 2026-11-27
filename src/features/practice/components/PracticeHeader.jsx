@@ -1,4 +1,5 @@
 import Button from '@/components/ui/Button';
+import AiQuotaBadge from '@/components/shared/AiQuotaBadge';
 
 /**
  * PracticeHeader - Unified editorial header for Generated Practice Question Bank.
@@ -8,6 +9,7 @@ export default function PracticeHeader({
     onOpenGenerate,
     onExitSession,
     bankCount = 0,
+    isQuotaExhausted = false,
 }) {
     return (
         <div className="practice-section-header">
@@ -38,7 +40,8 @@ export default function PracticeHeader({
                 </p>
             </div>
 
-            <div className="d-flex align-items-center gap-2.5 flex-shrink-0">
+            <div className="d-flex align-items-center gap-2.5 flex-shrink-0 flex-wrap">
+                {!isInSession && <AiQuotaBadge />}
                 {isInSession ? (
                     <Button
                         variant="white"
@@ -51,16 +54,26 @@ export default function PracticeHeader({
                         <span>Exit Session</span>
                     </Button>
                 ) : (
-                    <Button
-                        variant="gradient"
-                        size="sm"
-                        className="text-xs fw-semibold px-3.5 py-2 shadow-sm d-inline-flex align-items-center gap-1.5 rounded-3"
-                        onClick={onOpenGenerate}
-                        title="Generate new practice questions with AI"
+                    <span
+                        className="d-inline-block"
+                        title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                     >
-                        <i className="bi bi-stars" aria-hidden="true" />
-                        <span>Generate Questions</span>
-                    </Button>
+                        <Button
+                            variant="gradient"
+                            size="sm"
+                            className="text-xs fw-semibold px-3.5 py-2 shadow-sm d-inline-flex align-items-center gap-1.5 rounded-3"
+                            onClick={onOpenGenerate}
+                            disabled={isQuotaExhausted}
+                            title={
+                                isQuotaExhausted
+                                    ? 'Daily AI request limit reached'
+                                    : 'Generate new practice questions with AI'
+                            }
+                        >
+                            <i className="bi bi-stars" aria-hidden="true" />
+                            <span>Generate Questions</span>
+                        </Button>
+                    </span>
                 )}
             </div>
         </div>

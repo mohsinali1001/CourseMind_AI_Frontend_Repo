@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { practiceService } from '../services/practice.service';
 import { practiceKeys } from './practiceKeys';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * Mutation hook to start a past-paper practice session from reviewed question IDs.
@@ -23,10 +23,8 @@ export function useStartPastPaperSession(courseId, options = {}) {
             options.onSuccess?.(data, variables);
         },
         onError: (err, variables, context) => {
-            const message = getErrorMessage(
-                err,
-                'Could not start past-paper practice session.'
-            );
+            const message =
+                getAiErrorMessage(err) || 'Could not start past-paper practice session.';
             toast.error(message);
             options.onError?.(err, variables, context);
         },

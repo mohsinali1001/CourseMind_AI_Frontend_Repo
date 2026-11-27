@@ -1,4 +1,5 @@
 import Button from '@/components/ui/Button';
+import AiQuotaBadge from '@/components/shared/AiQuotaBadge';
 
 /**
  * ChatHeader - Sleek single-row header bar for AI Study Assistant.
@@ -42,8 +43,9 @@ export default function ChatHeader({
                 )}
             </div>
 
-            {/* Right Group: Mobile History Drawer + Context-Aware Clear/New */}
+            {/* Right Group: Quota Badge + Mobile History Drawer + Context-Aware Clear/New */}
             <div className="chat-header-right">
+                <AiQuotaBadge compact className="d-none d-sm-inline-flex" />
                 {onOpenMobileHistory && (
                     <button
                         type="button"

@@ -11,6 +11,7 @@ export default function DocumentTable({
     downloadingId,
     retryingId,
     isRefreshing = false,
+    isQuotaExhausted = false,
 }) {
     return (
         <div className={`card border-0 shadow-sm rounded-4 bg-white overflow-hidden${isRefreshing ? ' opacity-75' : ''}`}>
@@ -39,6 +40,7 @@ export default function DocumentTable({
                                 onDelete={onDelete}
                                 isDownloading={downloadingId === doc.id}
                                 isRetrying={retryingId === doc.id}
+                                isQuotaExhausted={isQuotaExhausted}
                             />
                         ))}
                     </tbody>

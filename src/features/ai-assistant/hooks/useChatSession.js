@@ -5,7 +5,8 @@ import { useSendMessage } from './useSendMessage';
 import { chatService } from '../services/chat.service';
 import { chatKeys } from './chatKeys';
 import { normalizeStoredMessage } from '../utils/normalizeChatSources';
-import { getErrorMessage, getErrorCode } from '@/utils/getErrorMessage';
+import { getErrorCode } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 const STORAGE_PREFIX = 'coursemind_chat_';
 
@@ -137,7 +138,7 @@ export function useChatSession(courseId) {
                     }
                     toast.error('Chat session not found or does not belong to this course.');
                 } else {
-                    toast.error(getErrorMessage(err, 'Failed to load conversation history.'));
+                    toast.error(getAiErrorMessage(err) || 'Failed to load conversation history.');
                 }
                 return false;
             } finally {
@@ -228,17 +229,11 @@ export function useChatSession(courseId) {
                     // If continuing an old session that was removed, clear session id
                     setSessionId(null);
                     setActiveSession(null);
-                } else if (status === 429) {
-                    userFriendlyError =
-                        'Daily AI query limit reached. Your token quota will reset at 00:00 UTC.';
-                } else if (status === 503 || code === 'SERVICE_UNAVAILABLE') {
-                    userFriendlyError =
-                        'The AI assistant is temporarily busy or unreachable. Your question was saved — please retry.';
                 } else if (err?.code === 'ECONNABORTED' || err?.message?.includes('timeout')) {
                     userFriendlyError =
                         'Reading course materials and generating your answer took longer than 60 seconds. Please try a more specific question.';
                 } else {
-                    userFriendlyError = getErrorMessage(err, userFriendlyError);
+                    userFriendlyError = getAiErrorMessage(err) || userFriendlyError;
                 }
 
                 setLastFailedData({ question: trimmed, options });

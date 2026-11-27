@@ -14,6 +14,7 @@ import PracticeSessionResults from '../components/PracticeSessionResults';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import { useTopics } from '@/features/syllabus/hooks/useTopics';
 import { useReadyDocuments } from '@/features/documents/hooks/useReadyDocuments';
+import { useAiQuota } from '@/hooks/useAiQuota';
 import { usePracticeQuestions } from '../hooks/usePracticeQuestions';
 import { useGenerateFormatQuestions } from '../hooks/useGenerateFormatQuestions';
 import { usePastPaperQuestions } from '../hooks/usePastPaperQuestions';
@@ -28,7 +29,7 @@ import { usePracticeSessionState } from '../hooks/usePracticeSessionState';
 import { practiceKeys } from '../hooks/practiceKeys';
 import { practiceService } from '../services/practice.service';
 import { PRACTICE_MODES } from '../constants';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 const VALID_MODES = new Set(Object.values(PRACTICE_MODES));
 const PRACTICE_VIEWS = Object.freeze({
@@ -74,6 +75,8 @@ export default function PracticePage() {
     // Data dependencies
     const { topics = [] } = useTopics(courseId);
     const { documents: readyDocuments = [] } = useReadyDocuments(courseId);
+    const remainingQuota = useAiQuota();
+    const isQuotaExhausted = remainingQuota === 0;
 
     const {
         questions = [],
@@ -202,7 +205,7 @@ export default function PracticePage() {
             setSelectedQuestionIds(new Set());
             toast.success(`Practice session started with ${sessionData.total_questions} questions!`);
         } catch (err) {
-            toast.error(getErrorMessage(err, 'Failed to start practice session.'));
+            toast.error(getAiErrorMessage(err) || 'Failed to start practice session.');
         } finally {
             setIsStartingSession(false);
         }
@@ -264,7 +267,7 @@ export default function PracticePage() {
             initSession(data);
             toast.success(`Branch session started with ${data.total_questions} questions!`);
         } catch (err) {
-            const msg = getErrorMessage(err, 'Could not start branch practice session.');
+            const msg = getAiErrorMessage(err) || 'Could not start branch practice session.';
             if (!msg.toLowerCase().includes('no generated practice questions')) {
                 toast.error(msg);
             }
@@ -322,7 +325,7 @@ export default function PracticePage() {
                 queryKey: [...practiceKeys.course(courseId), 'incorrect'],
             });
         } catch (err) {
-            toast.error(getErrorMessage(err, 'Could not submit attempt. Please try again.'));
+            toast.error(getAiErrorMessage(err) || 'Could not submit attempt. Please try again.');
         } finally {
             setIsSubmittingAttempt(false);
         }
@@ -623,7 +626,16 @@ export default function PracticePage() {
                         onOpenGenerate={() => setShowGenerateModal(true)}
                         onExitSession={handleRequestExit}
                         bankCount={questions.length}
+                        isQuotaExhausted={isQuotaExhausted}
                     />
+                    {isQuotaExhausted && (
+                        <div className="cm-quota-banner mb-3" role="status">
+                            <i className="bi bi-info-circle-fill flex-shrink-0" aria-hidden="true" />
+                            <span>
+                                Daily AI limit reached (0 requests left today). Generating new questions is paused until daily reset, while existing question banks and attempt history remain accessible.
+                            </span>
+                        </div>
+                    )}
                     <PracticeQuestionBank
                         questions={questions}
                         isLoading={isLoadingQuestions}
@@ -652,6 +664,7 @@ export default function PracticePage() {
                 initialTopicId={selectedTopicFilter}
                 onGenerate={(values) => generateMutation.mutateAsync(values)}
                 isLoading={generateMutation.isPending}
+                isQuotaExhausted={isQuotaExhausted}
             />
 
             {/* Exit Practice Confirmation Dialog */}

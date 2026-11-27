@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { practiceService } from '../services/practice.service';
 import { practiceKeys } from './practiceKeys';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * Mutation hook to start a practice session from selected question IDs.
@@ -23,10 +23,9 @@ export function useStartPracticeSession(courseId, options = {}) {
             options.onSuccess?.(data, variables);
         },
         onError: (err, variables, context) => {
-            const message = getErrorMessage(
-                err,
-                'Could not start practice session. Please verify selected questions.'
-            );
+            const message =
+                getAiErrorMessage(err) ||
+                'Could not start practice session. Please verify selected questions.';
             toast.error(message);
             options.onError?.(err, variables, context);
         },

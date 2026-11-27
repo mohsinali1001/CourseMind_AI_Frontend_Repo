@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { practiceService } from '../services/practice.service';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * Mutation hook to submit a written answer for a past-paper question.
@@ -18,10 +18,9 @@ export function useSubmitPastPaperAttempt(courseId, sessionId, options = {}) {
             options.onSuccess?.(data, variables);
         },
         onError: (err, variables, context) => {
-            const message = getErrorMessage(
-                err,
-                'Could not save your written answer. Please try again.'
-            );
+            const message =
+                getAiErrorMessage(err) ||
+                'Could not save your written answer. Please try again.';
             toast.error(message);
             options.onError?.(err, variables, context);
         },

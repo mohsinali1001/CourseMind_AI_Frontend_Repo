@@ -38,7 +38,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage F15 Insights B: coverage, gaps and material linking
 - [x] Stage F16 Insights C: knowledge map and priority weights
 - [x] Stage F17 Admin: suspend and restore, jobs monitor, real health
-- [ ] Stage F18 Quota experience, regression pass and polish (not started)
+- [x] Stage F18 Quota experience, regression pass and polish
 
 ## Notes on splitting
 

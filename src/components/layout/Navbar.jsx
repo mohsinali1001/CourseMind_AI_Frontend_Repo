@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import UserProfileModal from '@/features/auth/components/UserProfileModal';
 import BrandLogo from '@/components/shared/BrandLogo';
+import AiQuotaBadge from '@/components/shared/AiQuotaBadge';
 import { getInitials } from '@/utils/getInitials';
 import NotificationBell from '@/features/notifications/components/NotificationBell';
 import { ROLES } from '@/constants/roles';
@@ -88,6 +89,10 @@ export default function Navbar({ isMobileNavOpen = false, onOpenMobileDrawer }) 
                         <i className="bi bi-shield-fill text-purple" aria-hidden="true" />
                         <span>Administrator</span>
                     </span>
+                )}
+
+                {user && !isAdmin && (
+                    <AiQuotaBadge compact className="d-none d-sm-inline-flex" />
                 )}
 
                 {user && !isAdmin && <NotificationBell />}

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { practiceService } from '../services/practice.service';
 import { practiceKeys } from './practiceKeys';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * Mutation hook for submitting an attempt for a question in an active practice session.
@@ -32,10 +32,9 @@ export function useSubmitAttempt(courseId, sessionId, options = {}) {
             options.onSuccess?.(data, variables);
         },
         onError: (err, variables, context) => {
-            const message = getErrorMessage(
-                err,
-                'Could not submit answer attempt. Please try again.'
-            );
+            const message =
+                getAiErrorMessage(err) ||
+                'Could not submit answer attempt. Please try again.';
             toast.error(message);
             options.onError?.(err, variables, context);
         },

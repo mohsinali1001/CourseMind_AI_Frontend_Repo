@@ -1601,3 +1601,60 @@ Differences from the spec or backend:
   - None; `/health/full` is mounted under `/api/v1` in `CourseMind_AI_Backend_Repo/src/routes/index.js`, matching `apiClient`'s `VITE_API_URL` base.
 Lint and build result:
   Lint: 0 errors, 40 warnings. Build: ✓ built in 14.10s.
+
+
+## Stage F18 (Phase 18A): Daily AI Quota Badge, Metered Action Gating & AI Error Standardization   date: 2026-11-27
+Status: done
+Files created:
+  src/components/shared/AiQuotaBadge.jsx - Subscribes to `useAiQuota()`; returns `null` when remaining is `null`/non-numeric (pre-Stage B2); renders accessible color + icon + text tiers (`normal >= 10`, `low < 10`, `exhausted <= 0`) with optional `compact` prop.
+Files changed:
+  src/styles/_status.scss - Added `.cm-quota-badge` (`--compact`, `--normal`, `--low`, `--exhausted`) and `.cm-quota-banner` (`--flush`) styles.
+  src/components/layout/Navbar.jsx - Mounted `<AiQuotaBadge compact className="d-none d-sm-inline-flex" />` for authenticated student users before `<NotificationBell />`.
+  src/features/ai-assistant/components/ChatHeader.jsx - Added `<AiQuotaBadge compact className="d-none d-sm-inline-flex" />` in the chat header actions strip.
+  src/features/ai-assistant/pages/AIChatPage.jsx - Added calm read-only `.cm-quota-banner--flush` when `remaining === 0` and passed `isQuotaExhausted` to `ChatComposer`.
+  src/features/ai-assistant/components/ChatComposer.jsx - Disabled `ChatOptionsBar`, question textarea, and Send button (wrapped with accessible `title="Daily AI request limit reached"`) when `isQuotaExhausted`.
+  src/features/practice/components/PracticeHeader.jsx - Added `<AiQuotaBadge />` and gated the `"Generate Questions"` CTA when `isQuotaExhausted`.
+  src/features/practice/pages/PracticePage.jsx - Added calm read-only `.cm-quota-banner` when `remaining === 0`, passed `isQuotaExhausted` to `PracticeHeader` & `PracticeSetupForm`, and standardized AI error handling to `getAiErrorMessage`.
+  src/features/practice/components/PracticeSetupForm.jsx - Added inline quota-exhausted notice and disabled the Generate submit button (both MCQ and non-MCQ formats) with accessible tooltip when `isQuotaExhausted`.
+  src/features/documents/pages/DocumentsPage.jsx - Added `<AiQuotaBadge />`, calm read-only `.cm-quota-banner`, and disabled Upload PDF CTAs when `remaining === 0`.
+  src/features/documents/components/DocumentTable.jsx - Forwarded `isQuotaExhausted` to `DocumentRow`.
+  src/features/documents/components/DocumentRow.jsx - Disabled failed-document `Retry` and extraction `Re-run` buttons with accessible tooltips when `isQuotaExhausted`, and switched extraction dialog errors to `getAiErrorMessage`.
+  src/features/documents/components/DocumentUploadModal.jsx - Disabled submit button with accessible tooltip when `isQuotaExhausted` and switched upload errors to `getAiErrorMessage`.
+  src/features/documents/components/ExtractionRetryDialog.jsx - Disabled `Re-run Extraction` confirm button with accessible tooltip when `isQuotaExhausted`.
+  src/features/documents/hooks/useDocumentMutations.js - Standardized `useUploadDocument`, `useRetryDocument`, and `useRetryExtraction` error toasts to `getAiErrorMessage`.
+  src/features/ai-assistant/hooks/useChatSession.js - Standardized chat session load and send error messages to `getAiErrorMessage`.
+  src/features/practice/hooks/useGenerateQuestions.js, useGenerateFormatQuestions.js, useStartPracticeSession.js, useStartPastPaperSession.js, useStartBranchSession.js, useSubmitAttempt.js, useSubmitFormatAttempt.js, useSubmitPastPaperAttempt.js - Standardized AI error toasts to `getAiErrorMessage`.
+  src/features/study-plan/hooks/useGenerateStudyPlan.js, useCompletePlanItem.js - Standardized AI error toasts to `getAiErrorMessage`.
+  src/features/quiz-duel/hooks/useStartQuizDuel.js, useSubmitQuizDuelAnswer.js - Standardized AI error toasts to `getAiErrorMessage`.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (41 warnings).
+  - `npm run build` (`vite build`) → succeeded in 8.08s.
+  - Verified `AiQuotaBadge` returns `null` when `useAiQuota()` is `null`, leaving all 6 metered actions enabled when `X-AI-Requests-Remaining` is not exposed.
+What was not finished and why:
+  - Phase 18B (Regression pass & Stage F18 completion) is deferred to the next sub-stage.
+Lint and build result:
+  Lint: 0 errors, 41 warnings. Build: ✓ built in 8.08s.
+
+
+## Stage F18 (Phase 18B & Final Release Summary): Full Regression Pass, Mobile/Accessibility Polish & Final Docs   date: 2026-11-27
+Status: done
+Files created:
+  None in Phase 18B (documentation and audit completion).
+Files changed:
+  docs/02-api-contract.md - Updated Section 3.5 AI error passthrough notes and expanded Appendix A with all endpoints wired across Stages 0–10 and F0–F18 (Auth recovery/delete, Courses `hours_per_day` & `course-dashboard`, Notifications, Admin suspend/restore/jobs, `/health/full`, Document extraction retry, AI Chat options & session history, Practice formats/past-paper/branch/report/history, Study Plan item PATCH & activity history, Analytics priority/evidence/paper-insights/coverage/gaps/material-linking/knowledge-map/weights).
+  docs/04-stage-map.md - Ticked Stage F18 `[x]`; all stages (0–10 and F0–F18) are now marked complete.
+  docs/06-backend-issues.md - Added Remaining Open Items (Stage F18 Audit) covering Stage B2 CORS/PUT/`X-AI-Requests-Remaining` header exposure awaiting owner approval and pending live-backend QA.
+  docs/05-progress-log.md - This final release summary entry.
+What works (tested how):
+  - **Static & Code Audit**:
+    - Verified all public/guest routes (`/`, `/login`, `/register`, `/forgot-password`, `/reset-password`), student routes (`/dashboard`, `/courses`, `/courses/:courseId` + all 9 tabs: `overview`, `documents`, `syllabus`, `past-papers`, `chat`, `practice`, `quiz-duel`, `insights`, `study-plan`), and admin routes (`/admin`, `/admin/users`, `/admin/jobs`, `/admin/courses`) are wired in `src/app/router.jsx` with `ProtectedRoute` / `GuestRoute` role guards.
+    - Verified `Number.isNaN` / empty-state guards across `AdminJobsPage`, `JobsSummary`, `PracticeSessionRunner`, `SessionReportPanel`, `AttemptHistoryList`, `IncorrectReviewList`, `TopicEvidenceDrawer`, `ActivityTimeline`, and `AiQuotaBadge`.
+    - Verified `360px` mobile layout safety (`max-width: calc(100vw - 24px)` / `100vw`, `overflow-x: auto` / `clip` on tables and workspace wrappers, `overflow-wrap: anywhere` on long errors) and keyboard `:focus-visible` focus rings across `src/styles/*.scss`.
+  - **Automated Verification**:
+    - `npm run lint` (`oxlint`) → 0 errors (41 warnings across 354 files).
+    - `npm run build` (`vite build`) → succeeded in 8.40s with all lazy route chunks emitted cleanly.
+What was not finished and why (honest headless limits):
+  - Live end-to-end browser QA against running Node + Python AI + Supabase services (including login/logout/refresh flows, empty vs populated course rendering in browser, `360px` interactive viewport testing, and admin suspension enforcement) could not be executed in this headless session and remains pending manual verification.
+  - Stage B2 backend CORS changes (`PUT` method and `Access-Control-Expose-Headers: X-AI-Requests-Remaining`) await owner approval, so `AiQuotaBadge` stays hidden (`null`) and `ENABLE_WEIGHT_EDITING` remains `false` until B2 is applied.
+Lint and build result:
+  Lint: 0 errors, 41 warnings. Build: ✓ built in 8.40s.

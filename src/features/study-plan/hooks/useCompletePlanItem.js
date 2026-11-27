@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { studyPlanService } from '../services/studyPlan.service';
 import { studyPlanKeys } from './studyPlanKeys';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getAiErrorMessage } from '@/utils/aiErrors';
 
 /**
  * useCompletePlanItem - Mutation hook to mark a study plan item complete.
@@ -37,10 +37,9 @@ export function useCompletePlanItem(courseId, options = {}) {
             options.onSuccess?.(data, variables);
         },
         onError: (err, variables, context) => {
-            const message = getErrorMessage(
-                err,
-                'Could not complete study plan item. Please try again.'
-            );
+            const message =
+                getAiErrorMessage(err) ||
+                'Could not complete study plan item. Please try again.';
             toast.error(message);
             options.onError?.(err, variables, context);
         },

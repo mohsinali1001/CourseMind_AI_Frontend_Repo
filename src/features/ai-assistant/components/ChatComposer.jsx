@@ -11,6 +11,7 @@ export default function ChatComposer({
     onSend,
     isPending = false,
     hasReadyDocs = true,
+    isQuotaExhausted = false,
     preferences,
     onPreferenceChange,
 }) {
@@ -27,7 +28,7 @@ export default function ChatComposer({
     const trimmed = value.trim();
     const isValid =
         trimmed.length >= MIN_QUESTION_LENGTH && trimmed.length <= MAX_QUESTION_LENGTH;
-    const canSubmit = isValid && !isPending && hasReadyDocs;
+    const canSubmit = isValid && !isPending && hasReadyDocs && !isQuotaExhausted;
 
     const handleSubmit = async (e) => {
         e?.preventDefault();
@@ -57,7 +58,7 @@ export default function ChatComposer({
                 <ChatOptionsBar
                     preferences={preferences}
                     onPreferenceChange={onPreferenceChange}
-                    disabled={!hasReadyDocs || isPending}
+                    disabled={!hasReadyDocs || isPending || isQuotaExhausted}
                 />
             )}
 
@@ -68,35 +69,49 @@ export default function ChatComposer({
                         ref={textareaRef}
                         className="chat-textarea"
                         placeholder={
-                            hasReadyDocs
-                                ? 'Ask a question about your course materials...'
-                                : 'Upload course documents in the Documents tab first...'
+                            isQuotaExhausted
+                                ? 'Daily AI request limit reached.'
+                                : hasReadyDocs
+                                    ? 'Ask a question about your course materials...'
+                                    : 'Upload course documents in the Documents tab first...'
                         }
                         value={value}
                         onChange={(e) => onChange(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        disabled={!hasReadyDocs || isPending}
+                        disabled={!hasReadyDocs || isPending || isQuotaExhausted}
+                        title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                         rows={1}
                         aria-label="Ask a question about course materials"
                     />
 
-                    <button
-                        type="submit"
-                        className="btn-chat-send"
-                        disabled={!canSubmit}
-                        title={isPending ? 'Generating answer...' : 'Send question (Enter)'}
-                        aria-label="Send question"
+                    <span
+                        className="d-inline-block"
+                        title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                     >
-                        {isPending ? (
-                            <span
-                                className="spinner-border spinner-border-sm text-white"
-                                role="status"
-                                aria-hidden="true"
-                            />
-                        ) : (
-                            <i className="bi bi-arrow-up fs-6" aria-hidden="true" />
-                        )}
-                    </button>
+                        <button
+                            type="submit"
+                            className="btn-chat-send"
+                            disabled={!canSubmit}
+                            title={
+                                isQuotaExhausted
+                                    ? 'Daily AI request limit reached'
+                                    : isPending
+                                        ? 'Generating answer...'
+                                        : 'Send question (Enter)'
+                            }
+                            aria-label="Send question"
+                        >
+                            {isPending ? (
+                                <span
+                                    className="spinner-border spinner-border-sm text-white"
+                                    role="status"
+                                    aria-hidden="true"
+                                />
+                            ) : (
+                                <i className="bi bi-arrow-up fs-6" aria-hidden="true" />
+                            )}
+                        </button>
+                    </span>
                 </div>
             </form>
         </div>

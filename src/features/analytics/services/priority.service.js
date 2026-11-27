@@ -53,6 +53,30 @@ export const priorityService = {
         );
         return unwrap(res);
     },
+    async getKnowledgeMap(courseId) {
+        const res = await apiClient.get(`/courses/${courseId}/knowledge-map`);
+        return unwrap(res);
+    },
+    async getTopicKnowledge(courseId, topicId, { limit = 20 } = {}) {
+        const res = await apiClient.get(
+            `/courses/${courseId}/knowledge-map/topics/${topicId}`,
+            { params: { limit } },
+        );
+        return unwrap(res);
+    },
+    async getPriorityWeights(courseId) {
+        const res = await apiClient.get(`/courses/${courseId}/priority/weights`);
+        return unwrap(res);
+    },
+    async updatePriorityWeights(courseId, weights) {
+        const res = await apiClient.put(`/courses/${courseId}/priority/weights`, {
+            frequency: weights.frequency,
+            marks: weights.marks,
+            syllabus_weight: weights.syllabus_weight,
+            mastery: weights.mastery,
+        });
+        return unwrap(res);
+    },
 };
 
 export default priorityService;

@@ -1479,3 +1479,72 @@ What works (tested how):
   - Verified in `PracticePage.jsx` that `?mode=generated&topic=<topicId>` preselects the topic in `PracticeSetupForm` / `PracticeGenerateModal` and `PracticeQuestionBank`.
 Lint and build result:
   Lint: 0 errors, 37 warnings. Build: ✓ built in 11.74s.
+
+## Stage F16 (Phase 16A): Curriculum Knowledge Map Table & Topic Knowledge Drawer   date: 2026-11-27
+Status: done
+Files created:
+  src/features/analytics/hooks/useKnowledgeMap.js - TanStack Query hook calling `priorityService.getKnowledgeMap(courseId)`.
+  src/features/analytics/hooks/useTopicKnowledge.js - TanStack Query hook calling `priorityService.getTopicKnowledge(courseId, topicId, { limit })`.
+  src/features/analytics/components/KnowledgeMapTable.jsx - Consolidated Knowledge Map view displaying header & aggregate metric ribbon (`Syllabus Topics`, `Linked Passages`, `Past-Paper Qs`, `Practice Qs`, `Avg Mastery`), filter pills (`All Topics`, `Needs Material`, `Weak / Unassessed`), search & sort toolbar, 6-column fixed-proportion desktop matrix (`Topic`, `Lecture Grounding`, `Past-Paper Questions`, `Practice Drills`, `Mastery Level`, `Actions`) with `<tfoot>` totals row, `< 992px` stacked mobile cards, `Inspect →` drawer trigger, and loading/error/empty states.
+  src/features/analytics/components/TopicKnowledgeDrawer.jsx - React-Bootstrap right-hand `<Offcanvas placement="end">` (`460px` width) displaying `TOPIC KNOWLEDGE GRAPH` header, 3-tile summary strip (`Passages`, `Past-Paper Qs`, `Practice Qs`), three organized sections (`Linked Lecture Passages & Sources`, `Mapped Past-Paper Questions`, `Generated Practice Questions` without exposing answers), loading/error/empty states, and sticky footer CTAs (`Practise Topic`, `Open in Syllabus →`).
+Files changed:
+  src/features/analytics/constants.js - Added `INSIGHTS_VIEWS.KNOWLEDGE_MAP`, `INSIGHTS_VIEWS.WEIGHTS`, and `ENABLE_WEIGHT_EDITING = false`.
+  src/features/analytics/hooks/topicInsightsKeys.js - Added `knowledgeMap`, `topicKnowledge`, and `weights` query keys.
+  src/features/analytics/services/priority.service.js - Added `getKnowledgeMap`, `getTopicKnowledge`, `getPriorityWeights`, and `updatePriorityWeights`.
+  src/features/analytics/components/InsightsViewTabs.jsx - Activated `Knowledge Map` (`?view=knowledge-map`) and added `Priority Weights` (`?view=weights`).
+  src/features/analytics/pages/TopicInsightsPage.jsx - Wired `useKnowledgeMap`, `KnowledgeMapTable`, `TopicKnowledgeDrawer`, `inspectTopicId` state, and `weights` placeholder.
+  src/styles/_analytics.scss - Added Phase 16A styles (`.kmap-*` and `.insights-knowledge-drawer`).
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (38 warnings across existing files).
+  - `npm run build` (`vite build`) → succeeded in 19.04s (`dist/assets/TopicInsightsPage-CzG5jjhA.js` emitted).
+  - Live browser verification against running backend/AI services was not performed in this session.
+What was not finished and why:
+  - Phase 16B (`PriorityWeightsPanel` under `?view=weights`) is deferred to the next sub-stage.
+Lint and build result:
+  Lint: 0 errors, 38 warnings. Build: ✓ built in 19.04s.
+
+## Stage F16 (Phase 16B & Stage F16 Complete): Priority Ranking Weights Panel   date: 2026-11-27
+Status: done
+Files created:
+  src/features/analytics/hooks/usePriorityWeights.js - TanStack Query hook calling `priorityService.getPriorityWeights(courseId)`.
+  src/features/analytics/hooks/useSavePriorityWeights.js - TanStack Query mutation hook calling `priorityService.updatePriorityWeights(courseId, weights)` (gated behind `ENABLE_WEIGHT_EDITING`), invalidating `weights` and `priority` queries on success.
+  src/features/analytics/components/PriorityWeightsPanel.jsx - Priority Ranking Weights Configurator Panel with read-only preview banner (`ENABLE_WEIGHT_EDITING === false`), four interactive factor sliders (`Exam Frequency`, `Question Marks`, `Syllabus Depth`, `Mastery Deficit`) initialized from `data.weights` / `DEFAULT_PRIORITY_WEIGHTS`, live normalized formula preview with stacked segmented bar, `Reset to Defaults`, conditional `Save Weights` button (hidden when `ENABLE_WEIGHT_EDITING === false`), and loading/error states.
+Files changed:
+  src/features/analytics/constants.js - Added `DEFAULT_PRIORITY_WEIGHTS` (`{ frequency: 0.4, marks: 0.25, syllabus_weight: 0.2, mastery: 0.15 }`); confirmed `ENABLE_WEIGHT_EDITING = false`.
+  src/features/analytics/pages/TopicInsightsPage.jsx - Rendered `<PriorityWeightsPanel courseId={courseId} />` when `activeView === INSIGHTS_VIEWS.WEIGHTS`.
+  src/styles/_analytics.scss - Added Phase 16B styles (`.weights-*`).
+  docs/04-stage-map.md - Marked Stage F16 (`Insights C: knowledge map and priority weights`) `[x]`.
+  docs/08-implementation-roadmap.md - Updated `Analytics` (`knowledge-map (2), priority weights GET and PUT`) to `Built (F16; PUT gated behind ENABLE_WEIGHT_EDITING until B2)`.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (38 warnings across existing files).
+  - `npm run build` (`vite build`) → succeeded in 14.57s (`dist/assets/TopicInsightsPage-5jIfc57M.js` emitted).
+  - Confirmed `ENABLE_WEIGHT_EDITING = false` in `src/features/analytics/constants.js` hides the Save button while keeping live what-if slider previewing and `Reset to Defaults` active.
+  - Live browser verification against running backend/AI services was not performed in this session.
+Lint and build result:
+  Lint: 0 errors, 38 warnings. Build: ✓ built in 14.57s.
+
+## Stage F16 (Phase 16A Polish): TopicKnowledgeDrawer Gradient Accent & Resource Filter Tabs   date: 2026-11-27
+Status: done
+Files changed:
+  src/features/analytics/components/TopicKnowledgeDrawer.jsx - Added `3px` top brand gradient hairline accent (`.insights-knowledge-drawer__accent`), pill-style `TOPIC KNOWLEDGE GRAPH` eyebrow, and resource filter tabs (`All (N)`, `Lecture (N)`, `Past Papers (N)`, `Drills (N)`) while keeping practice answers/explanations hidden.
+  src/styles/_analytics.scss - Added `.insights-knowledge-drawer__accent`, `.insights-knowledge-drawer__eyebrow`, `.kmap-drawer-tabs`, `.kmap-drawer-tab`, and `#EFF6FF` `.kmap-table tbody tr.is-selected` highlight.
+Lint and build result:
+  Lint: 0 errors, 38 warnings. Build: ✓ built in 12.92s.
+
+## Stage F16 (Phase 16B Polish): Algorithmic Priority Weights & Calibration 2x2 View   date: 2026-11-27
+Status: done
+Files changed:
+  src/features/analytics/hooks/useSavePriorityWeights.js - Updated success toast to `"Priority ranking weights saved"`.
+  src/features/analytics/components/PriorityWeightsPanel.jsx - Upgraded to `CALIBRATION ENGINE` editorial header with `"Auto-Normalized (Σ = 1.00)"` chip, `"Current Mode: Read-Only System Configuration"` (`Preview Only`) banner when `ENABLE_WEIGHT_EDITING === false`, 2×2 Grounded Factors Grid (`Past-Paper Frequency`, `Question Marks Weight`, `Syllabus Breadth & Prerequisites`, `Mastery Deficit`) with interactive sliders and `0.0 / 0.5 / 1.0` ticks, `Sum & Normalization Status` synthesis card with 4-color segmented bar, live `RANKING MATHEMATICAL EQUATION` box, `Reset to Defaults`, conditional `Save Weight Configuration` button (hidden when `ENABLE_WEIGHT_EDITING === false`), and subordinate explanatory card.
+  src/styles/_analytics.scss - Added `.weights-editorial-header`, `.weights-readonly-card`, `.weights-factors-grid`, `.weights-factor-card`, `.weights-slider-box`, `.weights-synthesis-card`, `.weights-composite-bar`, `.weights-equation-box`, and `.weights-info-footer` styles.
+Lint and build result:
+  Lint: 0 errors, 38 warnings. Build: ✓ built in 13.82s.
+
+## Stage F16 (Phase 16B): Two-Column Calibration Console & Live Topic Re-Rank Preview   date: 2026-11-27
+Status: done
+Files changed:
+  src/features/analytics/components/PriorityWeightsPanel.jsx - Built Two-Column Calibration Console (`1.55fr` / `0.85fr` on `>= 1100px`, `1fr` below): left column with Weight Distribution Continuum bar + 4-item legend, 4 synchronized `%` input + range slider cards (`w₁`–`w₄`), `DYNAMIC SCORE FORMULATION` (`UrgencyScore = 100 × [...]`), `Reset to Defaults (40/25/20/15)`, and conditional `Save & Recalculate Priority Rankings` button (hidden while `ENABLE_WEIGHT_EDITING === false`); right column with `Calibration Impact` real delta tiles (`Exam Yield Weight`, `Syllabus & Mastery Weight`), `Live Topic Re-Rank` Top 5 simulation powered by `usePriority(courseId)` (`topic.factors.values`), `View All N Ranked Units →` CTA, and `Ground Truth Constraint` card.
+  src/features/analytics/pages/TopicInsightsPage.jsx - Passed `onViewPriority={() => handleChangeView(INSIGHTS_VIEWS.PRIORITY)}` to `PriorityWeightsPanel`.
+  src/styles/_analytics.scss - Added `.wcal-*` styles for the Calibration Console and Live Topic Re-Rank cards.
+Lint and build result:
+  Lint: 0 errors, 39 warnings. Build: ✓ built in 8.25s.

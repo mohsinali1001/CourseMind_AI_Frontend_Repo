@@ -36,7 +36,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage F13 Course dashboard integration
 - [x] Stage F14 Insights A: priority ranking, topic evidence and paper insights
 - [x] Stage F15 Insights B: coverage, gaps and material linking
-- [ ] Stage F16 Insights C: knowledge map and priority weights (not started)
+- [x] Stage F16 Insights C: knowledge map and priority weights
 - [ ] Stage F17 Admin: suspend and restore, jobs monitor, real health (not started)
 - [ ] Stage F18 Quota experience, regression pass and polish (not started)
 

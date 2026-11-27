@@ -6,6 +6,8 @@ const VIEW_TABS = [
     { id: INSIGHTS_VIEWS.PAPER_INSIGHTS, label: 'Paper Insights', icon: 'bi-journal-check' },
     { id: INSIGHTS_VIEWS.COVERAGE, label: 'Coverage', icon: 'bi-layers' },
     { id: INSIGHTS_VIEWS.GAPS, label: 'Gaps', icon: 'bi-exclamation-diamond' },
+    { id: INSIGHTS_VIEWS.KNOWLEDGE_MAP, label: 'Knowledge Map', icon: 'bi-diagram-3' },
+    { id: INSIGHTS_VIEWS.WEIGHTS, label: 'Priority Weights', icon: 'bi-sliders' },
 ];
 
 /**

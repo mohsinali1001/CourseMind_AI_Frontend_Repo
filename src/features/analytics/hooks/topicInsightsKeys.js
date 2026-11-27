@@ -16,6 +16,15 @@ export const topicInsightsKeys = {
         topicId,
         limit,
     ],
+    knowledgeMap: (courseId) => [...topicInsightsKeys.all, 'knowledge-map', courseId],
+    topicKnowledge: (courseId, topicId, limit = 20) => [
+        ...topicInsightsKeys.all,
+        'topic-knowledge',
+        courseId,
+        topicId,
+        limit,
+    ],
+    weights: (courseId) => [...topicInsightsKeys.all, 'priority-weights', courseId],
 };
 
 export default topicInsightsKeys;

@@ -8,6 +8,7 @@ import { usePriority } from '../hooks/usePriority';
 import { usePaperInsights } from '../hooks/usePaperInsights';
 import { useCoverage } from '../hooks/useCoverage';
 import { useGaps } from '../hooks/useGaps';
+import { useKnowledgeMap } from '../hooks/useKnowledgeMap';
 import { INSIGHTS_VIEWS } from '../constants';
 import TopicInsightsHeader from '../components/TopicInsightsHeader';
 import InsightsViewTabs from '../components/InsightsViewTabs';
@@ -19,8 +20,11 @@ import PriorityTable from '../components/PriorityTable';
 import PaperInsightsTable from '../components/PaperInsightsTable';
 import CoverageTable from '../components/CoverageTable';
 import GapList from '../components/GapList';
+import KnowledgeMapTable from '../components/KnowledgeMapTable';
+import PriorityWeightsPanel from '../components/PriorityWeightsPanel';
 import TopicEvidenceDrawer from '../components/TopicEvidenceDrawer';
 import MaterialLinkDrawer from '../components/MaterialLinkDrawer';
+import TopicKnowledgeDrawer from '../components/TopicKnowledgeDrawer';
 import { coursePath, COURSE_TAB } from '@/constants/routes';
 import { getErrorMessage, getRequestId } from '@/utils/getErrorMessage';
 
@@ -36,6 +40,7 @@ export default function TopicInsightsPage() {
     const { course } = useCourseWorkspace() || {};
     const [selectedTopic, setSelectedTopic] = useState({ id: null, title: '' });
     const [linkingTopic, setLinkingTopic] = useState(null);
+    const [inspectTopicId, setInspectTopicId] = useState(null);
 
     const handleSelectTopic = (topicId, topicTitle = '') => {
         setSelectedTopic({ id: topicId, title: topicTitle });
@@ -89,6 +94,10 @@ export default function TopicInsightsPage() {
         enabled: activeView === INSIGHTS_VIEWS.GAPS,
     });
 
+    const knowledgeMapQuery = useKnowledgeMap(courseId, {
+        enabled: activeView === INSIGHTS_VIEWS.KNOWLEDGE_MAP,
+    });
+
     const handleRefresh = () => {
         refetch();
         if (activeView === INSIGHTS_VIEWS.PRIORITY) {
@@ -99,6 +108,8 @@ export default function TopicInsightsPage() {
             coverageQuery.refetch();
         } else if (activeView === INSIGHTS_VIEWS.GAPS) {
             gapsQuery.refetch();
+        } else if (activeView === INSIGHTS_VIEWS.KNOWLEDGE_MAP) {
+            knowledgeMapQuery.refetch();
         }
     };
 
@@ -237,6 +248,28 @@ export default function TopicInsightsPage() {
                 />
             )}
 
+            {/* TAB 6: Knowledge Map (Stage F16 Phase 16A) */}
+            {activeView === INSIGHTS_VIEWS.KNOWLEDGE_MAP && (
+                <KnowledgeMapTable
+                    courseId={courseId}
+                    data={knowledgeMapQuery.data}
+                    selectedTopicId={inspectTopicId}
+                    onInspectTopic={setInspectTopicId}
+                    isLoading={knowledgeMapQuery.isLoading}
+                    isError={knowledgeMapQuery.isError}
+                    error={knowledgeMapQuery.error}
+                    onRetry={() => knowledgeMapQuery.refetch()}
+                />
+            )}
+
+            {/* TAB 7: Priority Weights (Stage F16 Phase 16B) */}
+            {activeView === INSIGHTS_VIEWS.WEIGHTS && (
+                <PriorityWeightsPanel
+                    courseId={courseId}
+                    onViewPriority={() => handleChangeView(INSIGHTS_VIEWS.PRIORITY)}
+                />
+            )}
+
             {/* Right-hand Topic Evidence Slide-Over Drawer */}
             <TopicEvidenceDrawer
                 courseId={courseId}
@@ -250,6 +283,13 @@ export default function TopicInsightsPage() {
                 courseId={courseId}
                 topic={linkingTopic}
                 onClose={() => setLinkingTopic(null)}
+            />
+
+            {/* Right-hand Topic Knowledge Slide-Over Drawer (Stage F16 Phase 16A) */}
+            <TopicKnowledgeDrawer
+                courseId={courseId}
+                topicId={inspectTopicId}
+                onClose={() => setInspectTopicId(null)}
             />
         </div>
     );

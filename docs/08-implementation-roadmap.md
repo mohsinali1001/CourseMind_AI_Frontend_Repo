@@ -547,7 +547,7 @@ coverage, gaps, material suggestions, material link
 Built (F15)
 Analytics
 knowledge-map (2), priority weights GET and PUT
-F16 (PUT needs B2)
+Built (F16; PUT gated behind ENABLE_WEIGHT_EDITING until B2)
 Appendix B: Decisions and manual steps for the project owner
 Supabase dashboard: change the Reset Password email template as described in Stage B1 and set the Site URL. Without it, password recovery cannot work.
 Approve or decline Stage B2. Declining leaves the quota display and priority weight saving unavailable, and everything else is unaffected.

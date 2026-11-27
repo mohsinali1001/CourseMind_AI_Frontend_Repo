@@ -60,6 +60,17 @@ export const INSIGHTS_VIEWS = Object.freeze({
     PAPER_INSIGHTS: 'paper-insights',
     COVERAGE: 'coverage',
     GAPS: 'gaps',
+    KNOWLEDGE_MAP: 'knowledge-map',
+    WEIGHTS: 'weights',
+});
+
+export const ENABLE_WEIGHT_EDITING = false;
+
+export const DEFAULT_PRIORITY_WEIGHTS = Object.freeze({
+    frequency: 0.4,
+    marks: 0.25,
+    syllabus_weight: 0.2,
+    mastery: 0.15,
 });
 
 export const PRIORITY_LEVELS = Object.freeze({

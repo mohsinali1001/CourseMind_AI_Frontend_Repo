@@ -131,6 +131,9 @@ Format: `[Stage N] file: problem / what the frontend needs / workaround in use`.
 [Stage F0] platform health check (Section 5): usePlatformHealth is hardcoded to healthy and calls /health, not /health/full.
   Frontend will integrate real health reporting once Stage F17 is reached.
 
+[Stage F15] analytics coverage & material suggestions: GET /courses/:courseId/coverage returns `{ threshold_for_enough, topics: [{ topic_id, topic_title, status, linked_chunk_count, links }] }`; GET /courses/:courseId/topics/:topicId/material/suggestions returns `{ topic_id, suggestions: [{ chunk_id, document_id, document_title, chunk_index, content_preview, page_start, page_end, similarity }], threshold }` (excerpt is `content_preview`, pages are `page_start`/`page_end`).
+  Frontend normalizes suggestion arrays and reads `content_preview || excerpt || content || text` and `page_start ?? page_number` defensively. There is no endpoint to list/unlink already-linked passages separately, so the drawer omits unlink controls.
+
 ## Known gaps from the specification (workarounds apply)
 
 These are limits of the current backends. The frontend should work around them as shown; none requires changes to proceed except the first.

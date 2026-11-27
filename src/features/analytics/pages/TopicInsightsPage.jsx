@@ -1,23 +1,63 @@
-import { useParams, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import EmptyState from '@/components/shared/EmptyState';
 import ErrorState from '@/components/shared/ErrorState';
 import { useCourseWorkspace } from '@/features/courses/hooks/useCourseWorkspace';
 import { useTopicInsights } from '../hooks/useTopicInsights';
+import { usePriority } from '../hooks/usePriority';
+import { usePaperInsights } from '../hooks/usePaperInsights';
+import { useCoverage } from '../hooks/useCoverage';
+import { useGaps } from '../hooks/useGaps';
+import { INSIGHTS_VIEWS } from '../constants';
 import TopicInsightsHeader from '../components/TopicInsightsHeader';
+import InsightsViewTabs from '../components/InsightsViewTabs';
 import TopicInsightsStats from '../components/TopicInsightsStats';
 import TopicFrequencyNotice from '../components/TopicFrequencyNotice';
 import TopicInsightsTable from '../components/TopicInsightsTable';
 import TopicInsightsSkeleton from '../components/TopicInsightsSkeleton';
+import PriorityTable from '../components/PriorityTable';
+import PaperInsightsTable from '../components/PaperInsightsTable';
+import CoverageTable from '../components/CoverageTable';
+import GapList from '../components/GapList';
+import TopicEvidenceDrawer from '../components/TopicEvidenceDrawer';
+import MaterialLinkDrawer from '../components/MaterialLinkDrawer';
 import { coursePath, COURSE_TAB } from '@/constants/routes';
 import { getErrorMessage, getRequestId } from '@/utils/getErrorMessage';
 
+const VALID_VIEWS = Object.values(INSIGHTS_VIEWS);
+
 /**
- * TopicInsightsPage — Stage 5 Topic Insights screen.
- * Displays per-topic exam frequency, practice accuracy, recency, and performance labels.
+ * TopicInsightsPage — Stage 5 + Stage F14 Topic Insights screen.
+ * Sub-views synced with ?view=overview|priority|paper-insights.
  */
 export default function TopicInsightsPage() {
     const { courseId } = useParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const { course } = useCourseWorkspace() || {};
+    const [selectedTopic, setSelectedTopic] = useState({ id: null, title: '' });
+    const [linkingTopic, setLinkingTopic] = useState(null);
+
+    const handleSelectTopic = (topicId, topicTitle = '') => {
+        setSelectedTopic({ id: topicId, title: topicTitle });
+    };
+
+    const handleCloseEvidence = () => {
+        setSelectedTopic({ id: null, title: '' });
+    };
+
+    const rawView = searchParams.get('view');
+    const activeView = VALID_VIEWS.includes(rawView) ? rawView : INSIGHTS_VIEWS.OVERVIEW;
+
+    const handleChangeView = (nextView) => {
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                next.set('view', nextView);
+                return next;
+            },
+            { replace: true }
+        );
+    };
 
     const {
         topics,
@@ -33,13 +73,42 @@ export default function TopicInsightsPage() {
         refetch,
     } = useTopicInsights(courseId);
 
-    // ── 1. Loading State ───────────────────────────────────────────────────────
-    if (isLoading) {
+    const priorityQuery = usePriority(courseId, {
+        enabled: activeView === INSIGHTS_VIEWS.PRIORITY,
+    });
+
+    const paperInsightsQuery = usePaperInsights(courseId, {
+        enabled: activeView === INSIGHTS_VIEWS.PAPER_INSIGHTS,
+    });
+
+    const coverageQuery = useCoverage(courseId, {
+        enabled: activeView === INSIGHTS_VIEWS.COVERAGE,
+    });
+
+    const gapsQuery = useGaps(courseId, {
+        enabled: activeView === INSIGHTS_VIEWS.GAPS,
+    });
+
+    const handleRefresh = () => {
+        refetch();
+        if (activeView === INSIGHTS_VIEWS.PRIORITY) {
+            priorityQuery.refetch();
+        } else if (activeView === INSIGHTS_VIEWS.PAPER_INSIGHTS) {
+            paperInsightsQuery.refetch();
+        } else if (activeView === INSIGHTS_VIEWS.COVERAGE) {
+            coverageQuery.refetch();
+        } else if (activeView === INSIGHTS_VIEWS.GAPS) {
+            gapsQuery.refetch();
+        }
+    };
+
+    // ── 1. Loading State (Overview initial load) ──────────────────────────────
+    if (isLoading && activeView === INSIGHTS_VIEWS.OVERVIEW) {
         return <TopicInsightsSkeleton />;
     }
 
-    // ── 2. Error State ─────────────────────────────────────────────────────────
-    if (isError) {
+    // ── 2. Error State (Overview initial load) ────────────────────────────────
+    if (isError && activeView === INSIGHTS_VIEWS.OVERVIEW) {
         return (
             <div className="py-4">
                 <ErrorState
@@ -52,8 +121,8 @@ export default function TopicInsightsPage() {
         );
     }
 
-    // ── 3. Precondition: No syllabus topics exist yet ──────────────────────────
-    if (!topics || topics.length === 0) {
+    // ── 3. Precondition: No syllabus topics exist yet ─────────────────────────
+    if (activeView === INSIGHTS_VIEWS.OVERVIEW && (!topics || topics.length === 0)) {
         return (
             <div className="card border-0 shadow-sm rounded-4 p-5 bg-white text-center">
                 <EmptyState
@@ -73,7 +142,7 @@ export default function TopicInsightsPage() {
         );
     }
 
-    // ── 4. Main Success View ───────────────────────────────────────────────────
+    // ── 4. Main Success View ──────────────────────────────────────────────────
     return (
         <div className="topic-insights-workspace pb-5">
             {/* Header: title, exam countdown indicator, refresh button */}
@@ -82,27 +151,105 @@ export default function TopicInsightsPage() {
                 course={course}
                 examDate={examDate}
                 daysToExam={daysToExam}
-                isFetching={isFetching}
-                onRefresh={refetch}
+                isFetching={isFetching || priorityQuery.isFetching}
+                onRefresh={handleRefresh}
             />
 
-            {/* 3 Summary Cards: Weak topics, Unpractised topics, Exam countdown */}
-            <TopicInsightsStats
-                courseId={courseId}
-                weakCount={weakCount}
-                unpractisedCount={unpractisedCount}
-                daysToExam={daysToExam}
-                examDate={examDate}
+            {/* Sub-view Switcher: Overview | Priority Ranking | Paper Insights */}
+            <InsightsViewTabs
+                activeView={activeView}
+                onChangeView={handleChangeView}
             />
 
-            {/* Grounding Notice: displayed when course_has_frequency_data is false */}
-            {!courseHasFrequencyData && <TopicFrequencyNotice courseId={courseId} />}
+            {/* TAB 1: Overview (Stage 5) */}
+            {activeView === INSIGHTS_VIEWS.OVERVIEW && (
+                <>
+                    <TopicInsightsStats
+                        courseId={courseId}
+                        weakCount={weakCount}
+                        unpractisedCount={unpractisedCount}
+                        daysToExam={daysToExam}
+                        examDate={examDate}
+                    />
 
-            {/* Table & Cards: sortable, filterable list of topics with Practise action */}
-            <TopicInsightsTable
+                    {!courseHasFrequencyData && <TopicFrequencyNotice courseId={courseId} />}
+
+                    <TopicInsightsTable
+                        courseId={courseId}
+                        topics={topics}
+                        courseHasFrequencyData={courseHasFrequencyData}
+                    />
+                </>
+            )}
+
+            {/* TAB 2: Priority Ranking (Stage F14 Phase 14A) */}
+            {activeView === INSIGHTS_VIEWS.PRIORITY && (
+                <PriorityTable
+                    courseId={courseId}
+                    data={priorityQuery.data}
+                    courseHasFrequencyData={courseHasFrequencyData}
+                    selectedTopicId={selectedTopic.id}
+                    onSelectTopic={handleSelectTopic}
+                    isLoading={priorityQuery.isLoading}
+                    isError={priorityQuery.isError}
+                    error={priorityQuery.error}
+                    onRetry={() => priorityQuery.refetch()}
+                />
+            )}
+
+            {/* TAB 3: Paper Insights (Stage F14 Phase 14B) */}
+            {activeView === INSIGHTS_VIEWS.PAPER_INSIGHTS && (
+                <PaperInsightsTable
+                    courseId={courseId}
+                    data={paperInsightsQuery.data}
+                    selectedTopicId={selectedTopic.id}
+                    onSelectTopic={handleSelectTopic}
+                    isLoading={paperInsightsQuery.isLoading}
+                    isError={paperInsightsQuery.isError}
+                    error={paperInsightsQuery.error}
+                    onRetry={() => paperInsightsQuery.refetch()}
+                />
+            )}
+
+            {/* TAB 4: Curriculum Material Coverage (Stage F15 Phase 15A) */}
+            {activeView === INSIGHTS_VIEWS.COVERAGE && (
+                <CoverageTable
+                    courseId={courseId}
+                    data={coverageQuery.data}
+                    onOpenLinkDrawer={setLinkingTopic}
+                    isLoading={coverageQuery.isLoading}
+                    isError={coverageQuery.isError}
+                    error={coverageQuery.error}
+                    onRetry={() => coverageQuery.refetch()}
+                />
+            )}
+
+            {/* TAB 5: Curriculum & Preparation Gaps (Stage F15 Phase 15A) */}
+            {activeView === INSIGHTS_VIEWS.GAPS && (
+                <GapList
+                    courseId={courseId}
+                    data={gapsQuery.data}
+                    onOpenLinkDrawer={setLinkingTopic}
+                    isLoading={gapsQuery.isLoading}
+                    isError={gapsQuery.isError}
+                    error={gapsQuery.error}
+                    onRetry={() => gapsQuery.refetch()}
+                />
+            )}
+
+            {/* Right-hand Topic Evidence Slide-Over Drawer */}
+            <TopicEvidenceDrawer
                 courseId={courseId}
-                topics={topics}
-                courseHasFrequencyData={courseHasFrequencyData}
+                topicId={selectedTopic.id}
+                topicTitle={selectedTopic.title}
+                onClose={handleCloseEvidence}
+            />
+
+            {/* Right-hand Material Linking Slide-Over Drawer (Stage F15 Phase 15B) */}
+            <MaterialLinkDrawer
+                courseId={courseId}
+                topic={linkingTopic}
+                onClose={() => setLinkingTopic(null)}
             />
         </div>
     );

@@ -1381,3 +1381,101 @@ What works (tested how):
   - `npm run build` (`vite build`) → succeeded in 9.39s.
 Lint and build result:
   Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 9.39s.
+
+## Stage F14 (Phase 14A): Insights Sub-View Tabs, Priority Ranking & Factor Breakdown   date: 2026-11-27
+Status: done
+Files created:
+  src/features/analytics/services/priority.service.js - Axios service exposing `getPriority` (`GET /courses/:courseId/priority`), `getTopicEvidence` (`GET /courses/:courseId/topics/:topicId/evidence`), and `getPaperInsights` (`GET /courses/:courseId/paper-insights`).
+  src/features/analytics/hooks/usePriority.js - TanStack Query hook calling `priorityService.getPriority(courseId)`.
+  src/features/analytics/components/InsightsViewTabs.jsx - Segmented pill switcher for `Overview`, `Priority Ranking`, and `Paper Insights`.
+  src/features/analytics/components/PriorityFactorBreakdown.jsx - Expandable 4-column algorithmic factor weight breakdown (`Exam Frequency`, `Question Marks`, `Syllabus Breadth`, `Mastery Deficit`) displaying normalized values (`0.00–1.00`) and backend weights/helpers.
+  src/features/analytics/components/PriorityTable.jsx - Priority Ranking view with `TopicFrequencyNotice` reliability guard, dynamic formula pill, tier filter bar (`All`, `High ≥70`, `Medium 40–69`, `Low <40`), desktop table + mobile stacked cards, expandable factor breakdown, `Evidence →` trigger, and loading/error/empty/success states.
+Files changed:
+  src/features/analytics/constants.js - Added `INSIGHTS_VIEWS` and `PRIORITY_LEVELS`.
+  src/features/analytics/hooks/topicInsightsKeys.js - Added `priority`, `evidence`, and `paperInsights` query keys.
+  src/features/analytics/pages/TopicInsightsPage.jsx - Synced `?view=overview|priority|paper-insights` via `useSearchParams`, wired `InsightsViewTabs`, `usePriority`, `selectedTopicId` state, and `PriorityTable` while keeping Stage 5 `Overview` intact.
+  src/styles/_analytics.scss - Added Phase 14A styles (`.insights-view-tabs`, `.priority-header-card`, `.priority-table-card`, `.priority-breakdown-box`, `.priority-mobile-*`).
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (32 pre-existing warnings across other files).
+  - `npm run build` (`vite build`) → succeeded in 12.07s (`dist/assets/TopicInsightsPage-C2nSjkiD.js` emitted).
+What was not finished and why:
+  - Phase 14B (`TopicEvidenceDrawer` and `PaperInsightsTable`) is deferred to the next sub-stage.
+Lint and build result:
+  Lint: 0 errors, 32 pre-existing warnings. Build: ✓ built in 12.07s.
+
+## Stage F14 (Phase 14B & Stage F14 Complete): Topic Evidence Drawer & Paper Insights View   date: 2026-11-27
+Status: done
+Files created:
+  src/features/analytics/hooks/useTopicEvidence.js - TanStack Query hook calling `priorityService.getTopicEvidence(courseId, topicId)` when `courseId` and `topicId` are set.
+  src/features/analytics/hooks/usePaperInsights.js - TanStack Query hook calling `priorityService.getPaperInsights(courseId)` when `?view=paper-insights` is active.
+  src/features/analytics/components/TopicEvidenceDrawer.jsx - React-Bootstrap right-hand `<Offcanvas placement="end">` (`440px` width) displaying `EXAM CORPUS EVIDENCE` header, topic title, 3-tile summary strip (`Questions`, `Total Marks`, `Max Single` gated by `frequency.data_sufficient`), reliability status pill, scrollable `12px`-radius exam citation cards (`year`, `document_title`, `question_number`, `marks`, `question_text`, `page_number`), loading/error/empty states, and sticky footer CTAs (`Practise This Topic`, `Open in Syllabus`, `Close Evidence`).
+  src/features/analytics/components/PaperInsightsTable.jsx - Past-paper topic breakdown view (`Past-Paper Examination Trends`) with sample status & 4-tile summary strip (`Total Questions`, `Papers Analyzed`, `Most Recurring`, `Max Question Value`), `TopicFrequencyNotice` / reliability banner when `reliable === false`, filter chips (`All Topics`, `Often Examined`, `High Marks`), search bar, 7-column fixed-proportion desktop table (`>= 992px`), `< 992px` mobile cards, `Evidence →` drawer trigger, and statistical reliability footer.
+Files changed:
+  src/features/analytics/pages/TopicInsightsPage.jsx - Wired `usePaperInsights`, `PaperInsightsTable`, `TopicEvidenceDrawer`, and `selectedTopic` (`{ id, title }`) across `PriorityTable` and `PaperInsightsTable`.
+  src/styles/_analytics.scss - Added Phase 14B styles (`.insights-evidence-drawer`, `.insights-evidence-summary-strip`, `.insights-evidence-card`, `.insights-evidence-cta-*`, `.paper-insights-*`).
+  docs/04-stage-map.md - Marked Stage F14 (`Insights A: priority ranking, topic evidence and paper insights`) `[x]`.
+  docs/08-implementation-roadmap.md - Updated `Analytics` (`priority, evidence, paper-insights`) to `Built (F14)`.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (34 warnings across existing files).
+  - `npm run build` (`vite build`) → succeeded in 5.89s (`dist/assets/TopicInsightsPage-DgkZgF8r.js` emitted).
+  - Live browser verification against running backend/AI services was not performed in this session.
+Lint and build result:
+  Lint: 0 errors, 34 warnings. Build: ✓ built in 5.89s.
+
+## Stage F15 (Phase 15A): Curriculum Material Coverage & Gaps Views   date: 2026-11-27
+Status: done
+Files created:
+  src/features/analytics/hooks/useCoverage.js - TanStack Query hook calling `priorityService.getCoverage(courseId)`.
+  src/features/analytics/hooks/useGaps.js - TanStack Query hook calling `priorityService.getGaps(courseId)`.
+  src/features/analytics/components/CoverageTable.jsx - Curriculum Material Coverage view displaying summary chips (`All Topics`, `No Material`, `Thin`, `Enough` with `formatPercent`), status filter pills, topic search, fixed-proportion desktop table (`>= 992px`) + `< 992px` mobile cards with semantic status badges (`No Material`, `Thin Material`, `Enough Material`), `"Link Material"` / `"Link More"` triggers for Phase 15B's drawer, below-threshold footnote banner, and loading/error/empty states.
+  src/features/analytics/components/GapList.jsx - Severity-sorted (`high` → `medium` → `low` → unknown) Curriculum & Preparation Gaps view with severity filter pills, backend `reason` + `recommended_action`, graceful fallback formatting for unrecognized `gap_type` values, optional `"Link Material"` button for material gaps, and `GapActionButton`.
+  src/features/analytics/components/GapActionButton.jsx - Routes `no_material`/`thin_material` to Documents, `material_but_no_practice`/`often_examined_but_weak`/`never_assessed` to Practice (`?mode=generated&topic=<topicId>`), and unknown gap types safely to Syllabus.
+Files changed:
+  src/features/analytics/constants.js - Added `INSIGHTS_VIEWS.COVERAGE`, `INSIGHTS_VIEWS.GAPS`, `COVERAGE_LEVELS`, and `GAP_SEVERITY_ORDER`.
+  src/features/analytics/hooks/topicInsightsKeys.js - Added `coverage`, `gaps`, and `materialSuggestions` query keys.
+  src/features/analytics/services/priority.service.js - Added `getCoverage`, `getGaps`, `getMaterialSuggestions`, and strict `linkTopicMaterial`.
+  src/features/analytics/components/InsightsViewTabs.jsx - Added `Coverage` and `Gaps` sub-view tabs.
+  src/features/analytics/pages/TopicInsightsPage.jsx - Wired `useCoverage`, `useGaps`, `CoverageTable`, `GapList`, and `_linkingTopic` / `setLinkingTopic` state for Phase 15B.
+  src/styles/_analytics.scss - Added Phase 15A styles (`.coverage-*` and `.gap-*`).
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (36 warnings across existing files).
+  - `npm run build` (`vite build`) → succeeded in 12.96s (`dist/assets/TopicInsightsPage-BA7OgGnO.js` emitted).
+  - Live browser verification against running backend/AI services was not performed in this session.
+What was not finished and why:
+  - Phase 15B (`MaterialLinkDrawer`) is deferred to the next sub-stage.
+Lint and build result:
+  Lint: 0 errors, 36 warnings. Build: ✓ built in 12.96s.
+
+## Stage F15 (Phase 15B & Stage F15 Complete): Material Linking Slide-Over Drawer   date: 2026-11-27
+Status: done
+Files created:
+  src/features/analytics/hooks/useMaterialSuggestions.js - TanStack Query hook calling `priorityService.getMaterialSuggestions(courseId, topicId, { limit })` with defensive array normalization (`raw`, `raw.suggestions`, `raw.items`).
+  src/features/analytics/hooks/useLinkMaterial.js - TanStack Query mutation hook calling `priorityService.linkTopicMaterial` (`method: 'ai' | 'manual'`), showing toast feedback via `getAiErrorMessage`, and invalidating `coverage`, `gaps`, `priority`, and `course` queries on success.
+  src/features/analytics/components/MaterialLinkDrawer.jsx - React-Bootstrap right-hand `<Offcanvas placement="end">` (`440px` width) with `LINK LEARNING MATERIAL` header, dynamic coverage status banner, `AI Suggestions` / `Manual Pick` segmented switcher, document filter + passage keyword search, `12px`-radius suggestion cards (`similarity` match pill, `Rank #N`, `document_title`, `page_start`–`page_end`, `content_preview`, and `Link This Material` / `Material Linked` states), Zod-validated manual chunk UUID form (`method: 'manual'`), loading/error/empty states, and sticky footer (`Done`).
+Files changed:
+  src/features/analytics/pages/TopicInsightsPage.jsx - Mounted `<MaterialLinkDrawer>` wired to `linkingTopic` / `setLinkingTopic` from `CoverageTable` and `GapList`.
+  src/styles/_analytics.scss - Added Phase 15B drawer styles (`.insights-material-*`).
+  docs/04-stage-map.md - Marked Stage F15 (`Insights B: coverage, gaps and material linking`) `[x]`.
+  docs/08-implementation-roadmap.md - Updated `Analytics` (`coverage, gaps, material suggestions, material link`) to `Built (F15)`.
+  docs/06-backend-issues.md - Documented Stage F15 contract notes for `coverage`, `gaps`, and `material/suggestions`.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (38 warnings across existing files).
+  - `npm run build` (`vite build`) → succeeded in 13.27s (`dist/assets/TopicInsightsPage-DdY5wrkn.js` emitted).
+  - Live browser verification against running backend/AI services was not performed in this session.
+Lint and build result:
+  Lint: 0 errors, 38 warnings. Build: ✓ built in 13.27s.
+
+## Stage F15: Diagnostic Curriculum Gaps View & Deterministic Action Routing   date: 2026-11-27
+Status: done
+Files changed:
+  src/features/analytics/constants.js - Added `GAP_SEVERITY_WEIGHT`, `GAP_TYPE_META` (`no_material`, `often_examined_but_weak`, `thin_material`, `material_but_no_practice`, `never_assessed`), and `formatUnknownGapType()`.
+  src/features/analytics/services/priority.service.js - Normalized `getGaps(courseId)` defensively across `raw`, `raw.gaps`, and `raw.items`.
+  src/features/analytics/components/GapList.jsx - Upgraded to Deficiency Radar header card with 4-tile real severity summary strip (`Total Gaps`, `Critical / High`, `Medium`, `Low / Notices`), severity filter & search toolbar, severity-sorted `12px`-radius `.gaps-card` items with `4px` left semantic accent stripes, `Diagnostic Finding` + `RECOMMENDED ACTION` callouts, resilient unknown `gap_type` fallback, and all 4 UI states.
+  src/features/analytics/components/GapActionButton.jsx - Implemented deterministic action routing (`no_material`/`thin_material` → `Link Material` drawer + `View in Documents →`; `material_but_no_practice`/`often_examined_but_weak` → `Practise Topic` `?mode=generated&topic=`; `never_assessed` → `Start Assessment` `?mode=generated&topic=`; unknown `gap_type` → `Review Topic →`).
+  src/styles/_analytics.scss - Added `.gaps-hero-card`, `.gaps-summary-*`, `.gaps-toolbar-card`, `.gaps-filter-btn`, `.gaps-search-input`, `.gaps-card`, `.gaps-recommendation-box`, `.gaps-type-pill`, `.gaps-severity-pill`, and responsive `.gap-action-btn` styles.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (37 warnings across existing files).
+  - `npm run build` (`vite build`) → succeeded in 11.74s (`dist/assets/TopicInsightsPage-WD0_8k_H.js` emitted).
+  - Verified in `PracticePage.jsx` that `?mode=generated&topic=<topicId>` preselects the topic in `PracticeSetupForm` / `PracticeGenerateModal` and `PracticeQuestionBank`.
+Lint and build result:
+  Lint: 0 errors, 37 warnings. Build: ✓ built in 11.74s.

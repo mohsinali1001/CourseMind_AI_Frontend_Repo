@@ -53,3 +53,55 @@ export const SORT_OPTIONS = Object.freeze([
     { value: 'recency_desc', label: 'Least Recently Practised', field: SORT_FIELDS.RECENCY, dir: 'desc' },
     { value: 'title_asc', label: 'Topic Title (A-Z)', field: SORT_FIELDS.TITLE, dir: 'asc' },
 ]);
+
+export const INSIGHTS_VIEWS = Object.freeze({
+    OVERVIEW: 'overview',
+    PRIORITY: 'priority',
+    PAPER_INSIGHTS: 'paper-insights',
+    COVERAGE: 'coverage',
+    GAPS: 'gaps',
+});
+
+export const PRIORITY_LEVELS = Object.freeze({
+    HIGH: 'high',
+    MEDIUM: 'medium',
+    LOW: 'low',
+});
+
+export const COVERAGE_LEVELS = Object.freeze({
+    NO_MATERIAL: 'no_material',
+    THIN: 'thin',
+    ENOUGH: 'enough',
+});
+
+export const GAP_SEVERITY_ORDER = Object.freeze({
+    critical: 0,
+    high: 1,
+    medium: 2,
+    moderate: 2,
+    low: 3,
+});
+
+export const GAP_SEVERITY_WEIGHT = GAP_SEVERITY_ORDER;
+
+export const GAP_TYPE_META = Object.freeze({
+    no_material: { label: 'No Material', tone: 'critical' },
+    often_examined_but_weak: { label: 'Often Examined But Weak', tone: 'critical' },
+    thin_material: { label: 'Thin Material', tone: 'high' },
+    material_but_no_practice: { label: 'Material Without Practice', tone: 'medium' },
+    never_assessed: { label: 'Never Assessed', tone: 'low' },
+});
+
+export function formatUnknownGapType(gapType) {
+    if (!gapType) {
+        return { label: 'Curriculum Notice', tone: 'neutral' };
+    }
+    if (GAP_TYPE_META[gapType]) {
+        return GAP_TYPE_META[gapType];
+    }
+    const label = String(gapType)
+        .replace(/[_-]+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    return { label: label || 'Curriculum Notice', tone: 'neutral' };
+}

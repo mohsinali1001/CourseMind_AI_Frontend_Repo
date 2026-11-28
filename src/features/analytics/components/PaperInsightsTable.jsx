@@ -13,9 +13,22 @@ const FILTER_MODES = {
     HIGH_MARKS: 'high-marks',
 };
 
-function renderMarksCell(topic, reliable) {
+function formatQuestionCount(count) {
+    const n = Number(count ?? 0);
+    return `${n} ${n === 1 ? 'Q' : 'Qs'}`;
+}
+
+function renderMarksCell(topic, reliable, minimumPapersRequired) {
     if (!reliable) {
-        return <span className="paper-insights-withheld">Withheld</span>;
+        return (
+            <span
+                className="paper-insights-withheld-text"
+                title={`Withheld until at least ${minimumPapersRequired} ready past papers are processed`}
+                aria-label={`Withheld until ${minimumPapersRequired} ready past papers`}
+            >
+                &mdash;
+            </span>
+        );
     }
 
     const marks = topic.marks;
@@ -157,6 +170,7 @@ export default function PaperInsightsTable({
             {/* A. View Header */}
             <div className="paper-insights-header">
                 <div>
+                    <div className="paper-insights-header__eyebrow">Examination Telemetry</div>
                     <h2 className="paper-insights-header__title">
                         Past-Paper Examination Trends
                     </h2>
@@ -212,12 +226,12 @@ export default function PaperInsightsTable({
                         <div className="paper-insights-status-title">
                             {reliable
                                 ? 'Data-Sufficient Sample'
-                                : `Limited Past-Paper Sample (< ${minimumPapersRequired} Ready Papers)`}
+                                : `Sample Coverage: ${totalReadyPapers} of ${minimumPapersRequired} Ready Papers`}
                         </div>
                         <div className="paper-insights-status-sub">
                             {reliable
                                 ? `${totalReadyPapers} verified past paper${totalReadyPapers === 1 ? '' : 's'} analyzed${summaryStats.yearSpan ? ` (${summaryStats.yearSpan})` : ''}`
-                                : `Percentages and marks are withheld until at least ${minimumPapersRequired} past papers are processed.`}
+                                : `Percentages and marks stay withheld until ${minimumPapersRequired} past papers are ready.`}
                         </div>
                     </div>
                 </div>
@@ -226,7 +240,7 @@ export default function PaperInsightsTable({
                     <div className="paper-insights-metric-tile">
                         <span className="paper-insights-metric-tile__label">Total Questions</span>
                         <span className="paper-insights-metric-tile__value">
-                            {summaryStats.totalQuestions} Qs
+                            {formatQuestionCount(summaryStats.totalQuestions)}
                         </span>
                     </div>
                     <div className="paper-insights-metric-tile">
@@ -250,8 +264,11 @@ export default function PaperInsightsTable({
                                 </span>
                             </>
                         ) : (
-                            <span className="paper-insights-metric-tile__value text-muted">
-                                Withheld
+                            <span
+                                className="paper-insights-metric-tile__value text-muted"
+                                title={`Requires at least ${minimumPapersRequired} ready past papers`}
+                            >
+                                &mdash;
                             </span>
                         )}
                     </div>
@@ -262,8 +279,11 @@ export default function PaperInsightsTable({
                                 {summaryStats.maxQuestionMarks} Marks
                             </span>
                         ) : (
-                            <span className="paper-insights-metric-tile__value text-muted">
-                                Withheld
+                            <span
+                                className="paper-insights-metric-tile__value text-muted"
+                                title={`Requires at least ${minimumPapersRequired} ready past papers`}
+                            >
+                                &mdash;
                             </span>
                         )}
                     </div>
@@ -294,7 +314,7 @@ export default function PaperInsightsTable({
                         <div className="paper-insights-filter-chips" role="group" aria-label="Filter paper insights">
                             <button
                                 type="button"
-                                className={`priority-filter-pill ${filterMode === FILTER_MODES.ALL ? 'is-active' : ''}`}
+                                className={`paper-insights-filter-btn ${filterMode === FILTER_MODES.ALL ? 'is-active' : ''}`}
                                 aria-pressed={filterMode === FILTER_MODES.ALL}
                                 onClick={() => setFilterMode(FILTER_MODES.ALL)}
                             >
@@ -302,7 +322,7 @@ export default function PaperInsightsTable({
                             </button>
                             <button
                                 type="button"
-                                className={`priority-filter-pill ${filterMode === FILTER_MODES.OFTEN ? 'is-active' : ''}`}
+                                className={`paper-insights-filter-btn ${filterMode === FILTER_MODES.OFTEN ? 'is-active' : ''}`}
                                 aria-pressed={filterMode === FILTER_MODES.OFTEN}
                                 disabled={!reliable}
                                 title={!reliable ? `Requires at least ${minimumPapersRequired} ready past papers` : undefined}
@@ -313,7 +333,7 @@ export default function PaperInsightsTable({
                             </button>
                             <button
                                 type="button"
-                                className={`priority-filter-pill ${filterMode === FILTER_MODES.HIGH_MARKS ? 'is-active' : ''}`}
+                                className={`paper-insights-filter-btn ${filterMode === FILTER_MODES.HIGH_MARKS ? 'is-active' : ''}`}
                                 aria-pressed={filterMode === FILTER_MODES.HIGH_MARKS}
                                 disabled={!reliable}
                                 title={!reliable ? `Requires at least ${minimumPapersRequired} ready past papers` : undefined}
@@ -388,7 +408,7 @@ export default function PaperInsightsTable({
                                                         </td>
                                                         <td className="text-center">
                                                             <span className="fw-bold text-dark" style={{ fontSize: '0.8125rem' }}>
-                                                                {topic.question_count ?? 0} Qs
+                                                                {formatQuestionCount(topic.question_count)}
                                                             </span>
                                                         </td>
                                                         <td>
@@ -424,10 +444,16 @@ export default function PaperInsightsTable({
                                                                     </span>
                                                                 </div>
                                                             ) : (
-                                                                <span className="paper-insights-withheld">Withheld</span>
+                                                                <span
+                                                                    className="paper-insights-withheld-text"
+                                                                    title={`Withheld until at least ${minimumPapersRequired} ready past papers are processed`}
+                                                                    aria-label={`Withheld until ${minimumPapersRequired} ready past papers`}
+                                                                >
+                                                                    &mdash;
+                                                                </span>
                                                             )}
                                                         </td>
-                                                        <td>{renderMarksCell(topic, reliable)}</td>
+                                                        <td>{renderMarksCell(topic, reliable, minimumPapersRequired)}</td>
                                                         <td className="text-end">
                                                             <button
                                                                 type="button"
@@ -470,8 +496,8 @@ export default function PaperInsightsTable({
                                                     <div>
                                                         <div className="text-muted text-xs mb-1">Questions &amp; Papers</div>
                                                         <div className="fw-semibold text-dark text-sm">
-                                                            {topic.question_count ?? 0} Qs &bull; {topic.papers_with_topic ?? 0}
-                                                            {totalReadyPapers > 0 ? ` of ${totalReadyPapers}` : ''} papers
+                                                            {formatQuestionCount(topic.question_count)} &bull; {topic.papers_with_topic ?? 0}
+                                                            {totalReadyPapers > 0 ? ` of ${totalReadyPapers}` : ''} {(topic.papers_with_topic ?? 0) === 1 && totalReadyPapers === 0 ? 'paper' : 'papers'}
                                                         </div>
                                                     </div>
                                                     <div>
@@ -481,12 +507,18 @@ export default function PaperInsightsTable({
                                                                 {formatPercent(pct)}%
                                                             </div>
                                                         ) : (
-                                                            <span className="paper-insights-withheld">Withheld</span>
+                                                            <span
+                                                                className="paper-insights-withheld-text"
+                                                                title={`Withheld until at least ${minimumPapersRequired} ready past papers are processed`}
+                                                                aria-label={`Withheld until ${minimumPapersRequired} ready past papers`}
+                                                            >
+                                                                &mdash;
+                                                            </span>
                                                         )}
                                                     </div>
                                                     <div>
                                                         <div className="text-muted text-xs mb-1">Marks Distribution</div>
-                                                        {renderMarksCell(topic, reliable)}
+                                                        {renderMarksCell(topic, reliable, minimumPapersRequired)}
                                                     </div>
                                                     <div>
                                                         <div className="text-muted text-xs mb-1">Years Active</div>

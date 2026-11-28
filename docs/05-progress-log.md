@@ -1658,3 +1658,27 @@ What was not finished and why (honest headless limits):
   - Stage B2 backend CORS changes (`PUT` method and `Access-Control-Expose-Headers: X-AI-Requests-Remaining`) await owner approval, so `AiQuotaBadge` stays hidden (`null`) and `ENABLE_WEIGHT_EDITING` remains `false` until B2 is applied.
 Lint and build result:
   Lint: 0 errors, 41 warnings. Build: ✓ built in 8.40s.
+
+
+## Stage F14 Polish: Paper Insights UI, Hierarchy & Sub-View Tab Focus/Border Refinement   date: 2026-11-28
+Status: done
+Files changed:
+  src/styles/_analytics.scss - Refined `.insights-view-tabs` / `.insights-view-tab` (removed harsh click focus ring with `:focus { outline: none }`, kept `:focus-visible` keyboard ring, soft `#DBEAFE` active pill border and subtle shadow); refined `.paper-insights-header`, `.paper-insights-summary-card`, `.paper-insights-metrics-grid`, `.paper-insights-metric-tile`, and `.paper-insights-table` spacing, typography, and hover contrast.
+  src/features/analytics/components/PaperInsightsTable.jsx - Added `Examination Telemetry` eyebrow in `.paper-insights-header` and deduplicated the limited-sample status title in `.paper-insights-summary-card` while preserving the amber reliability banner (`< 2` ready past papers) and withholding unverified percentages/marks.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (41 warnings).
+  - `npm run build` (`vite build`) → succeeded in 10.59s (`dist/assets/TopicInsightsPage-Baz3cbEE.js` emitted).
+Lint and build result:
+  Lint: 0 errors, 41 warnings. Build: ✓ built in 10.59s.
+
+
+## Stage F14 Polish (2): Paper Insights Filter Chips, Focus Outlines, Grammar & Withheld Cells   date: 2026-11-28
+Status: done
+Files changed:
+  src/features/analytics/components/PaperInsightsTable.jsx - Switched filter buttons from `.priority-filter-pill` to `.paper-insights-filter-btn`; added `formatQuestionCount` (`1 Q` vs `N Qs`) across summary tile, desktop table, and mobile cards; replaced repetitive `"Withheld"` pill boxes in unreliable mode with understated `&mdash;` indicators (`.paper-insights-withheld-text` with descriptive `title` and `aria-label`) while preserving the amber reliability banner and never computing unverified percentages/marks locally.
+  src/styles/_analytics.scss - Added `.paper-insights-filter-btn` (8px radius, `#0077FE` active fill, `:focus { outline: none; box-shadow: none; }`, `:focus-visible` keyboard ring), `.paper-insights-withheld-text`, and `.paper-insights-evidence-btn` focus-ring cleanup.
+What works (tested how):
+  - `npm run lint` (`oxlint`) → 0 errors (41 warnings).
+  - `npm run build` (`vite build`) → succeeded in 14.32s (`dist/assets/TopicInsightsPage-DYPUEGgP.js` emitted).
+Lint and build result:
+  Lint: 0 errors, 41 warnings. Build: ✓ built in 14.32s.

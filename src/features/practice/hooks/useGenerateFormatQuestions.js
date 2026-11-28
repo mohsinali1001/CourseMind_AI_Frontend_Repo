@@ -15,13 +15,18 @@ export function useGenerateFormatQuestions(courseId, options = {}) {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (payload) => {
-            const isNonMcq = payload.question_type && payload.question_type !== QUESTION_TYPES.MCQ;
-            if (isNonMcq) {
-                return practiceService.generateFormatQuestions(courseId, payload);
-            }
-            return practiceService.generateQuestions(courseId, payload);
-        },
+       mutationFn: (payload) => {
+    const isNonMcq = payload.question_type && payload.question_type !== QUESTION_TYPES.MCQ;
+    if (isNonMcq) {
+        return practiceService.generateFormatQuestions(courseId, payload);
+    }
+    // The legacy MCQ endpoint is strict and rejects question_type
+    const { question_type, ...legacyPayload } = payload;
+    return practiceService.generateQuestions(courseId, {
+        ...legacyPayload,
+        idempotency_key: crypto.randomUUID(),
+    });
+},
         onSuccess: (data, variables) => {
             // Invalidate questions bank cache
             queryClient.invalidateQueries({

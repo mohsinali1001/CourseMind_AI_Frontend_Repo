@@ -12,11 +12,12 @@ export const COURSE_QUERY_KEYS = {
  * Hook to retrieve paginated and filtered course listings.
  * Employs keepPreviousData for smooth pagination and debounced search transitions.
  */
-export function useCourses(params = {}) {
+export function useCourses(params = {}, options = {}) {
     const query = useQuery({
         queryKey: COURSE_QUERY_KEYS.list(params),
         queryFn: () => courseService.getCourses(params),
         placeholderData: keepPreviousData,
+        enabled: options.enabled ?? true,
     });
 
     return {

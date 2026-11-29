@@ -48,7 +48,12 @@ export default function AdminCoursesPage() {
                     { label: 'Admin', to: ROUTES.ADMIN },
                     { label: 'Course Inventory' },
                 ]}
+                className="mb-2"
             />
+            <p className="text-secondary text-xs d-flex align-items-center gap-1.5 mb-4">
+                <i className="bi bi-lock" aria-hidden="true" />
+                <span>Read-only inventory. Course content is private to the student who owns it.</span>
+            </p>
 
             {isError ? (
                 <ErrorState

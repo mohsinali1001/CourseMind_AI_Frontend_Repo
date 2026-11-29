@@ -42,3 +42,13 @@ export const coursePath = (courseId, tab = COURSE_TAB.OVERVIEW) =>
 
 /** Where a signed-in user lands by default. */
 export const getHomeRoute = (role) => (role === ROLES.ADMIN ? ROUTES.ADMIN : ROUTES.DASHBOARD);
+
+/** Resolves post-login destination while keeping admin and student routes separated. */
+export const getPostLoginRoute = (role, from) => {
+    const home = getHomeRoute(role);
+    const fromPath = from?.pathname;
+    if (!fromPath) return home;
+    if (role === ROLES.ADMIN && !fromPath.startsWith(ROUTES.ADMIN)) return home;
+    if (role !== ROLES.ADMIN && fromPath.startsWith(ROUTES.ADMIN)) return home;
+    return `${fromPath}${from.search ?? ''}`;
+};

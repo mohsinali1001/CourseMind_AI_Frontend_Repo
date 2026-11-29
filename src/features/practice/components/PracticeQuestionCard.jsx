@@ -6,6 +6,7 @@ import {
     QUESTION_TYPE_BADGES,
     QUESTION_TYPE_ICONS,
     QUESTION_TYPE_SHORT_LABELS,
+    getQuestionType,
 } from '../constants';
 import Button from '@/components/ui/Button';
 
@@ -29,10 +30,17 @@ export default function PracticeQuestionCard({
     const difficultyLabel =
         DIFFICULTY_LABELS[question.difficulty] || question.difficulty || 'Medium';
 
-    const questionType = question.question_type || QUESTION_TYPES.MCQ;
-    const formatLabel = QUESTION_TYPE_SHORT_LABELS[questionType] || 'MCQ';
-    const formatBadgeClass = QUESTION_TYPE_BADGES[questionType] || 'badge-soft-primary';
-    const formatIcon = QUESTION_TYPE_ICONS[questionType] || 'bi-ui-radios';
+    const questionType = getQuestionType(question);
+    const isUnknown = questionType === 'unknown';
+    const formatLabel = isUnknown
+        ? 'Unavailable'
+        : QUESTION_TYPE_SHORT_LABELS[questionType] || 'Unavailable';
+    const formatBadgeClass = isUnknown
+        ? 'badge-soft-secondary'
+        : QUESTION_TYPE_BADGES[questionType] || 'badge-soft-secondary';
+    const formatIcon = isUnknown
+        ? 'bi-question-circle'
+        : QUESTION_TYPE_ICONS[questionType] || 'bi-question-circle';
 
     const isWritten =
         questionType === QUESTION_TYPES.SHORT_ANSWER ||
@@ -99,7 +107,7 @@ export default function PracticeQuestionCard({
                             )}
 
                             {/* Options or Written indicator */}
-                            {isWritten ? (
+                            {isUnknown ? null : isWritten ? (
                                 <span className="badge bg-light text-secondary border border-light-subtle rounded-pill text-2xs px-2 py-1">
                                     {question.max_marks ? `Max ${question.max_marks} marks` : 'Written rubric'}
                                 </span>
@@ -117,7 +125,12 @@ export default function PracticeQuestionCard({
                                 size="sm"
                                 className="text-2xs px-3 py-1.5 border border-light-subtle shadow-2xs text-primary hover-bg-primary hover-text-white d-inline-flex align-items-center gap-1.5 rounded-2"
                                 onClick={() => onQuickPractice?.(question.id)}
-                                title="Practise this question in a quick solo session"
+                                disabled={isUnknown}
+                                title={
+                                    isUnknown
+                                        ? 'Question format unavailable'
+                                        : 'Practise this question in a quick solo session'
+                                }
                             >
                                 <i className="bi bi-lightning-charge-fill" aria-hidden="true" />
                                 <span>Practise Now</span>
@@ -130,8 +143,18 @@ export default function PracticeQuestionCard({
                         {question.question_text}
                     </h3>
 
+                    {isUnknown && (
+                        <div
+                            className="alert alert-light border border-light-subtle text-secondary text-xs py-2 px-3 mb-0 d-inline-flex align-items-center gap-2"
+                            role="status"
+                        >
+                            <i className="bi bi-exclamation-circle text-warning" aria-hidden="true" />
+                            <span>Question format unavailable</span>
+                        </div>
+                    )}
+
                     {/* Options Preview Bar for Objective Formats */}
-                    {!isWritten && options.length > 0 && (
+                    {!isUnknown && !isWritten && options.length > 0 && (
                         <div className="d-flex align-items-center justify-content-between pt-0.5">
                             <button
                                 type="button"
@@ -151,7 +174,7 @@ export default function PracticeQuestionCard({
                     )}
 
                     {/* Collapsible Options Preview (Answers Hidden) */}
-                    {!isWritten && showOptions && options.length > 0 && (
+                    {!isUnknown && !isWritten && showOptions && options.length > 0 && (
                         <div
                             id={`options-preview-${question.id}`}
                             className="mt-3 p-3 rounded-3 bg-light border border-light-subtle"

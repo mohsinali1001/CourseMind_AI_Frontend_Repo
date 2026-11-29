@@ -72,63 +72,68 @@ export const router = createBrowserRouter([
                         lazy: page(() => import('@/components/layout/MainLayout')),
                         children: [
                             {
-                                path: ROUTES.DASHBOARD,
-                                lazy: page(() => import('@/features/dashboard/pages/DashboardPage')),
-                            },
-                            {
-                                path: ROUTES.COURSES,
-                                lazy: page(() => import('@/features/courses/pages/MyCoursesPage')),
-                            },
-                            {
-                                path: ROUTES.COURSE_DETAIL,
-                                lazy: page(() => import('@/features/courses/pages/CourseWorkspaceLayout')),
+                                element: <ProtectedRoute roles={[ROLES.USER]} />,
                                 children: [
-                                    { index: true, element: <Navigate to={COURSE_TAB.OVERVIEW} replace /> },
                                     {
-                                        path: COURSE_TAB.OVERVIEW,
-                                        lazy: page(() => import('@/features/courses/pages/CourseOverviewPage')),
+                                        path: ROUTES.DASHBOARD,
+                                        lazy: page(() => import('@/features/dashboard/pages/DashboardPage')),
                                     },
                                     {
-                                        path: COURSE_TAB.DOCUMENTS,
-                                        handle: { tab: COURSE_TAB.DOCUMENTS },
-                                        lazy: page(() => import('@/features/documents/pages/DocumentsPage')),
+                                        path: ROUTES.COURSES,
+                                        lazy: page(() => import('@/features/courses/pages/MyCoursesPage')),
                                     },
                                     {
-                                        path: COURSE_TAB.SYLLABUS,
-                                        handle: { tab: COURSE_TAB.SYLLABUS },
-                                        lazy: page(() => import('@/features/syllabus/pages/SyllabusPage')),
+                                        path: ROUTES.COURSE_DETAIL,
+                                        lazy: page(() => import('@/features/courses/pages/CourseWorkspaceLayout')),
+                                        children: [
+                                            { index: true, element: <Navigate to={COURSE_TAB.OVERVIEW} replace /> },
+                                            {
+                                                path: COURSE_TAB.OVERVIEW,
+                                                lazy: page(() => import('@/features/courses/pages/CourseOverviewPage')),
+                                            },
+                                            {
+                                                path: COURSE_TAB.DOCUMENTS,
+                                                handle: { tab: COURSE_TAB.DOCUMENTS },
+                                                lazy: page(() => import('@/features/documents/pages/DocumentsPage')),
+                                            },
+                                            {
+                                                path: COURSE_TAB.SYLLABUS,
+                                                handle: { tab: COURSE_TAB.SYLLABUS },
+                                                lazy: page(() => import('@/features/syllabus/pages/SyllabusPage')),
+                                            },
+                                            {
+                                                path: COURSE_TAB.PAST_PAPERS,
+                                                handle: { tab: COURSE_TAB.PAST_PAPERS },
+                                                lazy: page(() => import('@/features/past-papers/pages/PastPapersPage')),
+                                            },
+                                            {
+                                                path: COURSE_TAB.INSIGHTS,
+                                                handle: { tab: COURSE_TAB.INSIGHTS },
+                                                lazy: page(() => import('@/features/analytics/pages/TopicInsightsPage')),
+                                            },
+                                            {
+                                                path: COURSE_TAB.CHAT,
+                                                handle: { tab: COURSE_TAB.CHAT },
+                                                lazy: page(() => import('@/features/ai-assistant/pages/AIChatPage')),
+                                            },
+                                            {
+                                                path: COURSE_TAB.PRACTICE,
+                                                handle: { tab: COURSE_TAB.PRACTICE },
+                                                lazy: page(() => import('@/features/practice/pages/PracticePage')),
+                                            },
+                                            {
+                                                path: COURSE_TAB.QUIZ_DUEL,
+                                                handle: { tab: COURSE_TAB.QUIZ_DUEL },
+                                                lazy: page(() => import('@/features/quiz-duel/pages/QuizDuelPage')),
+                                            },
+                                            {
+                                                path: COURSE_TAB.STUDY_PLAN,
+                                                handle: { tab: COURSE_TAB.STUDY_PLAN },
+                                                lazy: page(() => import('@/features/study-plan/pages/StudyPlanPage')),
+                                            },
+                                            ...placeholderTabRoutes,
+                                        ],
                                     },
-                                    {
-                                        path: COURSE_TAB.PAST_PAPERS,
-                                        handle: { tab: COURSE_TAB.PAST_PAPERS },
-                                        lazy: page(() => import('@/features/past-papers/pages/PastPapersPage')),
-                                    },
-                                    {
-                                        path: COURSE_TAB.INSIGHTS,
-                                        handle: { tab: COURSE_TAB.INSIGHTS },
-                                        lazy: page(() => import('@/features/analytics/pages/TopicInsightsPage')),
-                                    },
-                                    {
-                                        path: COURSE_TAB.CHAT,
-                                        handle: { tab: COURSE_TAB.CHAT },
-                                        lazy: page(() => import('@/features/ai-assistant/pages/AIChatPage')),
-                                    },
-                                    {
-                                        path: COURSE_TAB.PRACTICE,
-                                        handle: { tab: COURSE_TAB.PRACTICE },
-                                        lazy: page(() => import('@/features/practice/pages/PracticePage')),
-                                    },
-                                    {
-                                        path: COURSE_TAB.QUIZ_DUEL,
-                                        handle: { tab: COURSE_TAB.QUIZ_DUEL },
-                                        lazy: page(() => import('@/features/quiz-duel/pages/QuizDuelPage')),
-                                    },
-                                    {
-                                        path: COURSE_TAB.STUDY_PLAN,
-                                        handle: { tab: COURSE_TAB.STUDY_PLAN },
-                                        lazy: page(() => import('@/features/study-plan/pages/StudyPlanPage')),
-                                    },
-                                    ...placeholderTabRoutes,
                                 ],
                             },
                             {

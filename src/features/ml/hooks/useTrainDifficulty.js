@@ -53,12 +53,12 @@ export function useTrainDifficulty(courseId) {
     },
     onError: (error) => {
       if (!isMountedRef.current) return;
-      toast.error(getAiErrorMessage(error, 'Failed to train difficulty predictor.'));
+      toast.error(getAiErrorMessage(error, 'Failed to train difficulty predictor.', { context: 'ml' }));
     },
   });
 
   const errorMessage = mutation.isError
-    ? getAiErrorMessage(mutation.error, 'Failed to train difficulty predictor.')
+    ? getAiErrorMessage(mutation.error, 'Failed to train difficulty predictor.', { context: 'ml' })
     : null;
 
   return {

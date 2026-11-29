@@ -50,12 +50,12 @@ export function useTrainTopicClassifier(courseId) {
     },
     onError: (error) => {
       if (!isMountedRef.current) return;
-      toast.error(getAiErrorMessage(error, 'Failed to train topic classifier.'));
+      toast.error(getAiErrorMessage(error, 'Failed to train topic classifier.', { context: 'ml' }));
     },
   });
 
   const errorMessage = mutation.isError
-    ? getAiErrorMessage(mutation.error, 'Failed to train topic classifier.')
+    ? getAiErrorMessage(mutation.error, 'Failed to train topic classifier.', { context: 'ml' })
     : null;
 
   return {

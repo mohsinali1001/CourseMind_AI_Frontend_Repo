@@ -12,6 +12,7 @@ import {
     QUESTION_TYPE_BADGES,
     QUESTION_TYPE_ICONS,
     QUESTION_TYPE_SHORT_LABELS,
+    getQuestionType,
 } from '../constants';
 
 /**
@@ -82,7 +83,8 @@ export default function PracticeSessionRunner({
         session?.algorithm === 'Depth-First Search' ||
         (Array.isArray(session?.topic_coverage) && session.topic_coverage.length > 0);
 
-    const questionType = currentQuestion.question_type || QUESTION_TYPES.MCQ;
+    const questionType = getQuestionType(currentQuestion);
+    const isUnknown = !isPastPaperSession && questionType === 'unknown';
     const isObjective =
         !isPastPaperSession &&
         (questionType === QUESTION_TYPES.MCQ || questionType === QUESTION_TYPES.TRUE_FALSE);
@@ -94,13 +96,19 @@ export default function PracticeSessionRunner({
 
     const formatLabel = isPastPaperSession
         ? 'Past Paper'
-        : QUESTION_TYPE_SHORT_LABELS[questionType] || 'MCQ';
+        : isUnknown
+          ? 'Unavailable'
+          : QUESTION_TYPE_SHORT_LABELS[questionType] || 'Unavailable';
     const formatBadgeClass = isPastPaperSession
         ? 'badge-soft-primary'
-        : QUESTION_TYPE_BADGES[questionType] || 'badge-soft-primary';
+        : isUnknown
+          ? 'badge-soft-secondary'
+          : QUESTION_TYPE_BADGES[questionType] || 'badge-soft-secondary';
     const formatIcon = isPastPaperSession
         ? 'bi-journal-text'
-        : QUESTION_TYPE_ICONS[questionType] || 'bi-ui-radios';
+        : isUnknown
+          ? 'bi-question-circle'
+          : QUESTION_TYPE_ICONS[questionType] || 'bi-question-circle';
 
     const difficultyBadgeClass =
         DIFFICULTY_BADGES[currentQuestion.difficulty] || 'badge-soft-secondary';
@@ -141,10 +149,12 @@ export default function PracticeSessionRunner({
 
     const options = Array.isArray(currentQuestion.options) ? currentQuestion.options : [];
     const nextQuestion = session?.questions?.[currentIndex + 1];
-    const nextFormat = nextQuestion?.question_type || QUESTION_TYPES.MCQ;
+    const nextFormat = getQuestionType(nextQuestion);
     const nextFormatLabel = isPastPaperSession
         ? 'Past Paper'
-        : QUESTION_TYPE_SHORT_LABELS[nextFormat] || 'MCQ';
+        : nextFormat === 'unknown'
+          ? 'Unavailable'
+          : QUESTION_TYPE_SHORT_LABELS[nextFormat] || 'Unavailable';
 
     return (
         <div className="practice-runner mx-auto" style={{ maxWidth: 1040 }}>
@@ -455,6 +465,22 @@ export default function PracticeSessionRunner({
                             submittedAt={currentAttempt?.answeredAt}
                         />
                     )}
+
+                    {/* D. Unavailable / Missing Format Fallback */}
+                    {isUnknown && (
+                        <div
+                            className="alert alert-warning rounded-4 border d-flex align-items-center gap-3 mb-0"
+                            role="status"
+                        >
+                            <i className="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0" aria-hidden="true" />
+                            <div>
+                                <div className="fw-bold text-sm">Question format unavailable</div>
+                                <div className="text-xs mb-0">
+                                    This question has no format type or answer options attached and cannot be answered interactively.
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* 4. Bottom Progression & Action Strip (Stitch design) */}
@@ -465,10 +491,12 @@ export default function PracticeSessionRunner({
                             const isCurrent = idx === currentIndex;
                             const attempt = attempts[q.id];
                             const isAnswered = Boolean(attempt);
-                            const qFormat = q.question_type || QUESTION_TYPES.MCQ;
+                            const qFormat = getQuestionType(q);
                             const qFormatShort = isPastPaperSession
                                 ? 'Past Paper'
-                                : QUESTION_TYPE_SHORT_LABELS[qFormat] || 'MCQ';
+                                : qFormat === 'unknown'
+                                  ? 'Unavailable'
+                                  : QUESTION_TYPE_SHORT_LABELS[qFormat] || 'Unavailable';
 
                             let pillClass = 'bg-light text-secondary border-light-subtle';
                             let statusIcon = null;

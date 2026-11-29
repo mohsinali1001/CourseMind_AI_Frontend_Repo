@@ -27,12 +27,17 @@ export default function Sidebar({
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
     const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
 
-    const { courses = [], isLoading: isCoursesLoading } = useCourses({
-        page: 1,
-        limit: 50,
-        sort_by: 'title',
-        order: 'asc',
-    });
+    const isAdmin = user?.role === ROLES.ADMIN;
+
+    const { courses = [], isLoading: isCoursesLoading } = useCourses(
+        {
+            page: 1,
+            limit: 50,
+            sort_by: 'title',
+            order: 'asc',
+        },
+        { enabled: Boolean(user) && !isAdmin }
+    );
 
     const [lastSelectedCourseId, setLastSelectedCourseId] = useState(() => {
         if (typeof window === 'undefined') return '';
@@ -52,7 +57,7 @@ export default function Sidebar({
 
     // Sync lastSelectedCourseId when visiting a course route
     useEffect(() => {
-        if (urlCourseId && urlCourseId !== lastSelectedCourseId) {
+        if (!isAdmin && urlCourseId && urlCourseId !== lastSelectedCourseId) {
             setLastSelectedCourseId(urlCourseId);
             try {
                 localStorage.setItem(LAST_COURSE_STORAGE_KEY, urlCourseId);
@@ -60,7 +65,7 @@ export default function Sidebar({
                 // ignore storage errors
             }
         }
-    }, [urlCourseId, lastSelectedCourseId]);
+    }, [isAdmin, urlCourseId, lastSelectedCourseId]);
 
     // Determine effective selectedCourseId: URL courseId -> stored valid course -> first course
     const selectedCourseId = useMemo(() => {
@@ -87,8 +92,6 @@ export default function Sidebar({
             }
         }
     };
-
-    const isAdmin = user?.role === ROLES.ADMIN;
 
     const groups = useMemo(() => getNavigationGroups(user?.role), [user?.role]);
     const studyToolLinks = useMemo(

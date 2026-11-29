@@ -1,14 +1,12 @@
-import { Link } from 'react-router-dom';
 import Badge from '@/components/ui/Badge';
 import Pagination from '@/components/shared/Pagination';
 import EmptyState from '@/components/shared/EmptyState';
 import { getInitials } from '@/utils/getInitials';
 import { formatDate } from '@/utils/formatDate';
-import { ROUTES } from '@/constants/routes';
 
 /**
- * CoursesTable - Administrative course inventory table displaying course records
- * and attached owner profiles.
+ * CoursesTable - Read-only administrative course inventory table displaying course records
+ * and attached owner profiles without student workspace links.
  */
 export default function CoursesTable({
     courses = [],
@@ -72,7 +70,6 @@ export default function CoursesTable({
                                 </div>
                                 <span className="placeholder rounded col-2" style={{ height: 16 }} />
                                 <span className="placeholder rounded col-3" style={{ height: 16 }} />
-                                <span className="placeholder rounded col-1" style={{ height: 26 }} />
                             </div>
                         ))}
                     </div>
@@ -99,15 +96,17 @@ export default function CoursesTable({
                             <tr>
                                 <th className="ps-4 py-3">Course Code & Title</th>
                                 <th className="py-3">Semester</th>
+                                <th className="py-3 text-center">Documents</th>
+                                <th className="py-3 text-center">Topics</th>
                                 <th className="py-3">Course Owner</th>
-                                <th className="py-3">Created Date</th>
-                                <th className="pe-4 py-3 text-end">Action</th>
+                                <th className="pe-4 py-3">Created Date</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y text-sm">
                             {courses.map((course) => {
                                 const owner = course.owner;
-                                const detailUrl = `${ROUTES.COURSES}/${course.id}`;
+                                const documentsCount = Number(course.documents_count ?? 0);
+                                const topicsCount = Number(course.topics_count ?? 0);
 
                                 return (
                                     <tr key={course.id}>
@@ -122,14 +121,13 @@ export default function CoursesTable({
                                                         General
                                                     </Badge>
                                                 )}
-                                                <Link
-                                                    to={detailUrl}
-                                                    className="fw-semibold text-dark text-decoration-none hover-primary text-truncate d-inline-block"
+                                                <span
+                                                    className="fw-semibold text-dark text-truncate d-inline-block"
                                                     style={{ maxWidth: 260 }}
                                                     title={course.title}
                                                 >
                                                     {course.title}
-                                                </Link>
+                                                </span>
                                             </div>
                                             {course.description && (
                                                 <p className="text-secondary text-xs mb-0 mt-1 text-truncate" style={{ maxWidth: 360 }}>
@@ -146,6 +144,16 @@ export default function CoursesTable({
                                                 <span className="text-muted">Not specified</span>
                                             )}
                                         </td>
+                                        <td className="py-3 text-center">
+                                            <span className="badge badge-soft-neutral text-xs tabular-nums">
+                                                {documentsCount}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 text-center">
+                                            <span className="badge badge-soft-neutral text-xs tabular-nums">
+                                                {topicsCount}
+                                            </span>
+                                        </td>
                                         <td className="py-3">
                                             {owner ? (
                                                 <div className="d-flex align-items-center gap-2">
@@ -160,11 +168,15 @@ export default function CoursesTable({
                                                         {getInitials(owner.full_name)}
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <span className="fw-medium text-dark text-xs d-block text-truncate" style={{ maxWidth: 140 }}>
+                                                        <span className="fw-medium text-dark text-xs d-block text-truncate" style={{ maxWidth: 160 }}>
                                                             {owner.full_name}
                                                         </span>
-                                                        <span className="text-muted text-xs text-truncate d-block" style={{ maxWidth: 140 }}>
-                                                            {owner.role}
+                                                        <span
+                                                            className="text-muted text-xs text-truncate d-block"
+                                                            style={{ maxWidth: 180 }}
+                                                            title={owner.email || owner.role || undefined}
+                                                        >
+                                                            {owner.email || owner.role || 'Student'}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -174,18 +186,8 @@ export default function CoursesTable({
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="py-3 text-secondary text-xs">
+                                        <td className="pe-4 py-3 text-secondary text-xs">
                                             {formatDate(course.created_at)}
-                                        </td>
-                                        <td className="pe-4 py-3 text-end">
-                                            <Link
-                                                to={detailUrl}
-                                                className="btn btn-sm btn-white px-2.5 py-1 text-xs rounded-2 fw-semibold text-primary admin-inline-btn"
-                                                title={`View ${course.title}`}
-                                            >
-                                                <span>Open</span>
-                                                <i className="bi bi-arrow-right" aria-hidden="true" />
-                                            </Link>
                                         </td>
                                     </tr>
                                 );

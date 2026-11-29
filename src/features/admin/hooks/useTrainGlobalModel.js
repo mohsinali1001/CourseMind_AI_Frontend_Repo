@@ -70,12 +70,12 @@ export function useTrainGlobalModel(modelType) {
         },
         onError: (error) => {
             if (!isMountedRef.current) return;
-            toast.error(getAiErrorMessage(error, meta.errorFallback));
+            toast.error(getAiErrorMessage(error, meta.errorFallback, { context: 'ml' }));
         },
     });
 
     const errorMessage = mutation.isError
-        ? getAiErrorMessage(mutation.error, meta.errorFallback)
+        ? getAiErrorMessage(mutation.error, meta.errorFallback, { context: 'ml' })
         : null;
 
     return {

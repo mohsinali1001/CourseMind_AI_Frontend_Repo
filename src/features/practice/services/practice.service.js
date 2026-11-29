@@ -65,8 +65,8 @@ export const practiceService = {
     /**
      * Generate format-aware practice questions (mcq, true_false, short_answer, long_answer).
      * @param {string} courseId
-     * @param {{ topic_id: string, document_id: string, question_type: string, number_of_questions: number, difficulty: string }} payload
-     * @returns {Promise<{ topic_id: string, document_id: string, question_type: string, difficulty: string, generated_count: number, question_ids: string[] }>}
+     * @param {{ topic_id: string, document_id: string, question_type: string, number_of_questions: number, difficulty: string, idempotency_key?: string }} payload
+     * @returns {Promise<{ topic_id: string, document_id: string, question_type: string, difficulty: string, requested_count?: number, generated_count: number, question_ids: string[] }>}
      */
     async generateFormatQuestions(courseId, payload) {
         const response = await apiClient.post(

@@ -15,9 +15,11 @@ const AI_STATUS_MESSAGES = Object.freeze({
  * - Fallback: Delegates to standard getErrorMessage.
  *
  * @param {any} error
+ * @param {string} [fallbackMessage]
+ * @param {{ context?: 'ml' | string }} [options]
  * @returns {string}
  */
-export function getAiErrorMessage(error, fallbackMessage) {
+export function getAiErrorMessage(error, fallbackMessage, options = {}) {
     if (!error) return getErrorMessage(error, fallbackMessage);
 
     const status = getErrorStatus(error);
@@ -29,7 +31,10 @@ export function getAiErrorMessage(error, fallbackMessage) {
         error?.code === 'ECONNABORTED' ||
         (typeof error?.message === 'string' && /timeout/i.test(error.message))
     ) {
-        return 'ML training took too long. Please try again in a moment.';
+        if (options?.context === 'ml') {
+            return 'ML training took too long. Please try again in a moment.';
+        }
+        return 'This is taking longer than expected. Please try again in a moment.';
     }
 
     // 422 / AI_SERVICE_4xx: use the backend's plain-language reason if present

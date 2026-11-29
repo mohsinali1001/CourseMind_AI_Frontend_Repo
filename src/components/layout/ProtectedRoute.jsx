@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import FullPageLoader from '@/components/shared/FullPageLoader';
 import ErrorState from '@/components/shared/ErrorState';
 import { ROUTES, getHomeRoute } from '@/constants/routes';
+import { ROLES } from '@/constants/roles';
 
 /**
  * Wrap routes that need a logged-in user.
@@ -36,8 +37,9 @@ export default function ProtectedRoute({ roles }) {
         );
     }
 
-    if (roles && !roles.includes(user.role)) {
-        return <Navigate to={getHomeRoute(user.role)} replace />;
+    const effectiveRole = user?.role || ROLES.USER;
+    if (roles && !roles.includes(effectiveRole)) {
+        return <Navigate to={getHomeRoute(effectiveRole)} replace />;
     }
 
     return <Outlet />;

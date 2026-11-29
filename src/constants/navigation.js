@@ -11,13 +11,14 @@ export const NAVIGATION_STATUS = Object.freeze({
  * Only implemented routes are listed here.
  */
 export const NAVIGATION_ITEMS = Object.freeze([
-    // ---- MAIN ----
+    // ---- MAIN (Student Role Only) ----
     {
         id: 'dashboard',
         label: 'Dashboard',
         path: ROUTES.DASHBOARD,
         icon: 'bi-grid-1x2-fill',
         group: 'MAIN',
+        role: ROLES.USER,
         status: NAVIGATION_STATUS.AVAILABLE,
     },
     {
@@ -26,6 +27,7 @@ export const NAVIGATION_ITEMS = Object.freeze([
         path: ROUTES.COURSES,
         icon: 'bi-journal-bookmark-fill',
         group: 'MAIN',
+        role: ROLES.USER,
         status: NAVIGATION_STATUS.AVAILABLE,
     },
 

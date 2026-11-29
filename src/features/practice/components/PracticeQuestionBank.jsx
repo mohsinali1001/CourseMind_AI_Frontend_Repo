@@ -8,6 +8,7 @@ import {
     DIFFICULTY,
     QUESTION_TYPES,
     QUESTION_TYPE_OPTIONS,
+    getQuestionType,
 } from '../constants';
 
 /**
@@ -53,11 +54,9 @@ export default function PracticeQuestionBank({
             [QUESTION_TYPES.LONG_ANSWER]: 0,
         };
         questions.forEach((q) => {
-            const type = q.question_type || QUESTION_TYPES.MCQ;
+            const type = getQuestionType(q);
             if (counts[type] !== undefined) {
                 counts[type] += 1;
-            } else {
-                counts[QUESTION_TYPES.MCQ] += 1;
             }
         });
         return counts;
@@ -66,7 +65,7 @@ export default function PracticeQuestionBank({
     // Client-side filtering by format, difficulty, and search query
     const filteredQuestions = useMemo(() => {
         return questions.filter((q) => {
-            const questionType = q.question_type || QUESTION_TYPES.MCQ;
+            const questionType = getQuestionType(q);
 
             if (formatFilter !== 'all' && questionType !== formatFilter) {
                 return false;

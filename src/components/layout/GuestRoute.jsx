@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import FullPageLoader from '@/components/shared/FullPageLoader';
 import ErrorState from '@/components/shared/ErrorState';
-import { getHomeRoute } from '@/constants/routes';
+import { getPostLoginRoute } from '@/constants/routes';
 
 /**
  * For login and sign-up. Logged-in users are sent onward: back to the page
@@ -26,10 +26,7 @@ export default function GuestRoute() {
     }
 
     if (status === 'authenticated') {
-        const from = location.state?.from;
-        const target = from?.pathname
-            ? `${from.pathname}${from.search ?? ''}`
-            : getHomeRoute(user.role);
+        const target = getPostLoginRoute(user.role, location.state?.from);
         return <Navigate to={target} replace />;
     }
 

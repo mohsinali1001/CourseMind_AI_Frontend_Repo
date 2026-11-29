@@ -111,3 +111,22 @@ export const BRANCH_DEFAULT_TOTAL = 50;
 
 // Gemini generation can take up to 60s
 export const GENERATE_TIMEOUT_MS = 60_000;
+
+const KNOWN_QUESTION_TYPES = new Set(Object.values(QUESTION_TYPES));
+
+/**
+ * Resolves a question's format safely without blindly treating empty/corrupt rows as MCQ.
+ * Returns q.question_type if set to a known format, 'mcq' for legacy rows that carry options, or 'unknown' otherwise.
+ */
+export function getQuestionType(question) {
+    if (!question || typeof question !== 'object') return 'unknown';
+    if (question.question_type) {
+        return KNOWN_QUESTION_TYPES.has(question.question_type)
+            ? question.question_type
+            : 'unknown';
+    }
+    if (Array.isArray(question.options) && question.options.length > 0) {
+        return QUESTION_TYPES.MCQ;
+    }
+    return 'unknown';
+}

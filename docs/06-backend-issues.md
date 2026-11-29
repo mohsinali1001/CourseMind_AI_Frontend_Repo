@@ -115,8 +115,8 @@ Format: `[Stage N] file: problem / what the frontend needs / workaround in use`.
 [Stage F0] practice/generate idempotency (Section 5): Only practice/generate supports idempotency.
   The frontend must send idempotency_key (a UUID) in the request body, not as an HTTP header.
 
-[Stage F0] practice/questions explanations (Section 5): POST /practice/questions returns each question with its explanation.
-  The UI must strictly not display the explanation before the student answers the question.
+[Stage F0] practice/questions explanations (Section 5): POST /practice/questions (`app/repositories/question_repository.py` `list_questions`) intentionally returns `explanation` while omitting `expected_answer` and `answer_rubric` (verified alongside `question_type` & `max_marks` selection).
+  The UI must strictly not display `explanation` before the student answers the question.
 
 [Stage F0] notifications metadata (Section 5): Notification metadata carries only document_id, not course_id.
   Deep links must first call GET /documents/:id to learn the course before navigating.
@@ -187,3 +187,16 @@ These are limits of the current backends. The frontend should work around them a
 4. **`notifications`** (`CourseMind_AI_Backend_Repo/src/modules/notifications/notification.repository.js`)
    - **Returned by API, not displayed on any frontend screen:** `read_at` (UI renders boolean `is_read` only), `metadata` (only `metadata.document_id` is read as a fallback if `document_id` is absent).
    - **Expected/needed by frontend, omitted by API:** `course_id` — `NotificationBell.jsx` needs `course_id` for direct deep-linking to `/courses/:courseId/documents` and must currently issue an extra `GET /documents/:id` call.
+
+## Practice Formats Idempotency & Quota Notes (2026-11-29)
+
+1. **Idempotency Architecture (`POST /courses/:id/ai/practice/generate` & `POST /courses/:id/ai/practice/formats/generate`):**
+   - **Real codebase behavior:** The Node backend (`src/modules/ai/ai.controller.js` + `src/modules/ai/idempotency.js`) resolves `idempotency_key` (body `idempotency_key` > `Idempotency-Key` header > derived 120s-window UUID v5 hash), forwards it to FastAPI in the JSON body, echoes `Idempotency-Key` on the response header, and passes through `4xx` responses via `ai.client.js`. Ownership of the `ai_idempotency_requests` table lookup, `409` duplicate-in-flight rejection, and stored response replay lives inside the Python AI service (`app/services/practice_service.py` & `app/services/practice_formats_service.py`).
+   - **Format-generation hash note:** `deriveIdempotencyKey` in `src/modules/ai/idempotency.js` includes `question_type` when defined (`practice/formats/generate`), keeping legacy MCQ derived keys unchanged while preventing collisions across different question formats within the 120s window.
+2. **Pre-Execution Quota Consumption (`aiUsageQuota` middleware):**
+   - `aiUsageQuota` (`CourseMind_AI_Backend_Repo/src/middleware/aiUsageQuota.js`) runs `supabaseAdmin.rpc('consume_ai_usage', ...)` **before** controller execution on `/chat`, `/practice/generate`, and `/practice/formats/generate`. As a result, a quota unit is consumed upfront even if downstream generation fails (409 conflict, 400 validation in AI service, or 502/503 failure). Left as designed per frozen SQL schema constraint.
+
+## Owner-Only Student Isolation & Admin Course Counts (2026-11-29)
+
+1. **`GET /courses/:id`, AI & Practice routes:** Updated `courseController.getById`, `aiService`, `pastPaperPracticeService`, and `practiceHistoryService` to use `courseService.getOwned(ctx, courseId)` instead of `courseService.getById` so non-owner admins receive `404 Course not found` from the Node backend before invoking AI service routes. (`PATCH`/`DELETE /courses/:id` retain `getAccessibleCourse` for admin moderation.)
+2. **`GET /admin/courses` fields:** Added `owner.email`, `documents_count`, and `topics_count` via service-role count queries on `documents` and `syllabus_topics` without schema changes.

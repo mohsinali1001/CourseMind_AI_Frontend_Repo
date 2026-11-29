@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { authService } from '@/features/auth/services/auth.service';
 import { getErrorMessage } from '@/utils/getErrorMessage';
-import { getHomeRoute } from '@/constants/routes';
+import { getPostLoginRoute } from '@/constants/routes';
 
 export function useLogin() {
     const { signIn } = useAuth();
@@ -22,10 +22,7 @@ export function useLogin() {
             signIn({ user: data.user, session: data.session });
             toast.success(`Welcome back, ${data.user.full_name || 'student'}!`);
 
-            const from = location.state?.from;
-            const target = from?.pathname
-                ? `${from.pathname}${from.search ?? ''}`
-                : getHomeRoute(data.user.role);
+            const target = getPostLoginRoute(data.user.role, location.state?.from);
 
             navigate(target, { replace: true });
         },

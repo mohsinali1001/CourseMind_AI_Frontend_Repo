@@ -34,12 +34,22 @@ export default function AttemptHistoryList({
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
                     <h2 className="practice-history-header__title">Attempt History</h2>
                     <span className="badge badge-soft-neutral text-xs px-2.5 py-1 rounded-pill">
-                        MCQ Attempts
+                        MCQ &amp; True/False
                     </span>
                 </div>
                 <p className="practice-history-header__sub">
-                    Review your past multiple-choice practice attempts, answer accuracy, and response times.
+                    Review your past multiple-choice and true/false practice attempts, answer accuracy, and response times.
                 </p>
+            </div>
+
+            <div
+                className="alert alert-light border border-light-subtle text-secondary text-xs d-flex align-items-start gap-2 rounded-3 mb-3 py-2.5 px-3"
+                role="note"
+            >
+                <i className="bi bi-info-circle text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                    History lists multiple-choice and true/false answers only; written answers (Short Answer and Long Answer) are reviewed in the session result.
+                </span>
             </div>
 
             {isLoading ? (

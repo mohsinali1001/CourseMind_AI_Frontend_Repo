@@ -105,9 +105,19 @@ export default function PracticeSetupForm({
     }, [readyDocuments, setValue, watch]);
 
     const handleFormSubmit = async (values) => {
-        const success = await onGenerate(values);
-        if (success) {
-            reset();
+        try {
+            const success = await onGenerate(values);
+            if (success) {
+                reset();
+                onHide();
+            }
+        } catch {
+            // Mutation handles error toast; keep dialog and values intact so timeout retries reuse the same idempotency key.
+        }
+    };
+
+    const handleCloseModal = () => {
+        if (!isLoading) {
             onHide();
         }
     };
@@ -115,12 +125,13 @@ export default function PracticeSetupForm({
     return (
         <Modal
             show={show}
-            onHide={onHide}
+            onHide={handleCloseModal}
             centered
             backdrop="static"
+            keyboard={!isLoading}
             dialogClassName="modal-lg practice-setup-modal"
         >
-            <Modal.Header closeButton className="practice-setup-modal__header">
+            <Modal.Header closeButton={!isLoading} className="practice-setup-modal__header">
                 <div className="d-flex align-items-center gap-3 min-w-0">
                     <div className="practice-setup-modal__icon" aria-hidden="true">
                         <i className="bi bi-magic" />

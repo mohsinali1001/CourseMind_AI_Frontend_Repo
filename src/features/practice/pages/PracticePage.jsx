@@ -28,7 +28,7 @@ import {
 import { usePracticeSessionState } from '../hooks/usePracticeSessionState';
 import { practiceKeys } from '../hooks/practiceKeys';
 import { practiceService } from '../services/practice.service';
-import { PRACTICE_MODES } from '../constants';
+import { PRACTICE_MODES, QUESTION_TYPES, getQuestionType } from '../constants';
 import { getAiErrorMessage } from '@/utils/aiErrors';
 
 const VALID_MODES = new Set(Object.values(PRACTICE_MODES));
@@ -188,8 +188,12 @@ export default function PracticePage() {
         setIsStartingSession(true);
         try {
             const hasNonMcq = questionIds.some((id) => {
-                const q = questions.find((item) => item.id === id);
-                return q && q.question_type && q.question_type !== 'mcq';
+                const q =
+                    questions.find((item) => item.id === id) ||
+                    session?.questions?.find((item) => item.id === id);
+                if (!q) return false;
+                const type = getQuestionType(q);
+                return type !== QUESTION_TYPES.MCQ && type !== 'unknown';
             });
 
             const payload = {
@@ -201,7 +205,11 @@ export default function PracticePage() {
                 ? await practiceService.startFormatSession(courseId, payload)
                 : await practiceService.startSession(courseId, payload);
 
-            initSession(sessionData);
+            initSession(
+                hasNonMcq
+                    ? { ...sessionData, practice_type: 'format' }
+                    : sessionData
+            );
             setSelectedQuestionIds(new Set());
             toast.success(`Practice session started with ${sessionData.total_questions} questions!`);
         } catch (err) {
@@ -280,11 +288,19 @@ export default function PracticePage() {
         setIsSubmittingAttempt(true);
         try {
             const isPastPaper = session.practice_type === 'past_paper';
+            const isFormatSession =
+                session.practice_type === 'format' ||
+                (Array.isArray(session.questions) &&
+                    session.questions.some((q) => {
+                        const type = getQuestionType(q);
+                        return type !== QUESTION_TYPES.MCQ && type !== 'unknown';
+                    }));
             const isWritten = Boolean(attemptPayload.response_text);
+            const currentType = getQuestionType(currentQuestion);
             const isNonMcq =
                 currentQuestion &&
-                currentQuestion.question_type &&
-                currentQuestion.question_type !== 'mcq';
+                currentType !== QUESTION_TYPES.MCQ &&
+                currentType !== 'unknown';
 
             let result;
             if (isPastPaper) {
@@ -297,7 +313,7 @@ export default function PracticePage() {
                         response_time_seconds: attemptPayload.response_time_seconds,
                     }
                 );
-            } else if (isWritten || isNonMcq) {
+            } else if (isFormatSession || isWritten || isNonMcq) {
                 result = await practiceService.submitFormatAttempt(
                     courseId,
                     session.session_id,
@@ -367,7 +383,20 @@ export default function PracticePage() {
 
     const handlePractiseMistakes = async (questionIds) => {
         const boundedIds = Array.from(new Set(questionIds)).slice(0, 50);
-        if (boundedIds.length === 0 || startMistakeSessionMutation.isPending) return;
+        if (boundedIds.length === 0 || isStartingSession || startMistakeSessionMutation.isPending) return;
+        const mistakeItems = incorrectHistoryQuery.data?.items || [];
+        const hasNonMcq = boundedIds.some((id) => {
+            const item = mistakeItems.find(
+                (entry) => (entry.question?.id || entry.question_id) === id
+            );
+            if (!item?.question) return false;
+            const type = getQuestionType(item.question);
+            return type !== QUESTION_TYPES.MCQ && type !== 'unknown';
+        });
+        if (hasNonMcq) {
+            await startSessionWithQuestions(boundedIds, null);
+            return;
+        }
         try {
             const data = await startMistakeSessionMutation.mutateAsync({
                 question_ids: boundedIds,

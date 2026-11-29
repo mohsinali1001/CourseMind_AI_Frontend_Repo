@@ -74,6 +74,16 @@ export default function IncorrectReviewList({
                 </button>
             </div>
 
+            <div
+                className="alert alert-light border border-light-subtle text-secondary text-xs d-flex align-items-start gap-2 rounded-3 mb-3 py-2.5 px-3"
+                role="note"
+            >
+                <i className="bi bi-info-circle text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                    Review Mistakes lists multiple-choice and true/false answers only; written answers (Short Answer and Long Answer) are reviewed in the session result.
+                </span>
+            </div>
+
             {isLoading ? (
                 <div className="practice-history-list placeholder-glow" aria-busy="true" aria-label="Loading incorrect attempts">
                     {[0, 1, 2].map((i) => (

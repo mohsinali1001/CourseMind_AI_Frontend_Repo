@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import EmptyState from '@/components/shared/EmptyState';
 import ErrorState from '@/components/shared/ErrorState';
 import { COURSE_TAB, coursePath } from '@/constants/routes';
@@ -14,7 +14,9 @@ import { ReadinessTopicTable } from '../components/ReadinessTopicTable';
  * Student Topic Readiness view (?view=readiness inside Topic Insights).
  */
 export function ReadinessView({ courseId }) {
+  const [searchParams] = useSearchParams();
   const [difficulty, setDifficulty] = useState('medium');
+  const highlightedTopicId = searchParams.get('topic') || '';
   const { data, isLoading, isError, error, refetch } = useReadiness(courseId, { difficulty });
 
   const topics = Array.isArray(data?.topics) ? data.topics : [];
@@ -139,7 +141,11 @@ export function ReadinessView({ courseId }) {
     <div className="d-flex flex-column gap-4">
       {headerAndSelector}
       <ReadinessSummary summary={summary} />
-      <ReadinessTopicTable courseId={courseId} topics={topics} />
+      <ReadinessTopicTable
+        courseId={courseId}
+        topics={topics}
+        highlightedTopicId={highlightedTopicId}
+      />
     </div>
   );
 }

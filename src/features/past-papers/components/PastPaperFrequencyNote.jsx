@@ -3,7 +3,10 @@
  * Mandated by Stage 04 spec:
  * "Only reviewed questions that are mapped to a topic, from ready past-paper documents, count toward topic frequency."
  */
-export default function PastPaperFrequencyNote() {
+export default function PastPaperFrequencyNote({
+    unmappedReviewedCount = 0,
+    onSuggestTopics,
+}) {
     return (
         <div className="d-flex align-items-start gap-2.5 p-3 rounded-4 bg-light border border-light-subtle mb-4">
             <div
@@ -16,6 +19,19 @@ export default function PastPaperFrequencyNote() {
                 <span className="fw-bold text-dark">Pedagogical Rule:</span> Only{' '}
                 <strong className="text-success">reviewed</strong> questions that are mapped to a syllabus topic,
                 from ready past-paper documents, count toward topic frequency and exam probability insights.
+                {unmappedReviewedCount > 0 && onSuggestTopics ? (
+                    <button
+                        type="button"
+                        className="btn btn-link btn-sm p-0 ms-2 align-baseline fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                        onClick={onSuggestTopics}
+                    >
+                        <i className="bi bi-stars" aria-hidden="true" />
+                        <span>
+                            Suggest topics for {unmappedReviewedCount}{' '}
+                            {unmappedReviewedCount === 1 ? 'question' : 'questions'}
+                        </span>
+                    </button>
+                ) : null}
             </div>
         </div>
     );

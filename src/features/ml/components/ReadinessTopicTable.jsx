@@ -62,11 +62,16 @@ function buildTopicPaths(courseId, topicId) {
   };
 }
 
+const HIGHLIGHT_ROW_STYLE = Object.freeze({
+  backgroundColor: '#EFF6FF',
+  boxShadow: 'inset 3px 0 0 #0077FE',
+});
+
 /**
  * Displays assessed topics (sortable desktop table + mobile cards) and
  * a separate Not Yet Assessed section below.
  */
-export function ReadinessTopicTable({ courseId, topics = [] }) {
+export function ReadinessTopicTable({ courseId, topics = [], highlightedTopicId = '' }) {
   const [sortField, setSortField] = useState('readiness');
   const [sortDir, setSortDir] = useState('asc');
 
@@ -167,9 +172,16 @@ export function ReadinessTopicTable({ courseId, topics = [] }) {
                   const pctLabel = pct !== null ? formatPercent(pct, { decimals: 0 }) : '—';
                   const barTone = getProgressTone(item.band);
                   const { syllabusUrl, practiceUrl } = buildTopicPaths(courseId, item.topic_id);
+                  const isHighlighted = Boolean(
+                    highlightedTopicId && String(item.topic_id) === String(highlightedTopicId)
+                  );
 
                   return (
-                    <tr key={item.topic_id}>
+                    <tr
+                      key={item.topic_id}
+                      style={isHighlighted ? HIGHLIGHT_ROW_STYLE : undefined}
+                      aria-current={isHighlighted ? 'true' : undefined}
+                    >
                       <td>
                         <div className="fw-semibold text-dark">{item.topic_title}</div>
                         <div className="small text-secondary ml-tabular">
@@ -227,9 +239,17 @@ export function ReadinessTopicTable({ courseId, topics = [] }) {
               const pctLabel = pct !== null ? formatPercent(pct, { decimals: 0 }) : '—';
               const barTone = getProgressTone(item.band);
               const { syllabusUrl, practiceUrl } = buildTopicPaths(courseId, item.topic_id);
+              const isHighlighted = Boolean(
+                highlightedTopicId && String(item.topic_id) === String(highlightedTopicId)
+              );
 
               return (
-                <article key={item.topic_id} className="ml-readiness-mobile-card">
+                <article
+                  key={item.topic_id}
+                  className="ml-readiness-mobile-card"
+                  style={isHighlighted ? HIGHLIGHT_ROW_STYLE : undefined}
+                  aria-current={isHighlighted ? 'true' : undefined}
+                >
                   <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
                     <div>
                       <div className="fw-semibold text-dark">{item.topic_title}</div>
@@ -292,8 +312,16 @@ export function ReadinessTopicTable({ courseId, topics = [] }) {
           <div className="ml-unassessed-list">
             {unassessedTopics.map((item) => {
               const { practiceUrl } = buildTopicPaths(courseId, item.topic_id);
+              const isHighlighted = Boolean(
+                highlightedTopicId && String(item.topic_id) === String(highlightedTopicId)
+              );
               return (
-                <div key={item.topic_id} className="ml-unassessed-item">
+                <div
+                  key={item.topic_id}
+                  className="ml-unassessed-item"
+                  style={isHighlighted ? HIGHLIGHT_ROW_STYLE : undefined}
+                  aria-current={isHighlighted ? 'true' : undefined}
+                >
                   <div className="d-flex flex-wrap align-items-center gap-2">
                     <span className="fw-semibold text-dark">{item.topic_title}</span>
                     <ReadinessBandBadge band={null} />

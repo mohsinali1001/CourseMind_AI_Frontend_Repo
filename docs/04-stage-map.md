@@ -50,6 +50,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage V6 Student Topic Readiness (?view=readiness & Course Overview Readiness card)
 - [x] Stage V7 Learning Patterns view (?view=patterns inside Insights)
 - [x] Stage V8 Admin Global Models page (/admin/models)
+- [x] Stage V9 Cross-feature contextual links & guidance
 
 ## Notes on splitting
 

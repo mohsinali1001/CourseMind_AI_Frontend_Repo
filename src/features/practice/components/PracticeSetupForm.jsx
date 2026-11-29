@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { Modal } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import TopicSelect from '@/components/shared/TopicSelect';
 import Button from '@/components/ui/Button';
+import { mlKeys } from '@/features/ml/hooks/mlKeys';
+import { ReadinessBandBadge } from '@/features/ml/components/ReadinessBandBadge';
 import { generateQuestionsFormSchema } from '../schemas';
 import {
     DIFFICULTY,
@@ -13,6 +16,34 @@ import {
     QUESTION_TYPE_OPTIONS,
 } from '../constants';
 import { COURSE_TAB, coursePath } from '@/constants/routes';
+
+function getCachedTopicReadiness(queryClient, courseId, topicId) {
+    if (!courseId || !topicId) return null;
+
+    const candidates = [];
+    const mediumCached = queryClient.getQueryData(mlKeys.readiness(courseId, 'medium'));
+    if (Array.isArray(mediumCached?.topics)) {
+        candidates.push(mediumCached.topics);
+    }
+
+    const otherCached = queryClient.getQueriesData({
+        queryKey: [...mlKeys.course(courseId), 'readiness'],
+    });
+    for (const [, entryData] of otherCached) {
+        if (Array.isArray(entryData?.topics)) {
+            candidates.push(entryData.topics);
+        }
+    }
+
+    for (const topicList of candidates) {
+        const found = topicList.find(
+            (item) => String(item?.topic_id) === String(topicId) && item?.band,
+        );
+        if (found) return found;
+    }
+
+    return null;
+}
 
 /**
  * PracticeSetupForm - Modal dialog to configure and generate new practice questions
@@ -30,6 +61,7 @@ export default function PracticeSetupForm({
     isLoading = false,
     isQuotaExhausted = false,
 }) {
+    const queryClient = useQueryClient();
     const hasTopics = topics.length > 0;
     const hasDocuments = readyDocuments.length > 0;
     const canGenerate = hasTopics && hasDocuments && !isQuotaExhausted;
@@ -53,6 +85,8 @@ export default function PracticeSetupForm({
     });
 
     const selectedQuestionType = watch('question_type');
+    const selectedTopicId = watch('topic_id');
+    const cachedTopicReadiness = getCachedTopicReadiness(queryClient, courseId, selectedTopicId);
 
     // Update topic_id if initialTopicId changes (e.g. from Stage 5 link)
     useEffect(() => {
@@ -170,6 +204,12 @@ export default function PracticeSetupForm({
                                 {errors.topic_id.message}
                             </div>
                         )}
+                        {cachedTopicReadiness?.band ? (
+                            <div className="d-flex align-items-center gap-2 mt-1.5 text-2xs text-secondary">
+                                <span>Current readiness estimate:</span>
+                                <ReadinessBandBadge band={cachedTopicReadiness.band} />
+                            </div>
+                        ) : null}
                     </div>
 
                     {/* 2. Source Document Selector */}

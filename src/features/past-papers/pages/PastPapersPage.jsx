@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState, useMemo } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import EmptyState from '@/components/shared/EmptyState';
 import ErrorState from '@/components/shared/ErrorState';
 import { coursePath, COURSE_TAB } from '@/constants/routes';
@@ -32,6 +32,7 @@ import PredictDifficultyDialog from '@/features/ml/components/PredictDifficultyD
 export default function PastPapersPage() {
     const { courseId } = useParams();
     const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
 
     // ── Local Filter State ────────────────────────────────────────────────────
     const [page, setPage] = useState(1);
@@ -49,8 +50,25 @@ export default function PastPapersPage() {
     const [deletingQuestion, setDeletingQuestion] = useState(null);
     const [topicModalQuestion, setTopicModalQuestion] = useState(null);
     const [detailQuestion, setDetailQuestion] = useState(null);
-    const [showSuggestDrawer, setShowSuggestDrawer] = useState(false);
+    const urlSuggest = searchParams.get('suggest') === '1';
+    const [prevUrlSuggest, setPrevUrlSuggest] = useState(urlSuggest);
+    const [showSuggestDrawer, setShowSuggestDrawer] = useState(() => urlSuggest);
     const [showPredictDialog, setShowPredictDialog] = useState(false);
+
+    if (urlSuggest !== prevUrlSuggest) {
+        setPrevUrlSuggest(urlSuggest);
+        if (urlSuggest) {
+            setShowSuggestDrawer(true);
+        }
+    }
+
+    useEffect(() => {
+        if (searchParams.get('suggest') === '1') {
+            const next = new URLSearchParams(searchParams);
+            next.delete('suggest');
+            setSearchParams(next, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
 
     // ── Data Dependencies (Stage 02 & Stage 03) ───────────────────────────────
     // Load past-paper documents of this course (ready or processing)
@@ -93,6 +111,19 @@ export default function PastPapersPage() {
     const {
         stats = { total: 0, pending: 0, reviewed: 0, rejected: 0 },
     } = usePastPaperStats(courseId);
+
+    const unmappedReviewedCount = useMemo(() => {
+        if (typeof stats?.reviewed_unmapped === 'number') {
+            return stats.reviewed_unmapped;
+        }
+        return questions.filter((q) => {
+            if (q.review_status !== REVIEW_STATUSES.REVIEWED) return false;
+            if (Array.isArray(q.topics)) {
+                return !q.topics.some((t) => t?.mapping_method !== 'ai_suggested');
+            }
+            return !q.topic_id;
+        }).length;
+    }, [questions, stats]);
 
     // ── Delete Mutation ───────────────────────────────────────────────────────
     const deleteMutation = useDeletePastPaper(courseId);
@@ -327,7 +358,10 @@ export default function PastPapersPage() {
             <PastPaperStats stats={stats} questions={questions} />
 
             {/* Pedagogical Grounding Note */}
-            <PastPaperFrequencyNote />
+            <PastPaperFrequencyNote
+                unmappedReviewedCount={unmappedReviewedCount}
+                onSuggestTopics={() => setShowSuggestDrawer(true)}
+            />
 
             {/* Filter toolbar */}
             <PastPaperFilters

@@ -248,6 +248,7 @@ export default function StudyPlanPage() {
         <div className="study-plan-workspace pb-4">
             {/* Unified Hero Workspace Header */}
             <StudyPlanWorkspaceHeader
+                courseId={courseId}
                 activeTab={activeTab}
                 onChangeTab={setActiveTab}
                 alertsCount={studyAlerts.length}

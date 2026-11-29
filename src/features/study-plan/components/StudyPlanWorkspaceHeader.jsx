@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { COURSE_TAB, coursePath } from '@/constants/routes';
 import { STUDY_VIEW_MODE } from '../constants';
 import { formatExamDate } from '@/utils/examDate';
 
@@ -5,6 +7,7 @@ import { formatExamDate } from '@/utils/examDate';
  * StudyPlanWorkspaceHeader - Hero workspace header for Study Plan & AI Agents.
  */
 export default function StudyPlanWorkspaceHeader({
+    courseId,
     activeTab,
     onChangeTab,
     alertsCount = 0,
@@ -56,6 +59,26 @@ export default function StudyPlanWorkspaceHeader({
                             Intelligent academic recommendations and goal-driven daily preparation schedule
                             computed by Simple Reflex, Model-Based, and Utility agents.
                         </p>
+                        {courseId ? (
+                            <div className="d-flex flex-wrap align-items-center gap-2 mt-1.5 text-2xs text-secondary">
+                                <span>Inspect ML insights:</span>
+                                <Link
+                                    to={`${coursePath(courseId, COURSE_TAB.INSIGHTS)}?view=readiness`}
+                                    className="text-primary fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                                >
+                                    <i className="bi bi-speedometer2" aria-hidden="true" />
+                                    <span>Topic Readiness</span>
+                                </Link>
+                                <span aria-hidden="true">&middot;</span>
+                                <Link
+                                    to={`${coursePath(courseId, COURSE_TAB.INSIGHTS)}?view=patterns`}
+                                    className="text-primary fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                                >
+                                    <i className="bi bi-diagram-3" aria-hidden="true" />
+                                    <span>Learning Patterns</span>
+                                </Link>
+                            </div>
+                        ) : null}
                     </div>
                 </div>
 

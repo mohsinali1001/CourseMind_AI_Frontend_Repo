@@ -1883,3 +1883,29 @@ What was not finished and why:
   - Complete for Stage V8.
 Lint and build result:
   Lint: 0 errors, 42 warnings (all pre-existing across 394 files). Build: Passed (`vite build` succeeded cleanly).
+
+Stage: V9 — Cross-Feature Contextual Links & Guidance
+Status: Complete
+What was built:
+  - Past Papers banner (`PastPapersPage.jsx` & `PastPaperFrequencyNote.jsx`): Counts reviewed questions lacking a confirmed/manual topic mapping and renders inline "Suggest topics for N question(s)" action opening `SuggestTopicsDrawer`, plus supports `?suggest=1` URL deep-linking (clears the param once handled).
+  - Insights Gaps & Readiness highlighting (`GapActionButton.jsx`, `ReadinessView.jsx`, `ReadinessTopicTable.jsx`): Added "Suggest topics" action (`?suggest=1` on Past Papers) for unmapped/no-material gaps, "Check readiness" link (`?view=readiness&topic=<id>`) for `often_examined_but_weak` gaps, and subtle `#EFF6FF` / `inset 3px 0 0 #0077FE` row highlighting when `?topic=` matches.
+  - Practice Setup cached hint (`PracticeSetupForm.jsx`): Reads cached readiness data only via `queryClient.getQueryData` / `getQueriesData` (zero network requests) and shows an inline `"Current readiness estimate: [Band]"` badge when cached data exists for the selected topic.
+  - Study Plan header (`StudyPlanWorkspaceHeader.jsx`, `StudyPlanPage.jsx`): Added a compact single-line ML Insights strip linking to Topic Readiness (`?view=readiness`) and Learning Patterns (`?view=patterns`).
+  - Dashboard Course Card (`CourseCard.jsx`): Added a `Readiness` item (`bi-speedometer2`) in the card dropdown menu navigating to `?view=readiness`.
+  - Updated `docs/04-stage-map.md` (ticked Stage V9).
+Files modified:
+  - `src/features/past-papers/components/PastPaperFrequencyNote.jsx`
+  - `src/features/past-papers/pages/PastPapersPage.jsx`
+  - `src/features/analytics/components/GapActionButton.jsx`
+  - `src/features/ml/pages/ReadinessView.jsx`
+  - `src/features/ml/components/ReadinessTopicTable.jsx`
+  - `src/features/practice/components/PracticeSetupForm.jsx`
+  - `src/features/study-plan/components/StudyPlanWorkspaceHeader.jsx`
+  - `src/features/study-plan/pages/StudyPlanPage.jsx`
+  - `src/features/courses/components/CourseCard.jsx`
+  - `docs/04-stage-map.md`
+  - `docs/05-progress-log.md`
+What was not finished and why:
+  - Complete for Stage V9.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 394 files). Build: Passed (`vite build` succeeded cleanly).

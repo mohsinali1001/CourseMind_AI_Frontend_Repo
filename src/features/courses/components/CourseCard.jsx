@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Dropdown } from 'react-bootstrap';
 import { formatRelativeTime, formatDate } from '@/utils/formatDate';
-import { ROUTES } from '@/constants/routes';
+import { COURSE_TAB, ROUTES, coursePath } from '@/constants/routes';
 
 /**
  * CourseCard - Visual card representation of an enrolled course (12px radius, zero vertical dead space).
@@ -56,6 +56,14 @@ export default function CourseCard({
                             >
                                 <i className="bi bi-eye text-primary" aria-hidden="true" />
                                 <span>View Course</span>
+                            </Dropdown.Item>
+                            <Dropdown.Item
+                                as={Link}
+                                to={`${coursePath(id, COURSE_TAB.INSIGHTS)}?view=readiness`}
+                                className="d-flex align-items-center gap-2 py-2 text-sm"
+                            >
+                                <i className="bi bi-speedometer2 text-primary" aria-hidden="true" />
+                                <span>Readiness</span>
                             </Dropdown.Item>
                             <Dropdown.Item
                                 onClick={() => onEdit?.(course)}

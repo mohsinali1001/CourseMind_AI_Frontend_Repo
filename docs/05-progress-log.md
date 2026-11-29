@@ -1811,3 +1811,32 @@ What was not finished and why:
   - Complete for Stage V5.
 Lint and build result:
   Lint: 0 errors, 42 warnings (all pre-existing across 382 files). Build: ✓ built in 6.35s.
+
+## Stage V6-A — Student Readiness View (`?view=readiness` inside Insights)
+Files created or modified:
+  - `src/features/ml/components/ReadinessBandBadge.jsx`: Created accessible band pill rendering text + color across server bands (`high`, `medium`, `low`) and fallback labels without inventing scores.
+  - `src/features/ml/components/TrendLabel.jsx`: Created directional trend display reading server `trend` (`improving`, `flat`, `declining`, `not_enough_data`) object or string values from `READINESS_TRENDS`.
+  - `src/features/ml/components/ReadinessSummary.jsx`: Created 4-tile summary strip displaying server `summary` counts (`Assessed Topics`, `Not Yet Assessed`, `High Readiness`, `Moderate & Low`).
+  - `src/features/ml/components/ReadinessTopicTable.jsx`: Separated assessed topics (`>= 992px` sortable table + `< 992px` mobile cards with Syllabus & Practice links) from a dedicated `Not Yet Assessed` list below (`?mode=generated&topic=...`).
+  - `src/features/ml/pages/ReadinessView.jsx`: Created `?view=readiness` view with `difficulty` selector (`easy`, `medium`, `hard`), `model_used` / fallback pill, honest disclaimer copy, skeleton loader, `ErrorState` retry, and empty practice CTA.
+  - `src/features/analytics/constants.js`, `InsightsViewTabs.jsx`, & `TopicInsightsPage.jsx`: Added `READINESS: 'readiness'`, `Readiness` tab, and mounted `<ReadinessView courseId={courseId} />`.
+  - `src/styles/_ml.scss`: Added `.ml-difficulty-segmented*`, `.ml-readiness-*`, `.ml-band-badge*`, `.ml-trend-label*`, and `.ml-unassessed-*` rules.
+What works (tested how):
+  - `npm run lint` and `npm run build` verified cleanly after integrating Stage V6-A.
+What was not finished and why:
+  - Compact `ReadinessOverviewCard.jsx` for the Course Overview tab is deferred to Stage V6-B (Stage `V6` remains unticked in `docs/04-stage-map.md` until V6-B finishes).
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 387 files). Build: ✓ built in 19.34s.
+
+## Stage V6-B — Course Overview Readiness Card (`ReadinessOverviewCard.jsx`)
+Files created or modified:
+  - `src/features/ml/components/ReadinessOverviewCard.jsx`: Created compact overview readiness card powered by `useReadiness(courseId, { difficulty: 'medium' })`, rendering loading skeleton, inline error retry, empty practice CTA, multi-segment `by_band` progress bar + 4-item legend, up to 3 weakest topics from `data.weakest`, honest estimate disclaimer, and targeted Practice CTA.
+  - `src/features/courses/components/CourseOverview.jsx`: Mounted `<ReadinessOverviewCard courseId={id} />` cleanly beneath the `About this course` and `Course details` row.
+  - `src/styles/_ml.scss`: Added `.ml-overview-card*`, `.ml-overview-band-bar*`, `.ml-overview-dot*`, and `.ml-weak-topic-row` rules.
+  - `docs/04-stage-map.md`: Marked Stage V6 complete (`[x]`).
+What works (tested how):
+  - `npm run lint` and `npm run build` verified cleanly across the updated codebase.
+What was not finished and why:
+  - Complete for Stage V6-B.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 388 files). Build: ✓ built in 12.60s.

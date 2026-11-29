@@ -47,6 +47,7 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage V3 AI Models Console (?view=models), TopicClassifierPanel & DifficultyModelPanel
 - [x] Stage V4 Past Papers AI topic suggestions drawer, batch save, and Confirm/Reject chips
 - [x] Stage V5 Difficulty Prediction on Past Papers (DifficultyBadge, PredictDifficultyDialog & filter)
+- [x] Stage V6 Student Topic Readiness (?view=readiness & Course Overview Readiness card)
 
 ## Notes on splitting
 

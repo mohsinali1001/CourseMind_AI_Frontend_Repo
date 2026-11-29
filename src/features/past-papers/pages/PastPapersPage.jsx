@@ -19,6 +19,7 @@ import PastPaperDeleteDialog from '../components/PastPaperDeleteDialog';
 import QuestionTopicModal from '../components/QuestionTopicModal';
 import PastPaperDetailModal from '../components/PastPaperDetailModal';
 import PastPaperSkeleton from '../components/PastPaperSkeleton';
+import SuggestTopicsDrawer from '@/features/ml/components/SuggestTopicsDrawer';
 
 /**
  * PastPapersPage - Main workspace tab for Past-Paper Questions & Topic Mapping with AI Review.
@@ -42,6 +43,7 @@ export default function PastPapersPage() {
     const [deletingQuestion, setDeletingQuestion] = useState(null);
     const [topicModalQuestion, setTopicModalQuestion] = useState(null);
     const [detailQuestion, setDetailQuestion] = useState(null);
+    const [showSuggestDrawer, setShowSuggestDrawer] = useState(false);
 
     // ── Data Dependencies (Stage 02 & Stage 03) ───────────────────────────────
     // Load past-paper documents of this course (ready or processing)
@@ -214,6 +216,7 @@ export default function PastPapersPage() {
             <PastPaperHeader
                 onAddQuestion={() => setIsCreateOpen(true)}
                 onUploadPastPaper={() => navigate(courseDocumentsPath)}
+                onSuggestTopics={() => setShowSuggestDrawer(true)}
             />
 
             {/* AI Review Banner */}
@@ -374,6 +377,13 @@ export default function PastPapersPage() {
                 onEdit={setEditingQuestion}
                 onDelete={setDeletingQuestion}
                 onManageTopics={setTopicModalQuestion}
+            />
+
+            {/* AI Topic Suggestions Preview Drawer (Stage V4-A) */}
+            <SuggestTopicsDrawer
+                show={showSuggestDrawer}
+                onClose={() => setShowSuggestDrawer(false)}
+                courseId={courseId}
             />
         </div>
     );

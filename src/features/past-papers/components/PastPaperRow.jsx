@@ -86,6 +86,8 @@ export default function PastPaperRow({
             {/* Mapped Topics */}
             <td>
                 <QuestionTopicChips
+                    courseId={courseId}
+                    questionId={question.id}
                     questionTopics={question.topics}
                     courseTopics={courseTopics}
                     onManageTopics={() => onManageTopics(question)}

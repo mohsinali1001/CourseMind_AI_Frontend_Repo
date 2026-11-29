@@ -22,6 +22,7 @@ import CoverageTable from '../components/CoverageTable';
 import GapList from '../components/GapList';
 import KnowledgeMapTable from '../components/KnowledgeMapTable';
 import PriorityWeightsPanel from '../components/PriorityWeightsPanel';
+import AiModelsView from '@/features/ml/pages/AiModelsView';
 import TopicEvidenceDrawer from '../components/TopicEvidenceDrawer';
 import MaterialLinkDrawer from '../components/MaterialLinkDrawer';
 import TopicKnowledgeDrawer from '../components/TopicKnowledgeDrawer';
@@ -269,6 +270,9 @@ export default function TopicInsightsPage() {
                     onViewPriority={() => handleChangeView(INSIGHTS_VIEWS.PRIORITY)}
                 />
             )}
+
+            {/* TAB 8: AI Models Console (Stage V3-A) */}
+            {activeView === INSIGHTS_VIEWS.MODELS && <AiModelsView courseId={courseId} />}
 
             {/* Right-hand Topic Evidence Slide-Over Drawer */}
             <TopicEvidenceDrawer

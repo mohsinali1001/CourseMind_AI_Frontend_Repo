@@ -1721,3 +1721,78 @@ What was not finished and why:
   - UI components and screen integrations are intentionally deferred to Stages V2-B and V3+.
 Lint and build result:
   Lint: 0 errors, 42 warnings (all pre-existing). Build: ✓ built in 21.43s.
+
+## Stage V2-B — ML Shared UI Components
+Files created or modified:
+  - `src/styles/_ml.scss`: Created scoped `.ml-*` SCSS partial using existing Bootstrap 5 variables and `--cm-*` design tokens (`--cm-border`, `--cm-canvas`, `--cm-ink`, `--cm-ink-2`, `--cm-muted`, `--cm-shadow-1`) for model status wells, semantic pills (`active`, `fallback`, `ready`, `needed`, `neutral`), responsive 2-column metrics tiles with `tabular-nums`, candidate comparison table, data readiness summary cards, and collapsible version history controls.
+  - `src/styles/main.scss`: Imported `@import 'ml';`.
+  - `src/features/ml/components/ModelStatusCard.jsx`: Created domain-agnostic status card rendering deterministic fallback-rule state vs. active trained model card (version, algorithm label, sample count, formatted `trained_at` date).
+  - `src/features/ml/components/MetricsPanel.jsx`: Created truthful 2-column numeric metric tile grid formatting known keys (`macro_f1`, `weighted_f1`, `accuracy`, `cv_accuracy`, `silhouette_score`, `roc_auc`, etc.) plus scalar `overall`/`test_metrics` fields while ignoring nested objects/arrays.
+  - `src/features/ml/components/AlgorithmComparisonTable.jsx`: Created clean borderless-outer candidate evaluation table highlighting the active/selected algorithm, with empty-state placeholder prior to first training.
+  - `src/features/ml/components/DataReadinessCard.jsx`: Created data eligibility card displaying ready vs. insufficient-data status, level/topic readiness pills (`levels_ready`, `levels_left_out`, `topics_left_out`), and numeric sample summary pills strictly from fields present in `trainingData`.
+  - `src/features/ml/components/ModelHistoryList.jsx`: Created accessible collapsible model version history list displaying version, algorithm label, active badge, optional score, sample count, and formatted date.
+  - `docs/04-stage-map.md`: Marked Stage V2 complete.
+What works (tested how):
+  - `npm run lint` and `npm run build` verified after Stage V2-B component creation.
+What was not finished and why:
+  - Page and route wiring for Course AI Models Console (V3) and Admin Global Models (V8) is deferred to subsequent stages as scoped.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 369 files). Build: ✓ built in 7.38s.
+
+## Stage V3-A — AI Models Console Shell, TopicClassifierPanel, TrainModelDialog & useTrainTopicClassifier
+Files created or modified:
+  - `src/features/ml/hooks/useTrainTopicClassifier.js`: Created TanStack `useMutation` hook calling `mlService.trainTopicClassifier`, invalidating `mlKeys.topicClassifierStatus(courseId)` and `mlKeys.course(courseId)`, displaying algorithm + score toast on success and `getAiErrorMessage` toast/message on failure, guarded against unmounted updates.
+  - `src/features/ml/components/TrainModelDialog.jsx`: Created reusable training modal with 4px spectral gradient top accent bar (`ml-modal-accent`), concise description, `include_ai_links` (shown only when `showIncludeAiLinks` is true) and `force` checkboxes reset on modal open, duration/dataset telemetry strip, inline error alert, and double-submit protection during `isPending`.
+  - `src/features/ml/components/TopicClassifierPanel.jsx`: Created Topic Classifier card wired to `useMlStatus` and `useTrainTopicClassifier`, rendering skeleton loader, `ErrorState` retry, disabled Train trigger + backend reason when `can_train` is false, shared ML cards (`ModelStatusCard`, `MetricsPanel`, `DataReadinessCard`, `AlgorithmComparisonTable`, `ModelHistoryList`), and `TrainModelDialog`.
+  - `src/features/ml/pages/AiModelsView.jsx`: Created `?view=models` console view with `Course ML Models` header, honest study-suggestion copy, `Self-Supervised Sandbox` badge, and responsive 2-column grid housing `TopicClassifierPanel` and the Stage V3-B Difficulty Predictor placeholder.
+  - `src/features/analytics/constants.js`, `src/features/analytics/components/InsightsViewTabs.jsx`, `src/features/analytics/pages/TopicInsightsPage.jsx`: Added `MODELS: 'models'` view key, `AI Models` tab (`bi-cpu`), and `<AiModelsView courseId={courseId} />` rendering when `?view=models`.
+  - `src/styles/_ml.scss`: Added `.ml-console-card`, `.ml-btn-gradient`, `.ml-modal-accent`, `.ml-modal-icon`, `.ml-option-box`, `.ml-telemetry-strip`, and `.ml-sandbox-badge` styles.
+What works (tested how):
+  - `npm run lint` and `npm run build` verified cleanly across the updated codebase.
+What was not finished and why:
+  - Difficulty Predictor panel in the right column of `AiModelsView.jsx` is deferred to Stage V3-B (Stage V3 remains unticked in `docs/04-stage-map.md` until V3-B completes).
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 373 files). Build: ✓ built in 11.76s.
+
+## Stage V3-B — Difficulty Predictor Panel (`DifficultyModelPanel.jsx` & `useTrainDifficulty.js`)
+Files created or modified:
+  - `src/features/ml/hooks/useTrainDifficulty.js`: Created TanStack `useMutation` hook calling `mlService.trainDifficultyModel(courseId, { force })`, invalidating `mlKeys.difficultyStatus(courseId)` and `mlKeys.course(courseId)` on success, displaying algorithm + score toast on success and `getAiErrorMessage` toast/message on failure, guarded against unmounted side effects.
+  - `src/features/ml/components/DifficultyModelPanel.jsx`: Created Difficulty Predictor console card wired to `useDifficultyStatus` and `useTrainDifficulty`, featuring skeleton loading, `ErrorState` retry, honest difficulty-estimate framing, shared ML cards (`ModelStatusCard`, `MetricsPanel`, `DataReadinessCard`, `AlgorithmComparisonTable`, `ModelHistoryList`), conditional Past Papers footer link (`coursePath(courseId, COURSE_TAB.PAST_PAPERS)`) when `!can_train`, and `TrainModelDialog` (`showIncludeAiLinks={false}`, forwarding `{ force }` only).
+  - `src/features/ml/pages/AiModelsView.jsx`: Replaced the right-hand placeholder card with `<DifficultyModelPanel courseId={courseId} />`.
+  - `docs/04-stage-map.md`: Marked Stage V3 complete (`[x]`).
+What works (tested how):
+  - `npm run lint` and `npm run build` verified cleanly after integrating Stage V3-B.
+What was not finished and why:
+  - Complete for Stage V3-B (`DifficultyModelPanel` + `?view=models` console).
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 375 files). Build: ✓ built in 14.08s.
+
+## Stage V4-A — Past Papers Topic Suggestion Preview Drawer
+Files created or modified:
+  - `src/features/ml/hooks/useClassifyQuestions.js`: Created `useMutation` wrapper around `mlService.classifyQuestions(courseId, payload)` supporting preview (`{ save: false }`) and future batch save (`{ save: true, ... }`) with `getAiErrorMessage` formatting.
+  - `src/features/ml/components/SuggestionRow.jsx`: Created preview suggestion card displaying `question_number`, accessible confidence tier + percentage via `formatConfidence`, `needs_review` indicator, clamped `question_text`, primary/secondary topic chips reading `probability`, and empty-suggestion fallback.
+  - `src/features/ml/components/SuggestTopicsDrawer.jsx`: Created right slide-over `<Offcanvas placement="end">` auto-running `{ save: false }` on open, displaying active model vs. `fallback_keyword` status + train-model link to `?view=models`, honesty banner, `not_found` notice, Select-All / Step 1 Preview strip, skeleton loading, `ErrorState` retry, `EmptyState`, and disabled V4-B footer save buttons.
+  - `src/features/past-papers/components/PastPaperHeader.jsx` & `src/features/past-papers/pages/PastPapersPage.jsx`: Added `Suggest Topics` button with `bi-stars` icon and mounted `SuggestTopicsDrawer`.
+  - `src/styles/_ml.scss`: Added `.ml-suggest-drawer*`, `.ml-honesty-banner`, `.ml-suggestion-card*`, `.ml-suggestion-badge*`, and `.ml-topic-suggestion-pill` rules.
+What works (tested how):
+  - `npm run lint` and `npm run build` verified cleanly after wiring Stage V4-A.
+What was not finished and why:
+  - Batch Save (`save: true`) and `ai_suggested` chip Confirm/Reject actions are deferred to Stage V4-B (Stage `V4` remains unticked in `docs/04-stage-map.md` until V4-B completes).
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 378 files). Build: ✓ built in 11.72s.
+
+## Stage V4-B — Batch Save AI Topic Suggestions & Confirm/Reject `ai_suggested` Chips
+Files created or modified:
+  - `src/features/past-papers/services/pastPaperService.js`: Added `confirmTopicMapping(questionId, topicId)` (`POST /past-questions/:id/topics/:topicId/confirm`).
+  - `src/features/past-papers/hooks/useConfirmMapping.js`: Created TanStack `useMutation` hook updating matching cached past-paper list/detail `topics` optimistically (`mapping_method: 'manual'`, `confidence: null`), rolling back snapshots on error, showing toast notifications, and invalidating `pastPaperKeys.course(courseId)` + `topicInsightsKeys` queries on settle.
+  - `src/features/past-papers/hooks/usePastPaperMutations.js`: Added optimistic cache topic removal and error rollback to `useUnmapQuestionTopic` (`DELETE /past-questions/:id/topics/:topicId`).
+  - `src/features/ml/components/SuggestTopicsDrawer.jsx`: Wired Step 2 batch save (`Save all above ${threshold}%` with `{ save: true, min_confidence }` and `Save Selected (N)` with `{ question_ids, save: true }`), saving spinners, disabled controls during `isSaving`, `pastPaperKeys.course(courseId)` invalidation, and `saved_count` confirmation toast.
+  - `src/features/past-papers/components/QuestionTopicChips.jsx`, `PastPaperRow.jsx`, `PastPaperCard.jsx`, & `PastPaperDetailModal.jsx`: Rendered `.pp-ai-topic-chip` with `formatConfidence` tier/percentage + inline Confirm and Reject buttons for `ai_suggested` / `ai` mappings, preserving standard chips for manual mappings.
+  - `src/styles/_pastPapers.scss`: Added `.pp-ai-topic-chip*` styles at root scope.
+  - `docs/04-stage-map.md`: Marked Stage V4 complete (`[x]`).
+What works (tested how):
+  - `npm run lint` and `npm run build` verified cleanly across the updated codebase.
+What was not finished and why:
+  - Complete for Stage V4-B.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 379 files). Build: ✓ built in 6.80s.

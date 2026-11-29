@@ -11,6 +11,7 @@ const STATUSES = [REVIEW_STATUSES.PENDING, REVIEW_STATUSES.REVIEWED, REVIEW_STAT
  *   PATCH /past-questions/:id
  *   DELETE /past-questions/:id
  *   POST /past-questions/:id/topics
+ *   POST /past-questions/:id/topics/:topicId/confirm
  *   DELETE /past-questions/:id/topics/:topicId
  */
 export const pastPaperService = {
@@ -87,6 +88,16 @@ export const pastPaperService = {
      */
     async mapTopic(questionId, topicId) {
         return unwrap(await apiClient.post(`/past-questions/${questionId}/topics`, { topic_id: topicId }));
+    },
+
+    /**
+     * Confirm an AI-suggested topic mapping as a manual mapping.
+     * @returns {Promise<object>}
+     */
+    async confirmTopicMapping(questionId, topicId) {
+        return unwrap(
+            await apiClient.post(`/past-questions/${questionId}/topics/${topicId}/confirm`)
+        );
     },
 
     /**

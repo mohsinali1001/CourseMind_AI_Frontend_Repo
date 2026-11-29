@@ -73,6 +73,8 @@ export default function PastPaperCard({
             {/* Topics */}
             <div className="mb-3">
                 <QuestionTopicChips
+                    courseId={courseId}
+                    questionId={question.id}
                     questionTopics={question.topics}
                     courseTopics={courseTopics}
                     onManageTopics={() => onManageTopics(question)}

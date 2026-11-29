@@ -136,6 +136,8 @@ export default function PastPaperDetailModal({
                     </button>
                 </div>
                 <QuestionTopicChips
+                    courseId={courseId}
+                    questionId={question.id}
                     questionTopics={question.topics}
                     courseTopics={courseTopics}
                     onManageTopics={() => {

@@ -3,7 +3,7 @@ import Button from '@/components/ui/Button';
 /**
  * Header with title, stage pill, and primary/secondary action buttons.
  */
-export default function PastPaperHeader({ onAddQuestion, onUploadPastPaper }) {
+export default function PastPaperHeader({ onAddQuestion, onUploadPastPaper, onSuggestTopics }) {
     return (
         <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pp-card p-4">
             <div>
@@ -38,6 +38,16 @@ export default function PastPaperHeader({ onAddQuestion, onUploadPastPaper }) {
                     <i className="bi bi-plus-lg me-1.5" aria-hidden="true" />
                     Add Question
                 </Button>
+                {onSuggestTopics && (
+                    <button
+                        type="button"
+                        className="btn ml-btn-gradient btn-sm px-3.5 py-2 shadow-sm d-inline-flex align-items-center gap-1.5"
+                        onClick={onSuggestTopics}
+                    >
+                        <i className="bi bi-stars" aria-hidden="true" />
+                        <span>Suggest Topics</span>
+                    </button>
+                )}
             </div>
         </div>
     );

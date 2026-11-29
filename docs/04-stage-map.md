@@ -43,6 +43,9 @@ Update the checkboxes at the end of every session. Status values: not started, i
 ### Verification & Activation Stages
 
 - [x] Stage V1 Activate B1/B2 priority weight editing, verify quota badge, and run 4-table column audit
+- [x] Stage V2 ML foundation and shared ML UI components
+- [x] Stage V3 AI Models Console (?view=models), TopicClassifierPanel & DifficultyModelPanel
+- [x] Stage V4 Past Papers AI topic suggestions drawer, batch save, and Confirm/Reject chips
 
 ## Notes on splitting
 

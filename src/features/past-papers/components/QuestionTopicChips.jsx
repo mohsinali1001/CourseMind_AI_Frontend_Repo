@@ -1,23 +1,35 @@
+import { formatConfidence } from '@/utils/formatConfidence';
+import { useConfirmMapping } from '../hooks/useConfirmMapping';
+import { useUnmapQuestionTopic } from '../hooks/usePastPaperMutations';
+
 /**
  * Compact topic chips for question table rows, cards, and review panels.
+ * Supports confirming or removing ai_suggested mappings inline.
  */
 export default function QuestionTopicChips({
+    courseId,
+    questionId,
     questionTopics = [],
     courseTopics = [],
     onManageTopics,
     maxVisible = 2,
 }) {
+    const confirmMutation = useConfirmMapping(courseId);
+    const unmapMutation = useUnmapQuestionTopic(courseId);
+
     const resolvedTopics = questionTopics.map((qt) => {
         const found = courseTopics.find((t) => t.id === qt.topic_id);
         return {
             topic_id: qt.topic_id,
-            title: found?.title || 'Unknown Topic',
+            title: found?.title || qt.topic_title || qt.title || 'Unknown Topic',
             mapping_method: qt.mapping_method,
+            confidence: qt.confidence,
         };
     });
 
     const visibleTopics = resolvedTopics.slice(0, maxVisible);
     const hiddenCount = resolvedTopics.length - maxVisible;
+    const canMutateInline = Boolean(courseId && questionId);
 
     if (resolvedTopics.length === 0) {
         return (
@@ -36,23 +48,84 @@ export default function QuestionTopicChips({
     return (
         <div className="pp-topic-chips">
             {visibleTopics.map((t) => {
-                const isAi = t.mapping_method === 'ai';
+                const isAiSuggested =
+                    t.mapping_method === 'ai_suggested' || t.mapping_method === 'ai';
+
+                if (isAiSuggested) {
+                    const conf = formatConfidence(t.confidence);
+                    const isConfirming =
+                        confirmMutation.isPending &&
+                        confirmMutation.variables?.questionId === questionId &&
+                        confirmMutation.variables?.topicId === t.topic_id;
+                    const isRemoving =
+                        unmapMutation.isPending &&
+                        unmapMutation.variables?.questionId === questionId &&
+                        unmapMutation.variables?.topicId === t.topic_id;
+                    const isBusy = isConfirming || isRemoving;
+
+                    const confidenceText = conf ? `${conf.tier} ${conf.percent}` : null;
+                    const fullTitle = `${t.title} (AI Suggested${conf ? ` · ${conf.label}` : ''})`;
+
+                    return (
+                        <span
+                            key={t.topic_id}
+                            className="pp-ai-topic-chip"
+                            title={fullTitle}
+                        >
+                            <i
+                                className="bi bi-stars pp-ai-topic-chip__icon"
+                                aria-hidden="true"
+                            />
+                            <span className="pp-ai-topic-chip__label ml-tabular">
+                                {t.title}
+                                {confidenceText ? ` • ${confidenceText}` : ''}
+                            </span>
+
+                            {canMutateInline ? (
+                                <span className="pp-ai-topic-chip__actions">
+                                    <button
+                                        type="button"
+                                        className="pp-ai-topic-chip__btn pp-ai-topic-chip__btn--confirm"
+                                        aria-label="Confirm suggested topic"
+                                        title="Confirm topic mapping"
+                                        disabled={isBusy}
+                                        onClick={() =>
+                                            confirmMutation.mutate({
+                                                questionId,
+                                                topicId: t.topic_id,
+                                            })
+                                        }
+                                    >
+                                        <i className="bi bi-check-lg" aria-hidden="true" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="pp-ai-topic-chip__btn pp-ai-topic-chip__btn--reject"
+                                        aria-label="Reject suggested topic"
+                                        title="Remove suggested topic"
+                                        disabled={isBusy}
+                                        onClick={() =>
+                                            unmapMutation.mutate({
+                                                questionId,
+                                                topicId: t.topic_id,
+                                            })
+                                        }
+                                    >
+                                        <i className="bi bi-x-lg" aria-hidden="true" />
+                                    </button>
+                                </span>
+                            ) : null}
+                        </span>
+                    );
+                }
+
                 return (
                     <span
                         key={t.topic_id}
-                        className={`badge pp-topic-chip ${
-                            isAi ? 'badge-soft-primary border border-primary-subtle' : 'badge-soft-primary'
-                        }`}
-                        title={`${t.title}${isAi ? ' (AI Suggested)' : ''}`}
+                        className="badge pp-topic-chip badge-soft-primary"
+                        title={t.title}
                     >
                         <span className="text-truncate">{t.title}</span>
-                        {isAi && (
-                            <i
-                                className="bi bi-stars text-primary flex-shrink-0"
-                                style={{ fontSize: '0.625rem' }}
-                                aria-hidden="true"
-                            />
-                        )}
                     </span>
                 );
             })}

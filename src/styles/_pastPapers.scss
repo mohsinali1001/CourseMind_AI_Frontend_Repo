@@ -253,3 +253,88 @@
 .text-2xs {
     font-size: 0.65rem;
 }
+
+// AI-suggested topic chip with inline Confirm / Reject buttons
+// Placed at root scope so styles apply inside table rows, mobile cards, and modals.
+.pp-ai-topic-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 240px;
+    padding: 3px 6px 3px 8px;
+    border-radius: 9999px;
+    background-color: #f4f2ff;
+    border: 1px solid #eaddff;
+    color: #5a00c6;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.25;
+
+    &__icon {
+        font-size: 0.6875rem;
+        color: #712ae2;
+        flex-shrink: 0;
+    }
+
+    &__label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+    }
+
+    &__actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        margin-left: 2px;
+        flex-shrink: 0;
+    }
+
+    &__btn {
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 9999px;
+        background-color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6875rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+        &--confirm {
+            color: #0058be;
+            border-color: rgba(0, 88, 190, 0.2);
+
+            &:hover:not(:disabled) {
+                background-color: #0058be;
+                color: #ffffff;
+            }
+        }
+
+        &--reject {
+            color: #626a80;
+            border-color: rgba(98, 106, 128, 0.2);
+
+            &:hover:not(:disabled) {
+                background-color: #ba1a1a;
+                border-color: #ba1a1a;
+                color: #ffffff;
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid #0058be;
+            outline-offset: 1px;
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    }
+}

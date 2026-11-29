@@ -62,6 +62,7 @@ export const INSIGHTS_VIEWS = Object.freeze({
     GAPS: 'gaps',
     KNOWLEDGE_MAP: 'knowledge-map',
     WEIGHTS: 'weights',
+    MODELS: 'models',
 });
 
 export const ENABLE_WEIGHT_EDITING = true;

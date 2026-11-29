@@ -115,22 +115,66 @@ export function useMapQuestionTopic(courseId, options = {}) {
     });
 }
 
+function removeTopicFromQuestion(question, targetQuestionId, targetTopicId) {
+    if (!question || question.id !== targetQuestionId || !Array.isArray(question.topics)) {
+        return question;
+    }
+
+    return {
+        ...question,
+        topics: question.topics.filter((qt) => qt.topic_id !== targetTopicId),
+    };
+}
+
 /**
- * Unmap a syllabus topic from a past paper question.
+ * Unmap a syllabus topic from a past paper question (with optimistic update & rollback).
  */
 export function useUnmapQuestionTopic(courseId, options = {}) {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: ({ questionId, topicId }) => pastPaperService.unmapTopic(questionId, topicId),
+        onMutate: async ({ questionId, topicId }) => {
+            if (!courseId) return {};
+
+            await queryClient.cancelQueries({ queryKey: pastPaperKeys.course(courseId) });
+            const snapshots = queryClient.getQueriesData({
+                queryKey: pastPaperKeys.course(courseId),
+            });
+
+            queryClient.setQueriesData({ queryKey: pastPaperKeys.course(courseId) }, (old) => {
+                if (!old || typeof old !== 'object') return old;
+                if (Array.isArray(old.items)) {
+                    return {
+                        ...old,
+                        items: old.items.map((q) =>
+                            removeTopicFromQuestion(q, questionId, topicId)
+                        ),
+                    };
+                }
+                if (old.id === questionId && Array.isArray(old.topics)) {
+                    return removeTopicFromQuestion(old, questionId, topicId);
+                }
+                return old;
+            });
+
+            return { snapshots };
+        },
         onSuccess: (data, variables, context) => {
-            queryClient.invalidateQueries({ queryKey: pastPaperKeys.course(courseId) });
             toast.success('Topic unmapped.');
             options.onSuccess?.(data, variables, context);
         },
         onError: (error, variables, context) => {
+            if (Array.isArray(context?.snapshots)) {
+                for (const [queryKey, cached] of context.snapshots) {
+                    queryClient.setQueryData(queryKey, cached);
+                }
+            }
             toast.error(getErrorMessage(error, 'Could not remove topic mapping.'));
             options.onError?.(error, variables, context);
+        },
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: pastPaperKeys.course(courseId) });
         },
     });
 }

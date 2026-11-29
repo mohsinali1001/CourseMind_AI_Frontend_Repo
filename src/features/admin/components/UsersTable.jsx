@@ -170,8 +170,8 @@ export default function UsersTable({
             ) : (
                 <>
                     {/* Desktop Table (>= 992px) */}
-                    <div className="d-none d-lg-block">
-                        <table className="table table-hover align-middle mb-0 admin-users-table">
+                    <div className="d-none d-lg-block table-responsive">
+                        <table className="table table-hover align-middle mb-0 admin-users-table" style={{ minWidth: 880 }}>
                             <thead className="bg-light text-secondary text-xs text-uppercase font-semibold tracking-wider">
                                 <tr>
                                     <th style={{ width: '28%' }} className="ps-4">User</th>

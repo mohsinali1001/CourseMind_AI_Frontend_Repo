@@ -14,7 +14,7 @@ export default function AdminStatCards({ stats, isLoading = false }) {
         {
             label: 'Total Registered Users',
             value: total_users,
-            subtext: 'Joined in last 7 days',
+            subtext: 'Joined last 7 days',
             badge: `+${new_users_last_7_days} this week`,
             badgeVariant: 'primary',
             icon: 'bi-people',
@@ -23,7 +23,7 @@ export default function AdminStatCards({ stats, isLoading = false }) {
         {
             label: 'Total Platform Courses',
             value: total_courses,
-            subtext: 'Created in last 7 days',
+            subtext: 'Created last 7 days',
             badge: `+${new_courses_last_7_days} this week`,
             badgeVariant: 'violet',
             icon: 'bi-journal-bookmark',
@@ -32,7 +32,7 @@ export default function AdminStatCards({ stats, isLoading = false }) {
         {
             label: 'System Administrators',
             value: total_admins,
-            subtext: 'Admin access accounts',
+            subtext: 'Admin accounts',
             badge: 'Admin Access',
             badgeVariant: 'neutral',
             icon: 'bi-shield-check',
@@ -41,7 +41,7 @@ export default function AdminStatCards({ stats, isLoading = false }) {
         {
             label: 'Recent Course Growth',
             value: new_courses_last_7_days,
-            subtext: 'Published in last 7 days',
+            subtext: 'Published last 7 days',
             badge: 'Last 7 Days',
             badgeVariant: 'pink',
             icon: 'bi-graph-up-arrow',
@@ -81,7 +81,7 @@ export default function AdminStatCards({ stats, isLoading = false }) {
                     </div>
 
                     <div className="admin-stat-card__footer">
-                        <span className="admin-stat-card__helper text-truncate">{card.subtext}</span>
+                        <span className="admin-stat-card__helper">{card.subtext}</span>
                         <span className={`badge badge-soft-${card.badgeVariant} admin-stat-card__pill`}>
                             {card.badge}
                         </span>

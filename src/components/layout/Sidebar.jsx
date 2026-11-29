@@ -101,13 +101,10 @@ export default function Sidebar({
     const accountGroup = groups.find((g) => g.group === 'ACCOUNT');
 
     const isItemActive = (path) => {
-        if (path === ROUTES.DASHBOARD || path === ROUTES.ADMIN) {
+        if (path === ROUTES.DASHBOARD || path === ROUTES.ADMIN || path === ROUTES.COURSES) {
             return location.pathname === path;
         }
-        if (path === ROUTES.COURSES) {
-            return location.pathname === ROUTES.COURSES;
-        }
-        return location.pathname.startsWith(path);
+        return location.pathname === path || location.pathname.startsWith(`${path}/`);
     };
 
     const collapsedDesktop = isCollapsed && !isMobile;
@@ -147,13 +144,18 @@ export default function Sidebar({
                 const showCourseCount =
                     item.id === 'courses' && !collapsedDesktop && courses.length > 0;
 
+                const isExactOnly =
+                    item.path === ROUTES.COURSES ||
+                    item.path === ROUTES.ADMIN ||
+                    item.path === ROUTES.DASHBOARD;
+
                 return (
                     <li key={item.id}>
                         <NavLink
                             to={item.path}
-                            end={item.path === ROUTES.COURSES}
+                            end={isExactOnly}
                             onClick={() => onNavigate?.()}
-                            className={`app-sidebar__link ${isActive ? 'app-sidebar__link--active' : ''}`}
+                            className={() => `app-sidebar__link ${isActive ? 'app-sidebar__link--active' : ''}`}
                             title={collapsedDesktop ? item.label : undefined}
                             aria-current={isActive ? 'page' : undefined}
                         >
@@ -299,7 +301,7 @@ export default function Sidebar({
                     style={{ gap: 10 }}
                 >
                     <div
-                        className="d-flex align-items-center min-w-0"
+                        className="d-flex align-items-center min-w-0 overflow-hidden"
                         style={{ gap: 10, flex: collapsedDesktop ? '0 0 auto' : '1 1 0%' }}
                     >
                         <div className="sidebar-user-avatar">
@@ -323,9 +325,10 @@ export default function Sidebar({
                         </div>
 
                         {!collapsedDesktop && (
-                            <div className="min-w-0 flex-grow-1">
+                            <div className="min-w-0 flex-grow-1 overflow-hidden">
                                 <div
                                     className="fw-semibold text-truncate"
+                                    title={user?.full_name || 'Student'}
                                     style={{ fontSize: '13.5px', color: '#11152D', lineHeight: 1.3 }}
                                 >
                                     {user?.full_name || 'Student'}

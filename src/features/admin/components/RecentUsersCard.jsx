@@ -39,7 +39,7 @@ export default function RecentUsersCard({ users = [], isLoading = false }) {
                             const isSuspended = u.account_status === 'suspended';
                             return (
                                 <div key={u.id} className="admin-list-row">
-                                    <div className="d-flex align-items-center gap-3 min-w-0">
+                                    <div className="admin-list-row__identity">
                                         <div
                                             className="avatar-circle flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-white text-xs rounded-circle"
                                             style={{
@@ -52,16 +52,22 @@ export default function RecentUsersCard({ users = [], isLoading = false }) {
                                         >
                                             {getInitials(u.full_name)}
                                         </div>
-                                        <div className="min-w-0">
-                                            <span className="fw-semibold text-dark text-xs d-block text-truncate">
+                                        <div className="admin-list-row__text">
+                                            <span
+                                                className="fw-semibold text-dark text-xs d-block text-truncate"
+                                                title={u.full_name || 'Student'}
+                                            >
                                                 {u.full_name || 'Student'}
                                             </span>
-                                            <span className="text-muted text-xs d-block text-truncate">
+                                            <span
+                                                className="text-muted text-xs d-block text-truncate"
+                                                title={u.email}
+                                            >
                                                 {u.email}
                                             </span>
                                         </div>
                                     </div>
-                                    <div className="d-flex flex-column align-items-end flex-shrink-0 text-end">
+                                    <div className="admin-list-row__meta">
                                         <div className="d-flex align-items-center gap-1.5">
                                             <span className={`admin-status-badge ${isSuspended ? 'is-suspended' : 'is-active'}`}>
                                                 <i
@@ -78,7 +84,7 @@ export default function RecentUsersCard({ users = [], isLoading = false }) {
                                                 {isAdmin ? 'Admin' : 'Student'}
                                             </Badge>
                                         </div>
-                                        <span className="text-muted text-xs mt-1">
+                                        <span className="text-muted text-xs">
                                             {formatDate(u.created_at)}
                                         </span>
                                     </div>

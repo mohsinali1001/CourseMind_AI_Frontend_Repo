@@ -5,7 +5,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Modal } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import TopicSelect from '@/components/shared/TopicSelect';
-import Button from '@/components/ui/Button';
 import { mlKeys } from '@/features/ml/hooks/mlKeys';
 import { ReadinessBandBadge } from '@/features/ml/components/ReadinessBandBadge';
 import { generateQuestionsFormSchema } from '../schemas';
@@ -114,20 +113,23 @@ export default function PracticeSetupForm({
     };
 
     return (
-        <Modal show={show} onHide={onHide} centered backdrop="static" dialogClassName="modal-lg">
-            <Modal.Header closeButton className="border-bottom border-light-subtle px-4 py-3">
-                <div className="d-flex align-items-center gap-2.5">
-                    <div
-                        className="d-flex align-items-center justify-content-center rounded-3 bg-primary bg-opacity-10 text-primary flex-shrink-0"
-                        style={{ width: 36, height: 36 }}
-                    >
-                        <i className="bi bi-magic fs-5" aria-hidden="true" />
+        <Modal
+            show={show}
+            onHide={onHide}
+            centered
+            backdrop="static"
+            dialogClassName="modal-lg practice-setup-modal"
+        >
+            <Modal.Header closeButton className="practice-setup-modal__header">
+                <div className="d-flex align-items-center gap-3 min-w-0">
+                    <div className="practice-setup-modal__icon" aria-hidden="true">
+                        <i className="bi bi-magic" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <Modal.Title className="fs-6 fw-bold text-dark mb-0">
                             Generate Practice Questions
                         </Modal.Title>
-                        <p className="text-secondary text-2xs mb-0">
+                        <p className="text-secondary text-xs mb-0 mt-0.5">
                             Synthesize grounded exam questions from syllabus topics and course documents
                         </p>
                     </div>
@@ -135,10 +137,10 @@ export default function PracticeSetupForm({
             </Modal.Header>
 
             <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
-                <Modal.Body className="p-4">
+                <Modal.Body className="practice-setup-modal__body">
                     {/* Precondition: Daily AI Quota Exhausted */}
                     {isQuotaExhausted && (
-                        <div className="alert alert-warning py-2.5 px-3 text-xs rounded-3 mb-3 d-flex align-items-start gap-2" role="status">
+                        <div className="alert alert-warning py-2.5 px-3 text-xs rounded-3 mb-0 d-flex align-items-start gap-2" role="status">
                             <i className="bi bi-lock-fill text-warning flex-shrink-0 mt-0.5" aria-hidden="true" />
                             <div>
                                 <strong>Daily AI request limit reached:</strong> Generating new{' '}
@@ -149,8 +151,8 @@ export default function PracticeSetupForm({
 
                     {/* Precondition: Missing Topics */}
                     {!hasTopics && (
-                        <div className="alert alert-warning py-2.5 px-3 text-xs rounded-3 mb-3 d-flex align-items-start gap-2">
-                            <i className="bi bi-exclamation-triangle-fill text-warning flex-shrink-0 mt-0.5" />
+                        <div className="alert alert-warning py-2.5 px-3 text-xs rounded-3 mb-0 d-flex align-items-start gap-2">
+                            <i className="bi bi-exclamation-triangle-fill text-warning flex-shrink-0 mt-0.5" aria-hidden="true" />
                             <div>
                                 <strong>No syllabus topics found:</strong> Practice questions must be linked to a syllabus topic.
                                 <Link
@@ -165,8 +167,8 @@ export default function PracticeSetupForm({
 
                     {/* Precondition: Missing Documents */}
                     {!hasDocuments && (
-                        <div className="alert alert-warning py-2.5 px-3 text-xs rounded-3 mb-3 d-flex align-items-start gap-2">
-                            <i className="bi bi-exclamation-triangle-fill text-warning flex-shrink-0 mt-0.5" />
+                        <div className="alert alert-warning py-2.5 px-3 text-xs rounded-3 mb-0 d-flex align-items-start gap-2">
+                            <i className="bi bi-exclamation-triangle-fill text-warning flex-shrink-0 mt-0.5" aria-hidden="true" />
                             <div>
                                 <strong>No ready documents found:</strong> Question generation requires at least one processed PDF document.
                                 <Link
@@ -180,8 +182,8 @@ export default function PracticeSetupForm({
                     )}
 
                     {/* 1. Syllabus Topic Selector */}
-                    <div className="mb-3">
-                        <label htmlFor="practice-topic-select" className="form-label text-xs fw-bold text-dark mb-1">
+                    <div>
+                        <label htmlFor="practice-topic-select" className="form-label text-xs fw-bold text-dark mb-1.5">
                             Syllabus Topic <span className="text-danger">*</span>
                         </label>
                         <Controller
@@ -205,7 +207,7 @@ export default function PracticeSetupForm({
                             </div>
                         )}
                         {cachedTopicReadiness?.band ? (
-                            <div className="d-flex align-items-center gap-2 mt-1.5 text-2xs text-secondary">
+                            <div className="practice-readiness-hint">
                                 <span>Current readiness estimate:</span>
                                 <ReadinessBandBadge band={cachedTopicReadiness.band} />
                             </div>
@@ -213,8 +215,8 @@ export default function PracticeSetupForm({
                     </div>
 
                     {/* 2. Source Document Selector */}
-                    <div className="mb-3">
-                        <label htmlFor="practice-doc-select" className="form-label text-xs fw-bold text-dark mb-1">
+                    <div>
+                        <label htmlFor="practice-doc-select" className="form-label text-xs fw-bold text-dark mb-1.5">
                             Source Document <span className="text-danger">*</span>
                         </label>
                         <Controller
@@ -223,7 +225,7 @@ export default function PracticeSetupForm({
                             render={({ field }) => (
                                 <select
                                     id="practice-doc-select"
-                                    className={`form-select form-select-sm text-xs rounded-3 ${
+                                    className={`form-select practice-modal-control ${
                                         errors.document_id ? 'is-invalid' : ''
                                     }`}
                                     disabled={!hasDocuments || isLoading}
@@ -246,50 +248,46 @@ export default function PracticeSetupForm({
                     </div>
 
                     {/* 3. Question Format Selector (Stage F9) */}
-                    <div className="mb-3">
-                        <label className="form-label text-xs fw-bold text-dark mb-1 d-block">
+                    <div>
+                        <label className="form-label text-xs fw-bold text-dark mb-1.5 d-block">
                             Question Format <span className="text-danger">*</span>
                         </label>
                         <Controller
                             name="question_type"
                             control={control}
                             render={({ field }) => (
-                                <div className="row g-2">
+                                <div className="practice-format-grid">
                                     {QUESTION_TYPE_OPTIONS.map((option) => {
                                         const isChecked = field.value === option.value;
                                         return (
-                                            <div key={option.value} className="col-12 col-sm-6">
-                                                <label
-                                                    className={`card h-100 p-2.5 rounded-3 border cursor-pointer transition-all ${
-                                                        isChecked
-                                                            ? 'border-primary bg-primary bg-opacity-10 shadow-2xs'
-                                                            : 'border-light-subtle bg-white hover-bg-subtle'
-                                                    }`}
-                                                >
-                                                    <div className="d-flex align-items-start gap-2">
-                                                        <input
-                                                            type="radio"
-                                                            className="form-check-input flex-shrink-0 mt-0.5"
-                                                            name="question_type"
-                                                            value={option.value}
-                                                            checked={isChecked}
-                                                            onChange={() => field.onChange(option.value)}
-                                                            disabled={isLoading}
+                                            <label
+                                                key={option.value}
+                                                className={`practice-format-card ${
+                                                    isChecked ? 'is-selected' : ''
+                                                } ${isLoading ? 'is-disabled' : ''}`.trim()}
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    className="form-check-input practice-format-card__radio"
+                                                    name="question_type"
+                                                    value={option.value}
+                                                    checked={isChecked}
+                                                    onChange={() => field.onChange(option.value)}
+                                                    disabled={isLoading}
+                                                />
+                                                <span className="practice-format-card__body">
+                                                    <span className="practice-format-card__title">
+                                                        <i
+                                                            className={`bi ${option.icon} practice-format-card__icon`}
+                                                            aria-hidden="true"
                                                         />
-                                                        <div className="min-w-0">
-                                                            <div className="d-flex align-items-center gap-1.5 mb-0.5">
-                                                                <i className={`bi ${option.icon} text-primary text-xs`} aria-hidden="true" />
-                                                                <span className="text-xs fw-bold text-dark">
-                                                                    {option.label}
-                                                                </span>
-                                                            </div>
-                                                            <p className="text-2xs text-secondary mb-0 lh-sm">
-                                                                {option.description}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </label>
-                                            </div>
+                                                        <span>{option.label}</span>
+                                                    </span>
+                                                    <p className="practice-format-card__desc">
+                                                        {option.description}
+                                                    </p>
+                                                </span>
+                                            </label>
                                         );
                                     })}
                                 </div>
@@ -303,7 +301,7 @@ export default function PracticeSetupForm({
                     {/* 4. Number of Questions & Difficulty */}
                     <div className="row g-3">
                         <div className="col-12 col-sm-6">
-                            <label htmlFor="practice-count-input" className="form-label text-xs fw-bold text-dark mb-1">
+                            <label htmlFor="practice-count-input" className="form-label text-xs fw-bold text-dark mb-1.5">
                                 Number of Questions (1–20)
                             </label>
                             <Controller
@@ -315,7 +313,7 @@ export default function PracticeSetupForm({
                                         type="number"
                                         min={1}
                                         max={20}
-                                        className={`form-control form-control-sm text-xs rounded-3 ${
+                                        className={`form-control practice-modal-control ${
                                             errors.number_of_questions ? 'is-invalid' : ''
                                         }`}
                                         disabled={isLoading}
@@ -331,7 +329,7 @@ export default function PracticeSetupForm({
                         </div>
 
                         <div className="col-12 col-sm-6">
-                            <label htmlFor="practice-diff-select" className="form-label text-xs fw-bold text-dark mb-1">
+                            <label htmlFor="practice-diff-select" className="form-label text-xs fw-bold text-dark mb-1.5">
                                 Difficulty Level
                             </label>
                             <Controller
@@ -340,7 +338,7 @@ export default function PracticeSetupForm({
                                 render={({ field }) => (
                                     <select
                                         id="practice-diff-select"
-                                        className="form-select form-select-sm text-xs rounded-3"
+                                        className="form-select practice-modal-control"
                                         disabled={isLoading}
                                         {...field}
                                     >
@@ -354,7 +352,7 @@ export default function PracticeSetupForm({
                     </div>
 
                     {/* AI Service Context Note */}
-                    <div className="mt-3 p-2.5 rounded-3 bg-light border border-light-subtle d-flex align-items-center gap-2 text-2xs text-secondary">
+                    <div className="practice-modal-hint-box">
                         <i className="bi bi-info-circle text-primary flex-shrink-0" aria-hidden="true" />
                         <span>
                             {selectedQuestionType === QUESTION_TYPES.SHORT_ANSWER || selectedQuestionType === QUESTION_TYPES.LONG_ANSWER
@@ -364,26 +362,22 @@ export default function PracticeSetupForm({
                     </div>
                 </Modal.Body>
 
-                <Modal.Footer className="border-top border-light-subtle px-4 py-3 d-flex align-items-center justify-content-between">
-                    <Button
+                <Modal.Footer className="practice-setup-modal__footer">
+                    <button
                         type="button"
-                        variant="white"
-                        size="sm"
-                        className="text-xs px-3 border shadow-2xs"
+                        className="practice-modal-btn practice-modal-btn--secondary"
                         onClick={onHide}
                         disabled={isLoading}
                     >
                         Cancel
-                    </Button>
+                    </button>
                     <span
                         className="d-inline-block"
                         title={isQuotaExhausted ? 'Daily AI request limit reached' : undefined}
                     >
-                        <Button
+                        <button
                             type="submit"
-                            variant="primary"
-                            size="sm"
-                            className="text-xs px-3.5 shadow-2xs d-inline-flex align-items-center gap-1.5"
+                            className="practice-modal-btn practice-modal-btn--primary"
                             disabled={!canGenerate || isLoading}
                         >
                             {isLoading ? (
@@ -401,7 +395,7 @@ export default function PracticeSetupForm({
                                     <span>Generate Questions</span>
                                 </>
                             )}
-                        </Button>
+                        </button>
                     </span>
                 </Modal.Footer>
             </form>

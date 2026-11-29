@@ -67,6 +67,33 @@ export const INSIGHTS_VIEWS = Object.freeze({
     MODELS: 'models',
 });
 
+export const INSIGHTS_TAB_GROUPS = Object.freeze([
+    {
+        id: 'analytics',
+        label: 'Analytics',
+        isMlGroup: false,
+        tabs: [
+            { id: INSIGHTS_VIEWS.OVERVIEW, label: 'Overview', icon: 'bi-bar-chart-line' },
+            { id: INSIGHTS_VIEWS.PRIORITY, label: 'Priority Ranking', icon: 'bi-sort-numeric-down' },
+            { id: INSIGHTS_VIEWS.PAPER_INSIGHTS, label: 'Paper Insights', icon: 'bi-journal-check' },
+            { id: INSIGHTS_VIEWS.COVERAGE, label: 'Coverage', icon: 'bi-layers' },
+            { id: INSIGHTS_VIEWS.GAPS, label: 'Gaps', icon: 'bi-exclamation-diamond' },
+            { id: INSIGHTS_VIEWS.KNOWLEDGE_MAP, label: 'Knowledge Map', icon: 'bi-diagram-3' },
+            { id: INSIGHTS_VIEWS.WEIGHTS, label: 'Priority Weights', icon: 'bi-sliders' },
+        ],
+    },
+    {
+        id: 'ml',
+        label: 'ML Insights',
+        isMlGroup: true,
+        tabs: [
+            { id: INSIGHTS_VIEWS.READINESS, label: 'Readiness', icon: 'bi-speedometer2' },
+            { id: INSIGHTS_VIEWS.PATTERNS, label: 'Patterns', icon: 'bi-bezier2' },
+            { id: INSIGHTS_VIEWS.MODELS, label: 'AI Models', icon: 'bi-cpu' },
+        ],
+    },
+]);
+
 export const ENABLE_WEIGHT_EDITING = true;
 
 export const DEFAULT_PRIORITY_WEIGHTS = Object.freeze({

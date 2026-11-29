@@ -1934,3 +1934,9 @@ What was not finished and why:
   - Interactive end-to-end live browser QA (`not run in headless session`) requires live Node + Python servers in a full browser session.
 Lint and build result:
   Lint: 0 errors, 42 warnings (all pre-existing across 394 files). Build: Passed (`vite build` succeeded cleanly).
+
+Enhancement — Insights Sub-View Tabs UI (`InsightsViewTabs.jsx` & `_analytics.scss`):
+  - Grouped sub-views in `src/features/analytics/constants.js` (`INSIGHTS_TAB_GROUPS`: Analytics group + ML Insights group) without altering `INSIGHTS_VIEWS`.
+  - Updated `src/features/analytics/components/InsightsViewTabs.jsx` to render a single-row non-wrapping recessed tab strip with a vertical group divider, subtle ML dot accent, horizontal-only active tab scroll centering (`scrollTo`), and conditional overflow scroll buttons/fades.
+  - Updated `src/styles/_analytics.scss` with recessed `.insights-view-tabs` track, crisp active pill (`inset 0 -2px 0 #0077FE`), and `:focus-visible` outlines.
+  - Verified cleanly via `npm run lint` (`0` errors) and `npm run build`.

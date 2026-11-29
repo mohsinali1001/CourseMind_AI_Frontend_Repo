@@ -2,6 +2,7 @@ import { QUESTION_TYPE_CONFIG, REVIEW_STATUS_CONFIG } from '../constants';
 import QuestionTopicChips from './QuestionTopicChips';
 import QuestionReviewActions from './QuestionReviewActions';
 import ConfidenceBadge from '@/components/shared/ConfidenceBadge';
+import DifficultyBadge from '@/features/ml/components/DifficultyBadge';
 
 /**
  * Mobile responsive stacked card for a single question (< 992px).
@@ -43,6 +44,11 @@ export default function PastPaperCard({
                         </span>
                     )}
                     <ConfidenceBadge confidence={question.extraction_confidence} />
+                    <DifficultyBadge
+                        difficulty={question.predicted_difficulty}
+                        confidence={question.difficulty_confidence}
+                        modelVersion={question.difficulty_model_version}
+                    />
                 </div>
 
                 <span className={`badge ${statusConfig.badgeClass} text-2xs d-inline-flex align-items-center gap-1 text-nowrap`}>

@@ -1796,3 +1796,18 @@ What was not finished and why:
   - Complete for Stage V4-B.
 Lint and build result:
   Lint: 0 errors, 42 warnings (all pre-existing across 379 files). Build: ✓ built in 6.80s.
+
+## Stage V5 — Difficulty Prediction on Past Papers
+Files created or modified:
+  - `src/features/ml/components/DifficultyBadge.jsx`: Created accessible difficulty pill badge (`Easy`, `Medium`, `Hard`, `Unsure` + `formatConfidencePercent`) with Bootstrap `OverlayTrigger` tooltip (`"Predicted by a model, not set by your lecturer"`).
+  - `src/features/ml/hooks/usePredictDifficulty.js`: Created TanStack `useMutation` hook calling `mlService.predictDifficulty(courseId, payload)`, invalidating `pastPaperKeys.course(courseId)` & `mlKeys.course(courseId)` when saved, and displaying count summaries via toast.
+  - `src/features/ml/components/PredictDifficultyDialog.jsx`: Created modal reading `useDifficultyStatus(courseId)` with active model / fallback notice + `?view=models` link, `missing` vs. `all` scope radios, `Minimum confidence` slider (30%–95%, default 60%), `Save results` switch, and inline prediction result list rendering every item (including `Unsure` below-threshold items).
+  - `src/features/past-papers/constants.js`, `pastPaperService.js`, `PastPaperFilters.jsx`, `PastPaperStats.jsx`, `PastPaperTable.jsx`, `PastPaperRow.jsx`, `PastPaperCard.jsx`, `PastPaperDetailModal.jsx`, `PastPaperHeader.jsx`, & `PastPapersPage.jsx`: Added **Predict Difficulty** header button, **Predicted Difficulty** filter (`All`, `Easy`, `Medium`, `Hard`, `Not predicted` with client-side filter for `not_predicted`), difficulty breakdown strip, desktop/mobile/detail `<DifficultyBadge>`, and `<PredictDifficultyDialog>`.
+  - `src/styles/_ml.scss`: Added `.ml-difficulty-badge*` and `.ml-predict-scope-card*` styles.
+  - `docs/04-stage-map.md`: Marked Stage V5 complete (`[x]`).
+What works (tested how):
+  - `npm run lint` and `npm run build` verified cleanly after integrating Stage V5.
+What was not finished and why:
+  - Complete for Stage V5.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 382 files). Build: ✓ built in 6.35s.

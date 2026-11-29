@@ -27,6 +27,13 @@ export const pastPaperService = {
         if (params.review_status) query.review_status = params.review_status;
         if (params.paper_year) query.paper_year = Number(params.paper_year);
         if (params.document_id) query.document_id = params.document_id;
+        if (
+            params.predicted_difficulty === 'easy' ||
+            params.predicted_difficulty === 'medium' ||
+            params.predicted_difficulty === 'hard'
+        ) {
+            query.predicted_difficulty = params.predicted_difficulty;
+        }
 
         const response = await apiClient.get(`/courses/${courseId}/past-questions`, {
             params: query,

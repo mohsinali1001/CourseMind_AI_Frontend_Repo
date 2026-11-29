@@ -1,7 +1,7 @@
-import { REVIEW_STATUSES } from '../constants';
+import { PREDICTED_DIFFICULTY_OPTIONS, REVIEW_STATUSES } from '../constants';
 
 /**
- * Filter toolbar: search, review status, year, source document, clear filters.
+ * Filter toolbar: search, review status, year, source document, predicted difficulty, clear filters.
  */
 export default function PastPaperFilters({
     search,
@@ -12,6 +12,8 @@ export default function PastPaperFilters({
     onPaperYearChange,
     documentId,
     onDocumentIdChange,
+    predictedDifficulty = '',
+    onPredictedDifficultyChange,
     onClearFilters,
     documents = [],
     availableYears = [],
@@ -19,9 +21,17 @@ export default function PastPaperFilters({
     page = 1,
     pageSize = 20,
 }) {
-    const hasActiveFilters = Boolean(search || reviewStatus || paperYear || documentId);
+    const hasActiveFilters = Boolean(
+        search || reviewStatus || paperYear || documentId || predictedDifficulty
+    );
 
-    const activeFilterCount = [search, reviewStatus, paperYear, documentId].filter(Boolean).length;
+    const activeFilterCount = [
+        search,
+        reviewStatus,
+        paperYear,
+        documentId,
+        predictedDifficulty,
+    ].filter(Boolean).length;
 
     const fromItem = totalCount > 0 ? (page - 1) * pageSize + 1 : 0;
     const toItem = Math.min(page * pageSize, totalCount);
@@ -30,7 +40,7 @@ export default function PastPaperFilters({
         <div className="pp-card p-3">
             <div className="row g-2 align-items-center">
                 {/* Search */}
-                <div className="col-12 col-lg-4">
+                <div className="col-12 col-lg-3">
                     <div className="position-relative">
                         <i
                             className="bi bi-search position-absolute top-50 start-0 translate-middle-y ps-3 text-muted"
@@ -91,7 +101,7 @@ export default function PastPaperFilters({
                 </div>
 
                 {/* Document */}
-                <div className="col-12 col-md-4 col-lg-3">
+                <div className="col-12 col-md-3 col-lg-2">
                     <select
                         className="form-select form-select-sm rounded-3 text-truncate"
                         value={documentId}
@@ -107,6 +117,24 @@ export default function PastPaperFilters({
                         ))}
                     </select>
                 </div>
+
+                {/* Predicted Difficulty */}
+                {onPredictedDifficultyChange && (
+                    <div className="col-6 col-md-3 col-lg-2">
+                        <select
+                            className="form-select form-select-sm rounded-3"
+                            value={predictedDifficulty}
+                            onChange={(e) => onPredictedDifficultyChange(e.target.value)}
+                            aria-label="Filter by predicted difficulty"
+                        >
+                            {PREDICTED_DIFFICULTY_OPTIONS.map((opt) => (
+                                <option key={opt.value || 'all'} value={opt.value}>
+                                    {opt.label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
 
                 {/* Clear filters */}
                 {hasActiveFilters && (

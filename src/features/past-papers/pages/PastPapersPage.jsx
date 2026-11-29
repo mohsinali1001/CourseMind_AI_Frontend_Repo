@@ -6,7 +6,11 @@ import { coursePath, COURSE_TAB } from '@/constants/routes';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useReadyDocuments } from '@/features/documents/hooks/useReadyDocuments';
 import { useTopics } from '@/features/syllabus/hooks/useTopics';
-import { DEFAULT_PAGE_SIZE, REVIEW_STATUSES } from '../constants';
+import {
+    DEFAULT_PAGE_SIZE,
+    PREDICTED_DIFFICULTIES,
+    REVIEW_STATUSES,
+} from '../constants';
 import { usePastPapers, usePastPaperStats } from '../hooks/usePastPapers';
 import { useDeletePastPaper } from '../hooks/usePastPaperMutations';
 import PastPaperHeader from '../components/PastPaperHeader';
@@ -20,6 +24,7 @@ import QuestionTopicModal from '../components/QuestionTopicModal';
 import PastPaperDetailModal from '../components/PastPaperDetailModal';
 import PastPaperSkeleton from '../components/PastPaperSkeleton';
 import SuggestTopicsDrawer from '@/features/ml/components/SuggestTopicsDrawer';
+import PredictDifficultyDialog from '@/features/ml/components/PredictDifficultyDialog';
 
 /**
  * PastPapersPage - Main workspace tab for Past-Paper Questions & Topic Mapping with AI Review.
@@ -34,6 +39,7 @@ export default function PastPapersPage() {
     const [reviewStatus, setReviewStatus] = useState('');
     const [paperYear, setPaperYear] = useState('');
     const [documentId, setDocumentId] = useState('');
+    const [predictedDifficulty, setPredictedDifficulty] = useState('');
 
     const debouncedSearch = useDebounce(search.trim(), 300);
 
@@ -44,6 +50,7 @@ export default function PastPapersPage() {
     const [topicModalQuestion, setTopicModalQuestion] = useState(null);
     const [detailQuestion, setDetailQuestion] = useState(null);
     const [showSuggestDrawer, setShowSuggestDrawer] = useState(false);
+    const [showPredictDialog, setShowPredictDialog] = useState(false);
 
     // ── Data Dependencies (Stage 02 & Stage 03) ───────────────────────────────
     // Load past-paper documents of this course (ready or processing)
@@ -53,6 +60,13 @@ export default function PastPapersPage() {
     const { topics: courseTopics = [] } = useTopics(courseId);
 
     // ── Query Filters Object ──────────────────────────────────────────────────
+    const apiPredictedDifficulty =
+        predictedDifficulty === PREDICTED_DIFFICULTIES.EASY ||
+        predictedDifficulty === PREDICTED_DIFFICULTIES.MEDIUM ||
+        predictedDifficulty === PREDICTED_DIFFICULTIES.HARD
+            ? predictedDifficulty
+            : undefined;
+
     const filters = useMemo(
         () => ({
             page,
@@ -61,8 +75,9 @@ export default function PastPapersPage() {
             review_status: reviewStatus || undefined,
             paper_year: paperYear ? Number(paperYear) : undefined,
             document_id: documentId || undefined,
+            predicted_difficulty: apiPredictedDifficulty,
         }),
-        [page, debouncedSearch, reviewStatus, paperYear, documentId]
+        [page, debouncedSearch, reviewStatus, paperYear, documentId, apiPredictedDifficulty]
     );
 
     // ── Server Queries ────────────────────────────────────────────────────────
@@ -103,15 +118,35 @@ export default function PastPapersPage() {
         setPage(1);
     };
 
+    const handlePredictedDifficultyChange = (val) => {
+        setPredictedDifficulty(val);
+        setPage(1);
+    };
+
     const handleClearFilters = () => {
         setSearch('');
         setReviewStatus('');
         setPaperYear('');
         setDocumentId('');
+        setPredictedDifficulty('');
         setPage(1);
     };
 
-    const hasActiveFilters = Boolean(search || reviewStatus || paperYear || documentId);
+    const hasActiveFilters = Boolean(
+        search || reviewStatus || paperYear || documentId || predictedDifficulty
+    );
+
+    const displayedQuestions = useMemo(() => {
+        if (predictedDifficulty === PREDICTED_DIFFICULTIES.NOT_PREDICTED) {
+            return questions.filter((q) => !q.predicted_difficulty);
+        }
+        return questions;
+    }, [questions, predictedDifficulty]);
+
+    const displayedTotalCount =
+        predictedDifficulty === PREDICTED_DIFFICULTIES.NOT_PREDICTED
+            ? displayedQuestions.length
+            : meta.total ?? questions.length;
 
     // Derive distinct paper years from past paper docs and questions
     const availableYears = useMemo(() => {
@@ -217,6 +252,7 @@ export default function PastPapersPage() {
                 onAddQuestion={() => setIsCreateOpen(true)}
                 onUploadPastPaper={() => navigate(courseDocumentsPath)}
                 onSuggestTopics={() => setShowSuggestDrawer(true)}
+                onPredictDifficulty={() => setShowPredictDialog(true)}
             />
 
             {/* AI Review Banner */}
@@ -288,7 +324,7 @@ export default function PastPapersPage() {
             </div>
 
             {/* Stats row */}
-            <PastPaperStats stats={stats} />
+            <PastPaperStats stats={stats} questions={questions} />
 
             {/* Pedagogical Grounding Note */}
             <PastPaperFrequencyNote />
@@ -303,10 +339,12 @@ export default function PastPapersPage() {
                 onPaperYearChange={handlePaperYearChange}
                 documentId={documentId}
                 onDocumentIdChange={handleDocumentIdChange}
+                predictedDifficulty={predictedDifficulty}
+                onPredictedDifficultyChange={handlePredictedDifficultyChange}
                 onClearFilters={handleClearFilters}
                 documents={pastPaperDocs}
                 availableYears={availableYears}
-                totalCount={meta.total ?? questions.length}
+                totalCount={displayedTotalCount}
                 page={page}
                 pageSize={DEFAULT_PAGE_SIZE}
             />
@@ -314,7 +352,7 @@ export default function PastPapersPage() {
             {/* Questions Table / Mobile Cards */}
             <PastPaperTable
                 courseId={courseId}
-                questions={questions}
+                questions={displayedQuestions}
                 meta={meta}
                 documents={pastPaperDocs}
                 courseTopics={courseTopics}
@@ -384,6 +422,14 @@ export default function PastPapersPage() {
                 show={showSuggestDrawer}
                 onClose={() => setShowSuggestDrawer(false)}
                 courseId={courseId}
+            />
+
+            {/* ML Difficulty Prediction Modal (Stage V5) */}
+            <PredictDifficultyDialog
+                show={showPredictDialog}
+                onClose={() => setShowPredictDialog(false)}
+                courseId={courseId}
+                questions={questions}
             />
         </div>
     );

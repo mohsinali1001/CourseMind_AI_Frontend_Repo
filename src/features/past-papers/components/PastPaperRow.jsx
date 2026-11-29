@@ -2,6 +2,7 @@ import { QUESTION_TYPE_CONFIG, REVIEW_STATUS_CONFIG } from '../constants';
 import QuestionTopicChips from './QuestionTopicChips';
 import QuestionReviewActions from './QuestionReviewActions';
 import ConfidenceBadge from '@/components/shared/ConfidenceBadge';
+import DifficultyBadge from '@/features/ml/components/DifficultyBadge';
 
 /**
  * Single desktop table row for a past-paper question.
@@ -81,6 +82,16 @@ export default function PastPaperRow({
                     />
                     {statusConfig.label}
                 </span>
+            </td>
+
+            {/* Predicted Difficulty */}
+            <td className="text-nowrap">
+                <DifficultyBadge
+                    difficulty={question.predicted_difficulty}
+                    confidence={question.difficulty_confidence}
+                    modelVersion={question.difficulty_model_version}
+                    showEmptyDash
+                />
             </td>
 
             {/* Mapped Topics */}

@@ -3,7 +3,12 @@ import Button from '@/components/ui/Button';
 /**
  * Header with title, stage pill, and primary/secondary action buttons.
  */
-export default function PastPaperHeader({ onAddQuestion, onUploadPastPaper, onSuggestTopics }) {
+export default function PastPaperHeader({
+    onAddQuestion,
+    onUploadPastPaper,
+    onSuggestTopics,
+    onPredictDifficulty,
+}) {
     return (
         <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pp-card p-4">
             <div>
@@ -30,22 +35,33 @@ export default function PastPaperHeader({ onAddQuestion, onUploadPastPaper, onSu
                     </Button>
                 )}
                 <Button
-                    variant="gradient"
+                    variant="white"
                     size="sm"
-                    className="px-3.5 py-2 shadow-sm"
+                    className="px-3.5 py-2"
                     onClick={onAddQuestion}
                 >
                     <i className="bi bi-plus-lg me-1.5" aria-hidden="true" />
                     Add Question
                 </Button>
                 {onSuggestTopics && (
+                    <Button
+                        variant="white"
+                        size="sm"
+                        className="px-3 py-2"
+                        onClick={onSuggestTopics}
+                    >
+                        <i className="bi bi-stars text-primary me-1.5" aria-hidden="true" />
+                        Suggest Topics
+                    </Button>
+                )}
+                {onPredictDifficulty && (
                     <button
                         type="button"
                         className="btn ml-btn-gradient btn-sm px-3.5 py-2 shadow-sm d-inline-flex align-items-center gap-1.5"
-                        onClick={onSuggestTopics}
+                        onClick={onPredictDifficulty}
                     >
-                        <i className="bi bi-stars" aria-hidden="true" />
-                        <span>Suggest Topics</span>
+                        <i className="bi bi-magic" aria-hidden="true" />
+                        <span>Predict Difficulty</span>
                     </button>
                 )}
             </div>

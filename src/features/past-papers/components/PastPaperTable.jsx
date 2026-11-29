@@ -56,18 +56,19 @@ export default function PastPaperTable({
     return (
         <div className={`pp-card overflow-hidden ${isFetching ? 'opacity-75' : ''}`}>
             {/* Desktop Table View (>= 992px) */}
-            <div className="d-none d-lg-block">
+            <div className="d-none d-lg-block table-responsive">
                 <table className="table table-hover align-middle pp-table">
                     <thead>
                         <tr>
-                            <th scope="col" style={{ width: 56 }}>Q#</th>
+                            <th scope="col" style={{ width: 52 }}>Q#</th>
                             <th scope="col">Question Text &amp; Prompt</th>
-                            <th scope="col" style={{ width: 76 }}>Type</th>
-                            <th scope="col" style={{ width: 84 }}>Marks</th>
-                            <th scope="col" style={{ width: 68 }}>Year</th>
-                            <th scope="col" style={{ width: 108 }}>Status</th>
-                            <th scope="col" style={{ width: '21%' }}>Mapped Topics</th>
-                            <th scope="col" className="text-end" style={{ width: 248 }}>Actions</th>
+                            <th scope="col" style={{ width: 68 }}>Type</th>
+                            <th scope="col" style={{ width: 72 }}>Marks</th>
+                            <th scope="col" style={{ width: 60 }}>Year</th>
+                            <th scope="col" style={{ width: 96 }}>Status</th>
+                            <th scope="col" style={{ width: 158 }}>Predicted Difficulty</th>
+                            <th scope="col" style={{ width: '18%' }}>Mapped Topics</th>
+                            <th scope="col" className="text-end" style={{ width: 224 }}>Actions</th>
                         </tr>
                     </thead>
                     <tbody>

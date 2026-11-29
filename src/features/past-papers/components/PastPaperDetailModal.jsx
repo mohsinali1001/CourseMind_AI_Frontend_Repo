@@ -4,6 +4,7 @@ import { QUESTION_TYPE_CONFIG, REVIEW_STATUS_CONFIG } from '../constants';
 import QuestionTopicChips from './QuestionTopicChips';
 import QuestionReviewActions from './QuestionReviewActions';
 import ConfidenceBadge from '@/components/shared/ConfidenceBadge';
+import DifficultyBadge from '@/features/ml/components/DifficultyBadge';
 
 /**
  * Full details modal for a single past-paper question with AI extraction review controls.
@@ -47,6 +48,16 @@ export default function PastPaperDetailModal({
                         {statusConfig.label}
                     </span>
                     <ConfidenceBadge confidence={question.extraction_confidence} />
+                    <DifficultyBadge
+                        difficulty={question.predicted_difficulty}
+                        confidence={question.difficulty_confidence}
+                        modelVersion={question.difficulty_model_version}
+                    />
+                    {question.difficulty_model_version != null && (
+                        <span className="small text-secondary ml-tabular">
+                            Difficulty model v{question.difficulty_model_version}
+                        </span>
+                    )}
                 </div>
 
                 <div className="d-flex align-items-center gap-2 flex-wrap">

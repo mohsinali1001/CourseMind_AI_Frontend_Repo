@@ -63,3 +63,18 @@ export const REVIEW_STATUS_CONFIG = Object.freeze({
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 50;
+
+export const PREDICTED_DIFFICULTIES = Object.freeze({
+    EASY: 'easy',
+    MEDIUM: 'medium',
+    HARD: 'hard',
+    NOT_PREDICTED: 'not_predicted',
+});
+
+export const PREDICTED_DIFFICULTY_OPTIONS = Object.freeze([
+    { value: '', label: 'All Difficulties' },
+    { value: PREDICTED_DIFFICULTIES.EASY, label: 'Easy' },
+    { value: PREDICTED_DIFFICULTIES.MEDIUM, label: 'Medium' },
+    { value: PREDICTED_DIFFICULTIES.HARD, label: 'Hard' },
+    { value: PREDICTED_DIFFICULTIES.NOT_PREDICTED, label: 'Not predicted' },
+]);

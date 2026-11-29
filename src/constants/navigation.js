@@ -66,6 +66,15 @@ export const NAVIGATION_ITEMS = Object.freeze([
         role: ROLES.ADMIN,
         status: NAVIGATION_STATUS.AVAILABLE,
     },
+    {
+        id: 'admin-models',
+        label: 'Global Models',
+        path: ROUTES.ADMIN_MODELS,
+        icon: 'bi-diagram-3',
+        group: 'ADMIN',
+        role: ROLES.ADMIN,
+        status: NAVIGATION_STATUS.AVAILABLE,
+    },
 
     // ---- ACCOUNT ----
     {

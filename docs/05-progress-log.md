@@ -1840,3 +1840,46 @@ What was not finished and why:
   - Complete for Stage V6-B.
 Lint and build result:
   Lint: 0 errors, 42 warnings (all pre-existing across 388 files). Build: ✓ built in 12.60s.
+
+## Stage V7 — Learning Patterns View (`?view=patterns` inside Insights)
+Files created or modified:
+  - `src/features/ml/constants.js`: Expanded `LEARNING_PATTERNS` and `getLearningPatternMeta` with `label`, `badgeLabel`, `tone`, `actionLabel`, `actionTarget`, and `order` across all 7 known patterns plus safe fallback formatting for unknown pattern keys.
+  - `src/features/ml/components/PatternTopicCard.jsx`: Created compact unassessed card for `not_yet_assessed` topics and full assessed pattern cards with backend `explanation`, 4 micro-indicators (`attempts`, `accuracy`, `days_since_practice`, `repeated_mistake_rate`), and tailored Practice/Syllabus action links.
+  - `src/features/ml/components/PatternGroupList.jsx`: Created grouped pattern sections ordered pedagogically (`weak_and_not_improving` first, unknown patterns in middle, `not_yet_assessed` last).
+  - `src/features/ml/pages/PatternsView.jsx`: Created `?view=patterns` view wired to `useLearningPatterns(courseId)` displaying provenance (`kmeans` vs `fallback_rules`), skeleton loader, `ErrorState` retry, and empty state CTA without fabricated exam predictions.
+  - `src/features/analytics/constants.js`, `InsightsViewTabs.jsx`, & `TopicInsightsPage.jsx`: Added `PATTERNS: 'patterns'`, the **Patterns** tab (`bi-bezier2`), and mounted `<PatternsView courseId={courseId} />`.
+  - `src/styles/_ml.scss`: Added `.ml-patterns-provenance`, `.ml-pattern-dot*`, `.ml-pattern-pill*`, `.ml-pattern-card*`, and `.ml-pattern-metrics*` rules.
+  - `docs/04-stage-map.md`: Marked Stage V7 complete (`[x]`).
+What works (tested how):
+  - `npm run lint` and `npm run build` verified cleanly after integrating Stage V7.
+What was not finished and why:
+  - Complete for Stage V7.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 391 files). Build: ✓ built in 7.26s.
+
+Stage: V8 — Admin Global Models Page (/admin/models)
+Status: Complete
+What was built:
+  - Wired global admin ML service helpers (`getPerformanceModelStatus`, `trainPerformanceModel`, `getPatternsModelStatus`, `trainPatternsModel`) inside `src/features/admin/services/admin.service.js`, delegating directly to `mlService`.
+  - Created `src/features/admin/hooks/useTrainGlobalModel.js` supporting `'performance'` and `'patterns'`, sending `{ force }` only, invalidating `mlKeys.performanceStatus()` / `mlKeys.patternsStatus()`, showing algorithm + score/silhouette toasts, and handling errors via `getAiErrorMessage`.
+  - Created `src/features/admin/components/GlobalModelPanel.jsx` reusing `ModelStatusCard`, `MetricsPanel`, `DataReadinessCard`, `AlgorithmComparisonTable`, `ModelHistoryList`, and `TrainModelDialog` (`showIncludeAiLinks={false}`).
+  - Created `src/features/admin/pages/AdminModelsPage.jsx` with `PageHeader`, `.admin-models-governance-card` anonymisation notice, and two-column layout for Pooled Performance Model and Learning-Pattern Model.
+  - Added `ROUTES.ADMIN_MODELS = '/admin/models'`, admin-only navigation entry in `src/constants/navigation.js`, `Global ML Models` title + dropdown item in `src/components/layout/Navbar.jsx`, admin-only lazy route in `src/app/router.jsx`, and governance banner styles in `src/styles/_admin.scss`.
+  - Updated `docs/04-stage-map.md` (ticked Stage V8).
+Files created:
+  - `src/features/admin/hooks/useTrainGlobalModel.js`
+  - `src/features/admin/components/GlobalModelPanel.jsx`
+  - `src/features/admin/pages/AdminModelsPage.jsx`
+Files modified:
+  - `src/features/admin/services/admin.service.js`
+  - `src/constants/routes.js`
+  - `src/constants/navigation.js`
+  - `src/components/layout/Navbar.jsx`
+  - `src/app/router.jsx`
+  - `src/styles/_admin.scss`
+  - `docs/04-stage-map.md`
+  - `docs/05-progress-log.md`
+What was not finished and why:
+  - Complete for Stage V8.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 394 files). Build: Passed (`vite build` succeeded cleanly).

@@ -17,5 +17,14 @@ export default defineConfig({
     },
   },
   // The backend's CORS only allows port 5173, so fail instead of picking another port.
-  server: { port: 5173, strictPort: true },
+  server: {
+    host: true,
+    port: 5173,
+    strictPort: true,
+    hmr: {
+      protocol: 'ws',
+      host: 'localhost',
+      port: 5173,
+    },
+  },
 });

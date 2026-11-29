@@ -63,6 +63,7 @@ export const INSIGHTS_VIEWS = Object.freeze({
     KNOWLEDGE_MAP: 'knowledge-map',
     WEIGHTS: 'weights',
     READINESS: 'readiness',
+    PATTERNS: 'patterns',
     MODELS: 'models',
 });
 

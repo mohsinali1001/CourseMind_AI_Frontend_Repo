@@ -9,6 +9,7 @@ const VIEW_TABS = [
     { id: INSIGHTS_VIEWS.KNOWLEDGE_MAP, label: 'Knowledge Map', icon: 'bi-diagram-3' },
     { id: INSIGHTS_VIEWS.WEIGHTS, label: 'Priority Weights', icon: 'bi-sliders' },
     { id: INSIGHTS_VIEWS.READINESS, label: 'Readiness', icon: 'bi-speedometer2' },
+    { id: INSIGHTS_VIEWS.PATTERNS, label: 'Patterns', icon: 'bi-bezier2' },
     { id: INSIGHTS_VIEWS.MODELS, label: 'AI Models', icon: 'bi-cpu' },
 ];
 

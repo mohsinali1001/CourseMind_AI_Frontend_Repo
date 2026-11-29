@@ -67,50 +67,100 @@ export const READINESS_TRENDS = Object.freeze({
 });
 
 export const LEARNING_PATTERNS = Object.freeze({
-    not_yet_assessed: {
-        label: 'Not Yet Assessed',
-        variant: 'neutral',
-        action: 'Start a quick practice quiz on this topic to establish a baseline.',
-    },
     weak_and_not_improving: {
-        label: 'Needs Attention',
+        label: 'Weak & Not Improving',
+        badgeLabel: 'Needs focus',
+        tone: 'danger',
         variant: 'danger',
+        actionLabel: 'Start targeted practice',
+        actionTarget: 'practice',
+        order: 1,
         action: 'Review lecture passages first, then practise foundational questions on this topic.',
     },
     weak_but_improving: {
-        label: 'Gaining Ground',
+        label: 'Weak but Improving',
+        badgeLabel: 'Improving',
+        tone: 'warning',
         variant: 'warning',
+        actionLabel: 'Continue practice',
+        actionTarget: 'practice',
+        order: 2,
         action: 'Keep practising — your recent accuracy is trending upward.',
-    },
-    strong_but_going_stale: {
-        label: 'Needs Refresh',
-        variant: 'warning',
-        action: 'Take a short refresher quiz so this topic stays fresh before exams.',
-    },
-    strong_and_active: {
-        label: 'Strong & Active',
-        variant: 'success',
-        action: 'Maintain your momentum with occasional mixed-topic practice drills.',
-    },
-    developing_and_improving: {
-        label: 'Developing Steadily',
-        variant: 'info',
-        action: 'Continue building consistency with medium and hard questions.',
     },
     mixed_performance: {
         label: 'Mixed Performance',
+        badgeLabel: 'Mixed results',
+        tone: 'info',
         variant: 'secondary',
+        actionLabel: 'Continue practice',
+        actionTarget: 'practice',
+        order: 3,
         action: 'Review your recent mistakes on this topic before starting a new session.',
+    },
+    strong_but_going_stale: {
+        label: 'Strong but Going Stale',
+        badgeLabel: 'Retention check',
+        tone: 'warning',
+        variant: 'warning',
+        actionLabel: 'Quick revision session',
+        actionTarget: 'practice',
+        order: 4,
+        action: 'Take a short refresher quiz so this topic stays fresh before exams.',
+    },
+    developing_and_improving: {
+        label: 'Developing & Improving',
+        badgeLabel: 'Gaining mastery',
+        tone: 'primary',
+        variant: 'info',
+        actionLabel: 'Continue practice',
+        actionTarget: 'practice',
+        order: 5,
+        action: 'Continue building consistency with medium and hard questions.',
+    },
+    strong_and_active: {
+        label: 'Strong & Active',
+        badgeLabel: 'Strong & active',
+        tone: 'success',
+        variant: 'success',
+        actionLabel: 'Review in Syllabus',
+        actionTarget: 'syllabus',
+        order: 6,
+        action: 'Maintain your momentum with occasional mixed-topic practice drills.',
+    },
+    not_yet_assessed: {
+        label: 'Not Yet Assessed',
+        badgeLabel: 'Not assessed',
+        tone: 'neutral',
+        variant: 'neutral',
+        actionLabel: 'Practise this topic',
+        actionTarget: 'practice',
+        order: 99,
+        action: 'Start a quick practice quiz on this topic to establish a baseline.',
     },
 });
 
 export const DEFAULT_LEARNING_PATTERN = Object.freeze({
     label: 'Learning Pattern',
+    badgeLabel: 'Study pattern',
+    tone: 'neutral',
     variant: 'neutral',
+    actionLabel: 'Practise topic',
+    actionTarget: 'practice',
+    order: 50,
     action: 'Continue practising this topic to refine your study insights.',
 });
 
 export function getLearningPatternMeta(pattern) {
     if (!pattern) return DEFAULT_LEARNING_PATTERN;
-    return LEARNING_PATTERNS[pattern] || DEFAULT_LEARNING_PATTERN;
+    if (LEARNING_PATTERNS[pattern]) return LEARNING_PATTERNS[pattern];
+
+    const formattedLabel = String(pattern)
+        .replace(/[_-]+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+    return {
+        ...DEFAULT_LEARNING_PATTERN,
+        label: formattedLabel || DEFAULT_LEARNING_PATTERN.label,
+    };
 }

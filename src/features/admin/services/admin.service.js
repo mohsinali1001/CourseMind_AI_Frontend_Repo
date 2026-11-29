@@ -1,10 +1,13 @@
 import { apiClient, unwrap, unwrapList } from '@/services/apiClient';
+import { mlService } from '@/features/ml/services/ml.service';
 
 /**
  * Admin Service - Centralizes API communication with the backend admin endpoints:
  * GET /admin/stats
  * GET /admin/users
  * GET /admin/courses
+ * GET /admin/jobs
+ * GET/POST /admin/ml/performance/* & /ml/patterns/* (via mlService)
  */
 export const adminService = {
     /**
@@ -85,6 +88,38 @@ export const adminService = {
     async getProcessingJobs() {
         const response = await apiClient.get('/admin/jobs');
         return unwrap(response);
+    },
+
+    /**
+     * Fetch global pooled performance model status and readiness.
+     */
+    getPerformanceModelStatus() {
+        return mlService.getPerformanceStatus();
+    },
+
+    /**
+     * Retrain the global pooled performance model across anonymised answers.
+     * @param {{ force?: boolean }} [payload]
+     */
+    trainPerformanceModel(payload = {}) {
+        const body = payload?.force !== undefined ? { force: Boolean(payload.force) } : {};
+        return mlService.trainPerformanceModel(body);
+    },
+
+    /**
+     * Fetch global learning-pattern clustering model status and readiness.
+     */
+    getPatternsModelStatus() {
+        return mlService.getPatternsStatus();
+    },
+
+    /**
+     * Retrain the global learning-pattern clustering model across anonymised topic trajectories.
+     * @param {{ force?: boolean }} [payload]
+     */
+    trainPatternsModel(payload = {}) {
+        const body = payload?.force !== undefined ? { force: Boolean(payload.force) } : {};
+        return mlService.trainPatternsModel(body);
     },
 };
 

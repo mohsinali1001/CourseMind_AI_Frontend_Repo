@@ -159,3 +159,25 @@ These are limits of the current backends. The frontend should work around them a
    - `PUT` is not yet in CORS `methods`, so `ENABLE_WEIGHT_EDITING` in `src/features/analytics/constants.js` remains `false` (Priority Weights view operates in read-only mode) until Stage B2 is applied.
 2. **Manual Live-Backend Verification Pending:**
    - Admin user suspension enforcement (`POST /admin/users/:id/suspend` & `/restore`), live `/admin/jobs` & `/health/full` responses, and end-to-end browser QA against running Node + Python AI services were not executed in this headless session.
+
+## Stage V1: Backend B1/B2/B3 Status & 4-Table Column Coverage Audit (2026-11-29)
+
+- **Resolved from B1/B2/B3:** CORS now allows `PUT` and `Idempotency-Key`, exposes `X-AI-Requests-Remaining`, `Idempotency-Key`, and `X-Request-Id`, `GET /courses/:courseId/priority/weights` returns `defaults`, and `ENABLE_WEIGHT_EDITING` is active (`true`).
+
+### Column Audit (`docs/02-api-contract.md` + SQL Schema vs Frontend)
+
+1. **`documents`** (`CourseMind_AI_Backend_Repo/src/modules/documents/document.repository.js` `PUBLIC_COLUMNS`)
+   - **Returned by API, not displayed on any frontend screen:** `user_id` (intentionally hidden), `processed_at` (`DocumentRow.jsx` displays `uploaded_at ?? created_at` only), `created_at` (used only as fallback when `uploaded_at` is nullish).
+   - **Expected/needed by frontend, omitted by API:** No missing row field; `GET /courses/:courseId/documents` still omits per-status counts (`queued`, `processing`, `ready`, `failed`), so `useDocumentStats.js` issues 4 `limit=1` queries.
+
+2. **`processing_jobs`** (`GET /admin/jobs` in `admin.service.js` & `admin.processing.repository.js`)
+   - **Returned by API, not displayed on any frontend screen:** `recent_failures[].user_id` (not shown in `AdminJobsPage.jsx`), `recent_failures[].status` (implied `'failed'` by the failures section).
+   - **Expected/needed by frontend, omitted by API:** No broken fields; `AdminJobsPage.jsx` displays truncated `document_id` / `course_id` UUIDs because `recent_failures` omits joined document/course titles.
+
+3. **`syllabus_topics`** (`CourseMind_AI_Backend_Repo/src/modules/topics/topic.repository.js` `TOPIC_COLUMNS`)
+   - **Returned by API, not displayed on any frontend screen:** `user_id` (intentionally hidden), `course_id` (workspace context), `updated_at` (`TopicDetailsPanel.jsx` displays `created_at` only).
+   - **Expected/needed by frontend, omitted by API:** `extraction_confidence` / `confidence` — `TopicDetailsPanel.jsx` checks `topic.extraction_confidence != null || topic.confidence != null` to render `<ConfidenceBadge />`, which never renders because `syllabus_topics` has no confidence column in SQL or API. (`docs/02-api-contract.md` Section 3.7 also still notes `"only manual is created today"` for `origin`, though `ai_extracted` is used.)
+
+4. **`notifications`** (`CourseMind_AI_Backend_Repo/src/modules/notifications/notification.repository.js`)
+   - **Returned by API, not displayed on any frontend screen:** `read_at` (UI renders boolean `is_read` only), `metadata` (only `metadata.document_id` is read as a fallback if `document_id` is absent).
+   - **Expected/needed by frontend, omitted by API:** `course_id` — `NotificationBell.jsx` needs `course_id` for direct deep-linking to `/courses/:courseId/documents` and must currently issue an extra `GET /documents/:id` call.

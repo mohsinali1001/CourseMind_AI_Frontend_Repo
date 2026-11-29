@@ -17,15 +17,28 @@ const AI_STATUS_MESSAGES = Object.freeze({
  * @param {any} error
  * @returns {string}
  */
-export function getAiErrorMessage(error) {
-    if (!error) return getErrorMessage(error);
+export function getAiErrorMessage(error, fallbackMessage) {
+    if (!error) return getErrorMessage(error, fallbackMessage);
 
     const status = getErrorStatus(error);
     const code = getErrorCode(error);
     const responseMessage = error?.response?.data?.error?.message;
 
-    // AI_SERVICE_4xx: use the backend response message if present
-    if (code === 'AI_SERVICE_4xx' || (typeof code === 'string' && code.startsWith('AI_SERVICE_4'))) {
+    // Axios timeout errors
+    if (
+        error?.code === 'ECONNABORTED' ||
+        (typeof error?.message === 'string' && /timeout/i.test(error.message))
+    ) {
+        return 'ML training took too long. Please try again in a moment.';
+    }
+
+    // 422 / AI_SERVICE_4xx: use the backend's plain-language reason if present
+    if (
+        status === 422 ||
+        code === 'AI_SERVICE_422' ||
+        code === 'AI_SERVICE_4xx' ||
+        (typeof code === 'string' && code.startsWith('AI_SERVICE_4'))
+    ) {
         if (responseMessage) return responseMessage;
     }
 
@@ -40,7 +53,7 @@ export function getAiErrorMessage(error) {
     }
 
     // Fallback to standard error utility
-    return getErrorMessage(error);
+    return getErrorMessage(error, fallbackMessage);
 }
 
 export default getAiErrorMessage;

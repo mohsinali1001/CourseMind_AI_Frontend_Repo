@@ -1682,3 +1682,42 @@ What works (tested how):
   - `npm run build` (`vite build`) → succeeded in 14.32s (`dist/assets/TopicInsightsPage-DYPUEGgP.js` emitted).
 Lint and build result:
   Lint: 0 errors, 41 warnings. Build: ✓ built in 14.32s.
+
+
+## Stage V1: Activate B1/B2 Priority Weight Editing, Verify Quota Badge & Run Column Audit   date: 2026-11-29
+Status: done
+Files changed:
+  src/features/analytics/constants.js - Set `ENABLE_WEIGHT_EDITING = true`.
+  src/features/analytics/hooks/usePriorityWeights.js - Normalized `defaults` from server response with `DEFAULT_PRIORITY_WEIGHTS` fallback.
+  src/features/analytics/hooks/useSavePriorityWeights.js - Updated cached `weights` with server's normalised response on save and invalidated `weights`, `priority`, and `course` queries in `topicInsightsKeys`.
+  src/features/analytics/components/PriorityWeightsPanel.jsx - Wired `weightsQuery.data.defaults` into factor default pills, delta baselines, `handleResetDefaults`, and Reset button label.
+  docs/06-backend-issues.md - Appended Stage V1 4-table column coverage audit (`documents`, `processing_jobs`, `syllabus_topics`, `notifications`).
+  docs/04-stage-map.md - Added and ticked Stage V1 `[x]`.
+  docs/05-progress-log.md - This entry.
+What works (tested how):
+  - Inspected `src/services/apiClient.js` (`syncAiQuotaHeader` reading `x-ai-requests-remaining` on success and error responses) and `src/components/shared/AiQuotaBadge.jsx` (handling `normal`, `low < 10`, and `exhausted <= 0` tiers, mounted in `Navbar.jsx`, `ChatHeader.jsx`, `PracticeHeader.jsx`, and `DocumentsPage.jsx`).
+  - `npm run lint` and `npm run build` verified with 0 errors.
+What was not finished and why:
+  - Live browser verification against running Node, Python AI, and Supabase services was not executed in this environment.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing). Build: ✓ built in 11.40s.
+
+
+## Stage V2-A: ML Foundation (Contracts, Service, Query Keys, Constants, Hooks & Helpers)   date: 2026-11-29
+Status: done
+Files created:
+  src/features/ml/constants.js - `ML_TRAIN_TIMEOUT_MS` (90000), `ML_MODEL_TYPES`, `ML_MODEL_LABELS`, `DIFFICULTY_LEVELS`/`LABELS`/`OPTIONS`, `READINESS_BANDS`, `READINESS_TRENDS`, `LEARNING_PATTERNS` (all 7 patterns + generic fallback via `getLearningPatternMeta`).
+  src/features/ml/services/ml.service.js - 12 Axios functions covering topic classifier, difficulty, readiness, learning patterns, and admin performance ML routes (90s timeout on all four `train*` calls).
+  src/features/ml/hooks/mlKeys.js - TanStack Query key factory (`all`, `course`, `topicClassifierStatus`, `difficultyStatus`, `readiness`, `learningPatterns`, `patternsStatus`, `performanceStatus`).
+  src/features/ml/hooks/useMlStatus.js, useDifficultyStatus.js, useReadiness.js, useLearningPatterns.js, usePatternsStatus.js, usePerformanceStatus.js - Read-only query hooks.
+  src/utils/formatConfidence.js - `normalizeConfidence`, `formatConfidencePercent`, `getConfidenceTier`, `formatConfidence` (`> 0.8` High, `> 0.5` Medium, `<= 0.5` Low).
+Files changed:
+  src/utils/aiErrors.js - Added Axios timeout handling (`ECONNABORTED` / timeout message), explicit `422` / `AI_SERVICE_422` passthrough, and optional `fallbackMessage` forwarding.
+  docs/05-progress-log.md - This entry (`docs/04-stage-map.md` Stage V2 left unticked until V2-B finishes).
+What works (tested how):
+  - `npm run lint` → 0 errors, 42 pre-existing warnings across 364 files.
+  - `npm run build` → ✓ built cleanly in 21.43s.
+What was not finished and why:
+  - UI components and screen integrations are intentionally deferred to Stages V2-B and V3+.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing). Build: ✓ built in 21.43s.

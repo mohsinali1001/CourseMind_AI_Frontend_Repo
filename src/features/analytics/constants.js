@@ -64,7 +64,7 @@ export const INSIGHTS_VIEWS = Object.freeze({
     WEIGHTS: 'weights',
 });
 
-export const ENABLE_WEIGHT_EDITING = false;
+export const ENABLE_WEIGHT_EDITING = true;
 
 export const DEFAULT_PRIORITY_WEIGHTS = Object.freeze({
     frequency: 0.4,

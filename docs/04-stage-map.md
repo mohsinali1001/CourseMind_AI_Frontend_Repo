@@ -40,6 +40,10 @@ Update the checkboxes at the end of every session. Status values: not started, i
 - [x] Stage F17 Admin: suspend and restore, jobs monitor, real health
 - [x] Stage F18 Quota experience, regression pass and polish
 
+### Verification & Activation Stages
+
+- [x] Stage V1 Activate B1/B2 priority weight editing, verify quota badge, and run 4-table column audit
+
 ## Notes on splitting
 
 Heavy stages may be run in smaller prompts:

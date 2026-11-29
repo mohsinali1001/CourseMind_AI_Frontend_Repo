@@ -76,17 +76,38 @@ export default function PriorityWeightsPanel({ courseId, onViewPriority }) {
     const saveMutation = useSavePriorityWeights(courseId);
     const [draftPctOverrides, setDraftPctOverrides] = useState(null);
 
+    const defaultWeights = weightsQuery.data?.defaults || DEFAULT_PRIORITY_WEIGHTS;
+
+    const defaultPct = useMemo(
+        () => ({
+            frequency: Math.round(
+                Number(defaultWeights.frequency ?? DEFAULT_PRIORITY_WEIGHTS.frequency) * 100,
+            ),
+            marks: Math.round(
+                Number(defaultWeights.marks ?? DEFAULT_PRIORITY_WEIGHTS.marks) * 100,
+            ),
+            syllabus_weight: Math.round(
+                Number(defaultWeights.syllabus_weight ?? DEFAULT_PRIORITY_WEIGHTS.syllabus_weight) *
+                    100,
+            ),
+            mastery: Math.round(
+                Number(defaultWeights.mastery ?? DEFAULT_PRIORITY_WEIGHTS.mastery) * 100,
+            ),
+        }),
+        [defaultWeights],
+    );
+
     const serverPct = useMemo(() => {
         const w = weightsQuery.data?.weights || {};
         return {
-            frequency: Math.round(Number(w.frequency ?? DEFAULT_PRIORITY_WEIGHTS.frequency) * 100),
-            marks: Math.round(Number(w.marks ?? DEFAULT_PRIORITY_WEIGHTS.marks) * 100),
+            frequency: Math.round(Number(w.frequency ?? defaultWeights.frequency) * 100),
+            marks: Math.round(Number(w.marks ?? defaultWeights.marks) * 100),
             syllabus_weight: Math.round(
-                Number(w.syllabus_weight ?? DEFAULT_PRIORITY_WEIGHTS.syllabus_weight) * 100,
+                Number(w.syllabus_weight ?? defaultWeights.syllabus_weight) * 100,
             ),
-            mastery: Math.round(Number(w.mastery ?? DEFAULT_PRIORITY_WEIGHTS.mastery) * 100),
+            mastery: Math.round(Number(w.mastery ?? defaultWeights.mastery) * 100),
         };
-    }, [weightsQuery.data?.weights]);
+    }, [weightsQuery.data?.weights, defaultWeights]);
 
     const pct = draftPctOverrides ?? serverPct;
     const descriptions = weightsQuery.data?.description || {};
@@ -157,8 +178,12 @@ export default function PriorityWeightsPanel({ courseId, onViewPriority }) {
         return best;
     }, [normPct]);
 
-    const examYieldDelta = normPct.frequency + normPct.marks - 65;
-    const syllabusMasteryDelta = normPct.syllabus_weight + normPct.mastery - 35;
+    const examYieldDelta =
+        normPct.frequency + normPct.marks - (defaultPct.frequency + defaultPct.marks);
+    const syllabusMasteryDelta =
+        normPct.syllabus_weight +
+        normPct.mastery -
+        (defaultPct.syllabus_weight + defaultPct.mastery);
 
     const handlePctChange = (key, rawValue) => {
         const parsed = Number(rawValue);
@@ -172,12 +197,7 @@ export default function PriorityWeightsPanel({ courseId, onViewPriority }) {
     };
 
     const handleResetDefaults = () => {
-        setDraftPctOverrides({
-            frequency: 40,
-            marks: 25,
-            syllabus_weight: 20,
-            mastery: 15,
-        });
+        setDraftPctOverrides({ ...defaultPct });
     };
 
     const handleSave = async () => {
@@ -347,7 +367,7 @@ export default function PriorityWeightsPanel({ courseId, onViewPriority }) {
                                             <div className="d-flex flex-wrap align-items-center gap-2">
                                                 <h3 className="wcal-factor-title">{factor.title}</h3>
                                                 <span className="wcal-default-pill">
-                                                    Default: {factor.defaultPct}%
+                                                    Default: {defaultPct[factor.key]}%
                                                 </span>
                                             </div>
                                             <p className="wcal-factor-desc">{desc}</p>
@@ -427,7 +447,10 @@ export default function PriorityWeightsPanel({ courseId, onViewPriority }) {
                                 onClick={handleResetDefaults}
                             >
                                 <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
-                                <span>Reset to Defaults (40/25/20/15)</span>
+                                <span>
+                                    Reset to Defaults ({defaultPct.frequency}/{defaultPct.marks}/
+                                    {defaultPct.syllabus_weight}/{defaultPct.mastery})
+                                </span>
                             </button>
 
                             {ENABLE_WEIGHT_EDITING && (

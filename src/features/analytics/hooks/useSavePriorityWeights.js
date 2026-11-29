@@ -12,11 +12,23 @@ export function useSavePriorityWeights(courseId) {
 
     return useMutation({
         mutationFn: (weights) => priorityService.updatePriorityWeights(courseId, weights),
-        onSuccess: () => {
+        onSuccess: (savedData) => {
             toast.success('Priority ranking weights saved');
             if (courseId) {
+                if (savedData?.weights) {
+                    queryClient.setQueryData(topicInsightsKeys.weights(courseId), (prev) =>
+                        prev
+                            ? {
+                                  ...prev,
+                                  weights: savedData.weights,
+                                  total: savedData.total ?? prev.total,
+                              }
+                            : prev,
+                    );
+                }
                 queryClient.invalidateQueries({ queryKey: topicInsightsKeys.weights(courseId) });
                 queryClient.invalidateQueries({ queryKey: topicInsightsKeys.priority(courseId) });
+                queryClient.invalidateQueries({ queryKey: topicInsightsKeys.course(courseId) });
             }
         },
         onError: (error) => {

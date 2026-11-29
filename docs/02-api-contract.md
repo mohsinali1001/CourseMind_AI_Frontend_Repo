@@ -48,7 +48,7 @@ The Node AI client forwards `AI_SERVICE_4xx` errors, `429` rate/quota limits, an
 
 ## 3.6 Timeouts
 
-apiClient uses a 20 second timeout. Gemini-backed calls (chat answer, question generation) can take longer. Give those calls their own larger timeout (for example 60 seconds) through the Axios request config, and show a progress state with text such as "Reading your material...".
+apiClient uses a 20 second timeout. Gemini-backed calls (chat answer, question generation) can take longer. Give those calls their own larger timeout (for example 60 seconds) through the Axios request config, and show a progress state with text such as "Reading your material...". ML model training endpoints (`POST /courses/:courseId/ml/topic-classifier/train`, `POST /courses/:courseId/ml/difficulty/train`, `POST /ml/patterns/train`, `POST /admin/ml/performance/train`) use a `90s` (`90000 ms`) client timeout via `ML_TRAIN_TIMEOUT_MS`.
 
 ## 3.7 Enumerations
 
@@ -60,7 +60,9 @@ apiClient uses a 20 second timeout. Gemini-backed calls (chat answer, question g
 | **review_status** | pending, reviewed, rejected |
 | **difficulty** | easy, medium, hard |
 | **performance_label** | Strong (80% and above), Developing (50 to 79), Weak (below 50), Not Yet Assessed |
-| **topic origin** | manual, ai_extracted (only manual is created today) |
+| **topic origin** | manual, ai_extracted |
+| **mapping_method (past-question topics)** | manual, ai_suggested |
+| **readiness band** | high / strong, medium / developing, low / weak |
 | **study plan status** | active, archived |
 | **quiz duel winner** | student, ai, draw (null while in progress) |
 
@@ -111,11 +113,12 @@ All paths are relative to /api/v1. Auth column: none, user (Bearer token), admin
 | **GET** | /courses/:courseId/prerequisites | user | - | - |
 | **POST** | /courses/:courseId/prerequisites | user | { topic_id, prerequisite_topic_id } | - |
 | **DELETE** | /prerequisites/:id | user | - | - |
-| **GET** | /courses/:courseId/past-questions | user | - | page, limit, search, review_status, paper_year, document_id |
+| **GET** | /courses/:courseId/past-questions | user | - | page, limit, search, review_status, paper_year, document_id, predicted_difficulty (`easy \| medium \| hard`; items also include `predicted_difficulty`, `difficulty_confidence`, `difficulty_model_version`) |
 | **POST** | /courses/:courseId/past-questions | user | { document_id, question_text, question_type?, question_number?, marks?, paper_year?, page_number? } | - |
 | **PATCH** | /past-questions/:id | user | question fields and review_status (at least one) | - |
 | **DELETE** | /past-questions/:id | user | - | - |
 | **POST** | /past-questions/:id/topics | user | { topic_id } | - |
+| **POST** | /past-questions/:id/topics/:topicId/confirm | user | - (promotes `ai_suggested` mapping to `manual` with `confidence: null`) | - |
 | **DELETE** | /past-questions/:id/topics/:topicId | user | - | - |
 | **GET** | /courses/:id/ai/topic-stats | user | - | - |
 | **POST** | /courses/:id/ai/chat | user | { question 3-4000, session_id?, depth?, simplify?, include_examples? } | - |
@@ -154,5 +157,17 @@ All paths are relative to /api/v1. Auth column: none, user (Bearer token), admin
 | **POST** | /courses/:courseId/topics/:topicId/material | user | { chunk_id } | - |
 | **GET** | /courses/:courseId/knowledge-map | user | - | - |
 | **GET** | /courses/:courseId/knowledge-map/topics/:topicId | user | - | limit |
-| **GET** | /courses/:courseId/priority/weights | user | - | - |
-| **PUT** | /courses/:courseId/priority/weights | user | { frequency, marks, syllabus_weight, mastery } (gated behind `ENABLE_WEIGHT_EDITING` until Stage B2) | - |
+| **GET** | /courses/:courseId/priority/weights | user | - | - (returns `{ weights, defaults }`) |
+| **PUT** | /courses/:courseId/priority/weights | user | { frequency, marks, syllabus_weight, mastery } (active after Stage B1/B2/V1) | - |
+| **GET** | /courses/:courseId/ml/status | user | - | - |
+| **POST** | /courses/:courseId/ml/topic-classifier/train | user | { include_ai_links?, force? } (`90s` client timeout) | - |
+| **POST** | /courses/:courseId/ml/classify-questions | user | { question_ids?, save?, min_confidence?, limit? } | - |
+| **GET** | /courses/:courseId/ml/difficulty/status | user | - | - |
+| **POST** | /courses/:courseId/ml/difficulty/train | user | { force? } (`90s` client timeout) | - |
+| **POST** | /courses/:courseId/ml/difficulty/predict | user | { question_ids?, save?, min_confidence?, limit? } | - |
+| **GET** | /courses/:courseId/ml/readiness | user | - | difficulty (`easy \| medium \| hard`) |
+| **GET** | /courses/:courseId/ml/learning-patterns | user | - | - |
+| **GET** | /ml/patterns/status | user/admin | - | - |
+| **POST** | /ml/patterns/train | admin | { force? } (`90s` client timeout) | - |
+| **GET** | /admin/ml/performance/status | admin | - | - |
+| **POST** | /admin/ml/performance/train | admin | { force? } (`90s` client timeout) | - |

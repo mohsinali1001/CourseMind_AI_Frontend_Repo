@@ -152,13 +152,19 @@ These are limits of the current backends. The frontend should work around them a
 | **G10** | The shape of POST /practice/questions was not fixed by a schema | **RESOLVED** (Stage 0) | Possible mismatch | Confirmed resolved: schema is strict and matches spec. |
 
 
-## Remaining Open Items (Stage F18 Audit)
+## Remaining Open Items (Updated Stage V10)
 
-1. **Stage B2 Backend Update Pending Owner Approval (`src/app.js` & `src/modules/ai/ai.client.js`):**
-   - `Access-Control-Expose-Headers: X-AI-Requests-Remaining` is not yet exposed by Express CORS, so `useAiQuota()` remains `null` (`AiQuotaBadge` hidden) until Stage B2 is applied.
-   - `PUT` is not yet in CORS `methods`, so `ENABLE_WEIGHT_EDITING` in `src/features/analytics/constants.js` remains `false` (Priority Weights view operates in read-only mode) until Stage B2 is applied.
-2. **Manual Live-Backend Verification Pending:**
-   - Admin user suspension enforcement (`POST /admin/users/:id/suspend` & `/restore`), live `/admin/jobs` & `/health/full` responses, and end-to-end browser QA against running Node + Python AI services were not executed in this headless session.
+1. **Version 04 Backend Blockers (B1–B3 & ML Artifact Storage) — RESOLVED:**
+   - **B1 (`src/app.js` & `src/modules/ai/ai.client.js`):** **RESOLVED.** Express CORS allows `PUT` and `Idempotency-Key`, exposes `X-AI-Requests-Remaining`, `Idempotency-Key`, and `X-Request-Id`, and `aiClient.put` is active. `ENABLE_WEIGHT_EDITING` is `true` and `AiQuotaBadge` reads the live quota header.
+   - **B2 (`past-questions`, `priority/weights`, analytics filtering):** **RESOLVED.** `past_questions` returns `predicted_difficulty`, `difficulty_confidence`, and `difficulty_model_version` with `predicted_difficulty` filtering; `POST /past-questions/:id/topics/:topicId/confirm` promotes `ai_suggested` mappings to `manual` (`confidence: null`); `GET /courses/:courseId/priority/weights` returns additive `defaults`; analytics/insights filter out unconfirmed `ai_suggested` mappings.
+   - **B3 (`ml.routes.js`, rate limits, AI repo cleanup, ML artifact MIME storage):** **RESOLVED.** All 12 ML routes are registered with per-user `mlTrainLimiter` on the 4 training routes (`ml.routes.js` export order fixed), and `course-documents` Supabase Storage supports `application/octet-stream` for `.joblib` model artifacts alongside clean HTTP error handling in `app/ml/registry.py`.
+2. **Architectural Notes Carried Forward (Non-Blocking Workarounds in Place):**
+   - `GET /courses/:courseId/documents` returns `meta.total` without per-status counts (`useDocumentStats` issues 4 `limit=1` queries).
+   - `syllabus_topics` omits `extraction_confidence` / `confidence` (guarded defensively in `TopicDetailsPanel.jsx`).
+   - `notifications` omits `course_id` (`NotificationBell.jsx` resolves `GET /documents/:id` before navigating).
+   - Scanned PDFs fail permanently without OCR (G6) and Gemini calls require `60s` client timeout (G7); ML training calls use `90s` client timeout.
+3. **Manual Live-Backend & Interactive Browser QA Still Pending Verification:**
+   - Full interactive browser walkthrough across running Node + Python AI services (`V3` training, `V4` drawer save/confirm/reject, `V5` difficulty prediction, `V6` readiness, `V7` learning patterns, `V8` `/admin/models`, `V9` cross-links) could not be executed in this headless verification pass and remains tracked in Stage V10's QA checklist.
 
 ## Stage V1: Backend B1/B2/B3 Status & 4-Table Column Coverage Audit (2026-11-29)
 

@@ -1909,3 +1909,28 @@ What was not finished and why:
   - Complete for Stage V9.
 Lint and build result:
   Lint: 0 errors, 42 warnings (all pre-existing across 394 files). Build: Passed (`vite build` succeeded cleanly).
+
+Stage: V10 — Version 04 Regression Pass, Documentation Sync & Release Summary
+Status: Complete
+What was built / updated:
+  - Updated `docs/02-api-contract.md`:
+    - Documented `ML_TRAIN_TIMEOUT_MS` (`90s`) in Section 3.6 and Version 04 enumerations (`mapping_method`, `readiness band`, updated `topic origin`) in Section 3.7.
+    - Updated `GET /courses/:courseId/past-questions` (`predicted_difficulty` filter + prediction fields), added `POST /past-questions/:id/topics/:topicId/confirm`, updated `GET`/`PUT /courses/:courseId/priority/weights` (`defaults` + active `PUT`), and documented all 12 ML endpoints in Appendix A.
+  - Updated `docs/06-backend-issues.md`:
+    - Marked B1, B2, B3, and Supabase Storage `application/octet-stream` MIME support for `.joblib` model artifacts as RESOLVED while preserving carried-forward non-blocking notes (`useDocumentStats`, `syllabus_topics` confidence omission, `notifications` missing `course_id`, G6/G7) and pending live QA items.
+  - Updated `docs/04-stage-map.md`: ticked Stage V10 `[x]` (all stages `V1`–`V10` checked).
+Static Regression & Accessibility Audit Results:
+  - Role guards (`src/app/router.jsx` & `src/constants/navigation.js`): Verified `/admin/models` is mounted inside `<ProtectedRoute roles={[ROLES.ADMIN]}>` before `path: '*'` and omitted from student navigation groups.
+  - Color + text pairing & focus (`src/styles/_ml.scss` & ML components): Verified confidence tiers, readiness bands, difficulty badges, and learning pattern pills always display explicit text alongside semantic colors; verified `:focus-visible` outlines on interactive ML controls.
+  - Mobile 360px layout (`src/styles/_ml.scss`): Verified `.ml-suggest-drawer` (`width: min(580px, 100vw)`), `.ml-metrics-grid` (`1fr` < 576px), `.ml-pattern-metrics` (`2-col` < 576px), `.ml-readiness-table-card` (`table-responsive` desktop + mobile stacked cards < 992px), and `.ml-comparison-wrap` responsive scrolling.
+  - Live QA Checklist Status:
+    - Live end-to-end browser QA against running Node + Python AI services (`V3` training, `V4` suggest drawer save/confirm/reject, `V5` difficulty prediction, `V6` readiness, `V7` learning patterns, `V8` `/admin/models`, `V9` cross-feature navigation): `not run in headless session` (static code inspection, lint, and production Vite bundle verified cleanly).
+Files modified:
+  - `docs/02-api-contract.md`
+  - `docs/06-backend-issues.md`
+  - `docs/04-stage-map.md`
+  - `docs/05-progress-log.md`
+What was not finished and why:
+  - Interactive end-to-end live browser QA (`not run in headless session`) requires live Node + Python servers in a full browser session.
+Lint and build result:
+  Lint: 0 errors, 42 warnings (all pre-existing across 394 files). Build: Passed (`vite build` succeeded cleanly).

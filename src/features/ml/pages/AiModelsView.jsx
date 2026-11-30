@@ -23,12 +23,12 @@ export function AiModelsView({ courseId }) {
         </span>
       </div>
 
-      <div className="row g-4 align-items-start">
-        <div className="col-12 col-lg-6">
+      <div className="row g-4 align-items-stretch">
+        <div className="col-12 col-lg-6 d-flex">
           <TopicClassifierPanel courseId={courseId} />
         </div>
 
-        <div className="col-12 col-lg-6">
+        <div className="col-12 col-lg-6 d-flex">
           <DifficultyModelPanel courseId={courseId} />
         </div>
       </div>

@@ -1,3 +1,7 @@
+import { useState } from 'react';
+
+const MAX_COLLAPSED_TOPICS = 6;
+
 const SUMMARY_COUNT_FIELDS = [
   { key: 'total_samples', label: 'Total samples' },
   { key: 'labelled_questions', label: 'Labelled questions' },
@@ -98,6 +102,8 @@ function buildLevelPills(trainingData) {
  * Displays dataset readiness, threshold breakdown, and server eligibility messaging.
  */
 export function DataReadinessCard({ trainingData, canTrain, message }) {
+  const [showAllTopics, setShowAllTopics] = useState(false);
+
   if (!trainingData && !message && canTrain == null) {
     return null;
   }
@@ -114,6 +120,11 @@ export function DataReadinessCard({ trainingData, canTrain, message }) {
   const minPerTopic = isFiniteNumber(dataObj?.minimum_examples_per_topic)
     ? dataObj.minimum_examples_per_topic
     : null;
+  const hasCollapsedTopics = topicsLeftOut.length > MAX_COLLAPSED_TOPICS;
+  const visibleTopics =
+    hasCollapsedTopics && !showAllTopics
+      ? topicsLeftOut.slice(0, MAX_COLLAPSED_TOPICS)
+      : topicsLeftOut;
 
   return (
     <section
@@ -152,24 +163,48 @@ export function DataReadinessCard({ trainingData, canTrain, message }) {
             </div>
           ) : null}
 
-          {topicsLeftOut.length > 0 ? (
-            <div className="d-flex flex-wrap gap-2 mt-2 pt-1">
-              {topicsLeftOut.map((topic, index) => {
-                const label = topic.topic_title || topic.topic_id || `Topic ${index + 1}`;
-                const count = isFiniteNumber(topic.examples) ? topic.examples : null;
-                return (
-                  <span
-                    key={topic.topic_id || `${label}-${index}`}
-                    className="ml-pill ml-pill--needed ml-tabular"
-                  >
-                    <i className="bi bi-dash-circle" aria-hidden="true" />
-                    {label}
-                    {count != null
+          {visibleTopics.length > 0 ? (
+            <div className="mt-2 pt-1">
+              <div className="d-flex flex-wrap gap-2">
+                {visibleTopics.map((topic, index) => {
+                  const label = topic.topic_title || topic.topic_id || `Topic ${index + 1}`;
+                  const count = isFiniteNumber(topic.examples) ? topic.examples : null;
+                  const countText =
+                    count != null
                       ? `: ${count}${minPerTopic != null ? ` / ${minPerTopic}` : ''}`
-                      : ''}
+                      : '';
+                  return (
+                    <span
+                      key={topic.topic_id || `${label}-${index}`}
+                      className="ml-pill ml-pill--needed ml-tabular"
+                      title={`${label}${countText}`}
+                    >
+                      <i className="bi bi-dash-circle" aria-hidden="true" />
+                      <span className="ml-pill__label">{label}</span>
+                      {countText ? <span className="ml-pill__count">{countText}</span> : null}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {hasCollapsedTopics ? (
+                <button
+                  type="button"
+                  className="ml-readiness-card__toggle"
+                  onClick={() => setShowAllTopics((prev) => !prev)}
+                  aria-expanded={showAllTopics}
+                >
+                  <span>
+                    {showAllTopics
+                      ? 'Show fewer topics'
+                      : `Show all ${topicsLeftOut.length} topics (${topicsLeftOut.length - MAX_COLLAPSED_TOPICS} more)`}
                   </span>
-                );
-              })}
+                  <i
+                    className={`bi ${showAllTopics ? 'bi-chevron-up' : 'bi-chevron-down'}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              ) : null}
             </div>
           ) : null}
 

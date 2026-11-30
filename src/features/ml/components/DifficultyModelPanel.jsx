@@ -119,11 +119,11 @@ export function DifficultyModelPanel({ courseId }) {
 
   return (
     <section
-      className="ml-console-card d-flex flex-column gap-3"
+      className="ml-console-card h-100 d-flex flex-column gap-3"
       aria-label="Difficulty Predictor"
     >
-      <div className="d-flex flex-wrap align-items-start justify-content-between gap-3">
-        <div>
+      <div className="ml-console-card__header">
+        <div className="flex-grow-1 min-w-0">
           <h2 className="h5 fw-bold text-dark mb-1">Difficulty Predictor</h2>
           <p className="small text-secondary mb-0">
             Estimates Easy, Medium, or Hard labels on past-paper questions (model estimates only,
@@ -131,10 +131,13 @@ export function DifficultyModelPanel({ courseId }) {
           </p>
         </div>
 
-        <span title={!canTrain ? data?.message || 'More labelled questions needed to train' : undefined}>
+        <span
+          className="flex-shrink-0"
+          title={!canTrain ? data?.message || 'More labelled questions needed to train' : undefined}
+        >
           <button
             type="button"
-            className="btn ml-btn-gradient btn-sm px-3 py-2 d-inline-flex align-items-center gap-2"
+            className="btn ml-btn-gradient btn-sm px-3 py-2 d-inline-flex align-items-center gap-2 text-nowrap"
             disabled={!canTrain || isPending}
             onClick={handleOpenDialog}
           >
@@ -166,7 +169,7 @@ export function DifficultyModelPanel({ courseId }) {
       <ModelHistoryList history={history} />
 
       {!canTrain && courseId ? (
-        <div className="border-top pt-3 d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+        <div className="border-top pt-3 mt-auto d-flex flex-wrap align-items-center justify-content-between gap-2 small">
           <span className="text-secondary d-inline-flex align-items-center gap-2">
             <i className="bi bi-journal-text" aria-hidden="true" />
             <span>Label or review past-paper questions to unlock difficulty training.</span>

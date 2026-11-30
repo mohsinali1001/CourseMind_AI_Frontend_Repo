@@ -26,12 +26,30 @@
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+  max-width: 100%;
+  min-width: 0;
   padding: 0.25rem 0.625rem;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
+
+  i {
+    flex-shrink: 0;
+  }
+
+  &__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__count {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 
   &__dot {
     width: 0.4375rem;
@@ -215,6 +233,30 @@
     line-height: 1.45;
     color: var(--cm-ink-2);
   }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.625rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $primary;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 2px;
+      border-radius: 0.25rem;
+    }
+  }
 }
 
 .ml-empty-well {
@@ -293,11 +335,29 @@
 }
 
 .ml-console-card {
+  width: 100%;
+  min-width: 0;
   background-color: #ffffff;
   border: 1px solid var(--cm-border);
   border-radius: 1rem;
   padding: 1.5rem;
   box-shadow: var(--cm-shadow-1);
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+
+    @media (min-width: 992px) {
+      min-height: 4.125rem;
+    }
+
+    @media (max-width: 575.98px) {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+  }
 }
 
 .ml-btn-gradient {

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import ErrorState from '@/components/shared/ErrorState';
+import { COURSE_TAB, coursePath } from '@/constants/routes';
 import { getAiErrorMessage } from '@/utils/aiErrors';
 import { getRequestId } from '@/utils/getErrorMessage';
 import { useMlStatus } from '../hooks/useMlStatus';
@@ -109,19 +111,22 @@ export function TopicClassifierPanel({ courseId }) {
   };
 
   return (
-    <section className="ml-console-card d-flex flex-column gap-3" aria-label="Topic Classifier">
-      <div className="d-flex flex-wrap align-items-start justify-content-between gap-3">
-        <div>
+    <section className="ml-console-card h-100 d-flex flex-column gap-3" aria-label="Topic Classifier">
+      <div className="ml-console-card__header">
+        <div className="flex-grow-1 min-w-0">
           <h2 className="h5 fw-bold text-dark mb-1">Topic Classifier</h2>
           <p className="small text-secondary mb-0">
             Suggests syllabus topics for unmapped past-paper questions.
           </p>
         </div>
 
-        <span title={!canTrain ? data?.message || 'More labelled data needed to train' : undefined}>
+        <span
+          className="flex-shrink-0"
+          title={!canTrain ? data?.message || 'More labelled data needed to train' : undefined}
+        >
           <button
             type="button"
-            className="btn ml-btn-gradient btn-sm px-3 py-2 d-inline-flex align-items-center gap-2"
+            className="btn ml-btn-gradient btn-sm px-3 py-2 d-inline-flex align-items-center gap-2 text-nowrap"
             disabled={!canTrain || isPending}
             onClick={handleOpenDialog}
           >
@@ -130,13 +135,6 @@ export function TopicClassifierPanel({ courseId }) {
           </button>
         </span>
       </div>
-
-      {!canTrain && data?.message ? (
-        <div className="small text-secondary d-flex align-items-center gap-2">
-          <i className="bi bi-lock" aria-hidden="true" />
-          <span>{data.message}</span>
-        </div>
-      ) : null}
 
       <ModelStatusCard
         activeModel={activeModel}
@@ -158,6 +156,22 @@ export function TopicClassifierPanel({ courseId }) {
       />
 
       <ModelHistoryList history={history} />
+
+      {!canTrain && courseId ? (
+        <div className="border-top pt-3 mt-auto d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+          <span className="text-secondary d-inline-flex align-items-center gap-2">
+            <i className="bi bi-journal-text" aria-hidden="true" />
+            <span>Map past-paper questions or link passages to unlock topic training.</span>
+          </span>
+          <Link
+            to={coursePath(courseId, COURSE_TAB.PAST_PAPERS)}
+            className="fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+          >
+            <span>Past Papers</span>
+            <i className="bi bi-arrow-right" aria-hidden="true" />
+          </Link>
+        </div>
+      ) : null}
 
       <TrainModelDialog
         show={isDialogOpen}

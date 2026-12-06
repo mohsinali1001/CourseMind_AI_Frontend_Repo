@@ -167,7 +167,7 @@ export default function TopicEvidenceDrawer({ courseId, topicId, topicTitle, onC
                                         <i className="bi bi-check-circle-fill flex-shrink-0" aria-hidden="true" />
                                         <span>
                                             Data-Sufficient Sample ({frequency.total_ready_papers} Verified Papers
-                                            {frequency.percentage != null ? ` · ${formatPercent(frequency.percentage)}% recurrence` : ''})
+                                            {frequency.percentage != null ? ` · ${formatPercent(frequency.percentage)} recurrence` : ''})
                                         </span>
                                     </div>
                                 ) : (

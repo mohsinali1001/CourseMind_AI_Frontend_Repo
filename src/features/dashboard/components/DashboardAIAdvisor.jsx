@@ -66,20 +66,19 @@ export default function DashboardAIAdvisor({ courses = [] }) {
 
     if (courses.length === 0) {
         return (
-            <div className="cm-dash-card p-4 mb-4">
-                <div className="d-flex align-items-center gap-2 mb-3">
-                    <div
-                        className="rounded-3 d-flex align-items-center justify-content-center text-primary"
-                        style={{ width: 36, height: 36, background: 'rgba(99, 102, 241, 0.1)' }}
-                    >
-                        <i className="bi bi-stars fs-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                        <h2 className="h6 fw-bold text-dark mb-0">AI Study Advisor</h2>
-                        <span className="text-secondary text-2xs">Autonomous recommendations</span>
+            <div className="cm-dash-card p-4 mb-4 dashboard-ai-advisor">
+                <div className="advisor-header">
+                    <div className="d-flex align-items-center gap-2">
+                        <div className="advisor-header__icon" aria-hidden="true">
+                            <i className="bi bi-stars" />
+                        </div>
+                        <div>
+                            <h2 className="advisor-header__title">AI Study Advisor</h2>
+                            <span className="advisor-header__subtitle">Autonomous recommendations</span>
+                        </div>
                     </div>
                 </div>
-                <p className="text-secondary text-xs mb-0" style={{ lineHeight: 1.5 }}>
+                <p className="text-secondary mb-0" style={{ fontSize: '0.8125rem', lineHeight: 1.5 }}>
                     Create a course workspace to unlock AI study advice, prerequisite learning paths, and personalized revision schedules.
                 </p>
             </div>
@@ -89,25 +88,20 @@ export default function DashboardAIAdvisor({ courses = [] }) {
     return (
         <div className="cm-dash-card p-4 mb-4 dashboard-ai-advisor">
             {/* Header with Course Picker */}
-            <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-light-subtle flex-wrap gap-2">
-                <div className="d-flex align-items-center gap-2">
-                    <div
-                        className="rounded-3 d-flex align-items-center justify-content-center text-primary flex-shrink-0"
-                        style={{ width: 36, height: 36, background: 'rgba(99, 102, 241, 0.1)' }}
-                        aria-hidden="true"
-                    >
-                        <i className="bi bi-stars fs-5" />
+            <div className="advisor-header">
+                <div className="d-flex align-items-center gap-2 min-w-0">
+                    <div className="advisor-header__icon" aria-hidden="true">
+                        <i className="bi bi-stars" />
                     </div>
-                    <div>
-                        <h2 className="h6 fw-bold text-dark mb-0">AI Study Advisor</h2>
-                        <span className="text-secondary text-2xs">Real-time academic guidance</span>
+                    <div className="min-w-0">
+                        <h2 className="advisor-header__title">AI Study Advisor</h2>
+                        <span className="advisor-header__subtitle">Real-time academic guidance</span>
                     </div>
                 </div>
 
                 {courses.length > 1 && (
                     <select
-                        className="form-select form-select-sm text-xs py-1 px-2.5 rounded-3 border-light-subtle"
-                        style={{ maxWidth: 170 }}
+                        className="form-select form-select-sm advisor-course-select"
                         value={activeCourseId}
                         onChange={(e) => setSelectedCourseId(e.target.value)}
                         aria-label="Select course for AI recommendations"
@@ -123,22 +117,18 @@ export default function DashboardAIAdvisor({ courses = [] }) {
 
             {/* Active Course Label */}
             {activeCourse && (
-                <div className="d-flex align-items-center justify-content-between text-2xs text-secondary mb-3 gap-2">
-                    <span className="fw-semibold text-dark text-truncate d-inline-flex align-items-center gap-1.5" style={{ maxWidth: 220 }}>
+                <div className="advisor-course-bar">
+                    <span className="advisor-course-bar__name">
                         <i className="bi bi-book text-primary flex-shrink-0" aria-hidden="true" />
                         <span className="text-truncate">{activeCourse.title}</span>
                     </span>
-                    <span className="badge badge-soft-neutral rounded-pill text-3xs px-2 py-0.5 flex-shrink-0">
-                        Course Scoped
-                    </span>
+                    <span className="advisor-scope-pill">Course Scoped</span>
                 </div>
             )}
 
             {/* Recommended Next Action */}
-            <div className="mb-3.5">
-                <div className="text-muted text-3xs text-uppercase letter-spacing-wider fw-bold mb-1.5">
-                    Recommended Next Action
-                </div>
+            <div className="advisor-section">
+                <div className="advisor-section__label">Recommended Next Action</div>
 
                 {isLoadingAdvisor ? (
                     <div className="p-3 rounded-3 bg-light border placeholder-glow">
@@ -146,29 +136,27 @@ export default function DashboardAIAdvisor({ courses = [] }) {
                         <span className="placeholder rounded col-10 d-block" style={{ height: 12 }} />
                     </div>
                 ) : nextAction ? (
-                    <div className="p-3 rounded-3 border border-light-subtle bg-light-subtle">
-                        <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5">
-                            <span className="badge badge-soft-primary rounded-pill text-3xs fw-bold px-2 py-0.5">
-                                Priority Focus
-                            </span>
+                    <div className="advisor-action-card">
+                        <div className="advisor-action-card__meta">
+                            <span className="advisor-focus-badge">Priority Focus</span>
                             {utilityPct !== null && (
-                                <span className="text-3xs text-muted font-monospace fw-semibold">
+                                <span className="advisor-utility-pill font-monospace">
                                     Utility: {utilityPct}%
                                 </span>
                             )}
                         </div>
 
-                        <div className="fw-bold text-xs text-dark mb-1">
+                        <div className="advisor-action-card__topic">
                             {nextAction.topic_name || nextAction.topic_title || 'Revise Weak Topic'}
                         </div>
 
                         {nextAction.rationale && (
-                            <p className="text-secondary text-2xs mb-2.5" style={{ lineHeight: 1.45 }}>
+                            <p className="advisor-action-card__rationale">
                                 {nextAction.rationale}
                             </p>
                         )}
 
-                        <div>
+                        <div className={!nextAction.rationale ? 'mt-2' : undefined}>
                             <Link
                                 to={
                                     nextAction.topic_id
@@ -177,19 +165,20 @@ export default function DashboardAIAdvisor({ courses = [] }) {
                                 }
                                 className="dashboard-primary-cta"
                             >
-                                <span>{nextAction.topic_id ? 'Practise Now' : 'Go to Practice'}</span>
+                                <span>{nextAction.topic_id ? 'Practice Now' : 'Go to Practice'}</span>
                                 <i className="bi bi-arrow-right" aria-hidden="true" />
                             </Link>
                         </div>
                     </div>
                 ) : (
-                    <div className="p-3 rounded-3 bg-light border text-center">
-                        <p className="text-secondary text-2xs mb-2">
-                            No immediate weak topic flagged. Practise questions to calibrate agent recommendations.
+                    <div className="advisor-empty-panel">
+                        <p className="advisor-empty-panel__text">
+                            No immediate weak topic flagged. Practice questions to calibrate agent recommendations.
                         </p>
                         <Link
                             to={coursePath(activeCourseId, COURSE_TAB.PRACTICE)}
-                            className="dashboard-secondary-btn py-1.5 px-3 text-xs"
+                            className="dashboard-secondary-btn py-1 px-3"
+                            style={{ fontSize: '0.78125rem' }}
                         >
                             <span>Open Practice</span>
                             <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -199,25 +188,23 @@ export default function DashboardAIAdvisor({ courses = [] }) {
             </div>
 
             {/* Study Plan Status Tile */}
-            <div className="mb-3.5">
-                <div className="text-muted text-3xs text-uppercase letter-spacing-wider fw-bold mb-1.5">
-                    Study Schedule Progress
-                </div>
+            <div className="advisor-section">
+                <div className="advisor-section__label">Study Schedule Progress</div>
 
                 {isLoadingPlan ? (
                     <div className="p-3 rounded-3 bg-light border placeholder-glow">
                         <span className="placeholder rounded col-8 d-block" style={{ height: 14 }} />
                     </div>
                 ) : hasPlan ? (
-                    <div className="p-3 rounded-3 border border-light-subtle bg-white">
-                        <div className="d-flex align-items-center justify-content-between text-2xs mb-1.5">
-                            <span className="fw-semibold text-dark">Daily Study Plan Active</span>
-                            <span className="fw-bold text-primary font-monospace">
+                    <div className="advisor-plan-card">
+                        <div className="advisor-plan-card__top">
+                            <span className="advisor-plan-card__title">Daily Study Plan Active</span>
+                            <span className="advisor-plan-card__pct font-monospace">
                                 {planProgress.pct}%
                             </span>
                         </div>
 
-                        <div className="progress mb-2" style={{ height: 6 }}>
+                        <div className="progress advisor-plan-card__progress">
                             <div
                                 className="progress-bar bg-primary rounded-pill"
                                 role="progressbar"
@@ -228,14 +215,13 @@ export default function DashboardAIAdvisor({ courses = [] }) {
                             />
                         </div>
 
-                        <div className="d-flex align-items-center justify-content-between text-2xs gap-2">
-                            <span className="text-secondary text-3xs">
+                        <div className="advisor-plan-card__footer">
+                            <span className="advisor-plan-card__count">
                                 {planProgress.completed} of {planProgress.total} items done
                             </span>
                             <Link
                                 to={coursePath(activeCourseId, COURSE_TAB.STUDY_PLAN)}
-                                className="text-primary fw-semibold text-3xs text-decoration-none d-inline-flex align-items-center"
-                                style={{ gap: 6 }}
+                                className="advisor-plan-card__link"
                             >
                                 <span>Continue Plan</span>
                                 <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -243,14 +229,13 @@ export default function DashboardAIAdvisor({ courses = [] }) {
                         </div>
                     </div>
                 ) : (
-                    <div className="p-2.5 rounded-3 bg-light border text-center">
-                        <span className="text-secondary text-2xs d-block mb-1">
+                    <div className="advisor-empty-panel">
+                        <span className="advisor-empty-panel__text d-block">
                             No study plan generated yet for this course.
                         </span>
                         <Link
                             to={coursePath(activeCourseId, COURSE_TAB.STUDY_PLAN)}
-                            className="text-primary fw-semibold text-2xs text-decoration-none d-inline-flex align-items-center"
-                            style={{ gap: 6 }}
+                            className="advisor-plan-card__link"
                         >
                             <span>Generate AI Study Plan</span>
                             <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -261,9 +246,7 @@ export default function DashboardAIAdvisor({ courses = [] }) {
 
             {/* Quick 1-Click Tools Launchpad (2-Column Horizontal Tiles) */}
             <div>
-                <div className="text-muted text-3xs text-uppercase letter-spacing-wider fw-bold mb-2">
-                    Quick Tool Launchpad
-                </div>
+                <div className="advisor-section__label">Quick Tool Launchpad</div>
 
                 <div className="dashboard-launchpad-grid">
                     {COURSE_TOOLS.map((tool) => (
@@ -276,7 +259,7 @@ export default function DashboardAIAdvisor({ courses = [] }) {
                             <span className={`icon-tile icon-tile--${tool.variant} dashboard-launchpad-icon`}>
                                 <i className={`bi ${tool.icon}`} aria-hidden="true" />
                             </span>
-                            <span className="text-nowrap">{tool.label}</span>
+                            <span className="text-truncate">{tool.label}</span>
                         </Link>
                     ))}
                 </div>

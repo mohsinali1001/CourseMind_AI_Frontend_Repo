@@ -229,7 +229,7 @@ export default function MaterialLinkDrawer({ courseId, topic, onClose }) {
                     <>
                         <p className="text-muted mb-3" style={{ fontSize: '0.78125rem', lineHeight: 1.45 }}>
                             Grounded passages from your verified course documents ranked by semantic similarity
-                            {data?.threshold != null ? ` (\u2265 ${formatPercent(data.threshold * 100)}%)` : ''}.
+                            {data?.threshold != null ? ` (\u2265 ${formatPercent(data.threshold * 100)})` : ''}.
                         </p>
 
                         {!isLoading && !isError && suggestions.length > 0 && (
@@ -332,7 +332,7 @@ export default function MaterialLinkDrawer({ courseId, topic, onClose }) {
                                                     <i className="bi bi-stars" aria-hidden="true" />
                                                     <span>
                                                         {item.similarity != null
-                                                            ? `${formatPercent(Number(item.similarity) * 100)}% Match`
+                                                            ? `${formatPercent(Number(item.similarity) * 100, { decimals: 0 })} Match`
                                                             : 'Suggested'}
                                                     </span>
                                                 </span>

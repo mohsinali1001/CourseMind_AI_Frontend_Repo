@@ -12,6 +12,112 @@
         box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
     }
 
+    // Predicted Difficulty Summary Strip
+    .pp-difficulty-bar {
+        padding: 10px 16px;
+        border-radius: 12px;
+        background-color: #ffffff;
+        border: 1px solid #e8eaf2;
+        box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .pp-difficulty-bar__title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #626a80;
+    }
+
+    .pp-difficulty-bar__chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pp-diff-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background-color: #f7f8fc;
+        border: 1px solid #e8eaf2;
+        font-size: 12px;
+        font-weight: 500;
+        color: #11152d;
+        white-space: nowrap;
+
+        strong {
+            font-weight: 700;
+        }
+
+        &.is-muted {
+            color: #626a80;
+        }
+    }
+
+    .pp-diff-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        flex-shrink: 0;
+    }
+
+    // Pedagogical Rule Banner
+    .pp-pedagogical-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background-color: #fafbfd;
+        border: 1px solid #e8eaf2;
+        box-shadow: 0 1px 2px rgba(17, 21, 45, 0.02);
+    }
+
+    .pp-pedagogical-note__icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background-color: #eef4ff;
+        color: #0058be;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+        font-size: 0.875rem;
+    }
+
+    .pp-pedagogical-note__body {
+        font-size: 13px;
+        line-height: 1.5;
+        color: #626a80;
+    }
+
+    .pp-pedagogical-note__cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: 8px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: #0058be;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
     // Extraction Review Banner
     .pp-review-banner {
         padding: 16px 20px;
@@ -64,14 +170,15 @@
         }
     }
 
-    // Desktop Table Layout (zero horizontal overflow on >= 992px)
+    // Desktop Table Layout (generous min-width inside .table-responsive prevents overlaps)
     .pp-table {
         table-layout: fixed;
         width: 100%;
+        min-width: 1180px;
         margin-bottom: 0;
 
         thead th {
-            padding: 12px 10px;
+            padding: 12px 12px;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.04em;
@@ -91,9 +198,10 @@
         }
 
         tbody td {
-            padding: 14px 10px;
+            padding: 14px 12px;
             vertical-align: middle;
             border-bottom: 1px solid #f1f4f9;
+            overflow: hidden;
 
             &:first-child {
                 padding-left: 20px;
@@ -103,6 +211,79 @@
                 padding-right: 20px;
             }
         }
+    }
+
+    .pp-qnum {
+        font-size: 13px;
+        font-weight: 700;
+        color: #0058be;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .pp-prompt-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .pp-prompt-text {
+        margin: 0;
+        color: #11152d;
+        font-size: 13.5px;
+        font-weight: 500;
+        line-height: 1.45;
+        cursor: pointer;
+    }
+
+    .pp-prompt-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .pp-source-pill {
+        max-width: 190px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .pp-type-badge {
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    .pp-marks-cell {
+        font-size: 13px;
+        font-weight: 600;
+        color: #11152d;
+        white-space: nowrap;
+    }
+
+    .pp-year-cell {
+        font-size: 13px;
+        color: #626a80;
+        white-space: nowrap;
+    }
+
+    .pp-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 999px;
     }
 
     .hover-row {
@@ -129,14 +310,37 @@
     }
 
     .pp-action-btn {
-        height: 32px;
-        padding: 0 11px;
+        height: 30px;
+        padding: 0 10px;
         border-radius: 7px;
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
         gap: 5px;
+        white-space: nowrap;
+    }
+
+    .pp-status-pill-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .pp-ghost-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 7px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #626a80;
         white-space: nowrap;
     }
 
@@ -180,20 +384,42 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 6px;
+        min-width: 0;
+        max-width: 100%;
     }
 
     .pp-topic-chip {
-        max-width: 185px;
+        max-width: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
         font-size: 11.5px;
-        font-weight: 500;
-        padding: 3px 8px;
-        border-radius: 6px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 999px;
         display: inline-flex;
         align-items: center;
         gap: 4px;
+        min-width: 0;
+    }
+
+    .pp-map-topic-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 7px;
+        border: 1px dashed #cbd5e1;
+        background: transparent;
+        color: #626a80;
+        font-size: 12px;
+        font-weight: 600;
+
+        &:hover {
+            border-color: #0077fe;
+            color: #0058be;
+            background-color: #eff6ff;
+        }
     }
 
     .pp-topic-edit-btn {
@@ -260,7 +486,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    max-width: 240px;
+    max-width: 100%;
+    min-width: 0;
     padding: 3px 6px 3px 8px;
     border-radius: 9999px;
     background-color: #f4f2ff;

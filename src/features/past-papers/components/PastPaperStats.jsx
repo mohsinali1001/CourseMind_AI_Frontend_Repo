@@ -46,7 +46,7 @@ export default function PastPaperStats({ stats = {}, questions = [] }) {
     ];
 
     return (
-        <div className="d-flex flex-column gap-2">
+        <div className="d-flex flex-column gap-3">
             <div className="row g-3">
                 {cards.map((c) => (
                     <div key={c.label} className="col-6 col-md-3">
@@ -72,40 +72,48 @@ export default function PastPaperStats({ stats = {}, questions = [] }) {
             </div>
 
             {questions.length > 0 && (
-                <div className="pp-card px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2 small">
-                    <span className="text-secondary fw-medium">Predicted difficulty</span>
-                    <div className="d-flex flex-wrap align-items-center gap-3 ml-tabular">
-                        <span className="d-inline-flex align-items-center gap-1.5 text-dark">
+                <div className="pp-difficulty-bar">
+                    <span className="pp-difficulty-bar__title">Predicted difficulty</span>
+                    <div className="pp-difficulty-bar__chips ml-tabular">
+                        <span className="pp-diff-chip">
                             <span
-                                className="rounded-circle d-inline-block"
-                                style={{ width: 8, height: 8, backgroundColor: '#059669' }}
+                                className="pp-diff-dot"
+                                style={{ backgroundColor: '#059669' }}
                                 aria-hidden="true"
                             />
-                            Easy: <strong>{difficultyCounts.easy}</strong>
+                            <span>
+                                Easy: <strong>{difficultyCounts.easy}</strong>
+                            </span>
                         </span>
-                        <span className="d-inline-flex align-items-center gap-1.5 text-dark">
+                        <span className="pp-diff-chip">
                             <span
-                                className="rounded-circle d-inline-block"
-                                style={{ width: 8, height: 8, backgroundColor: '#d97706' }}
+                                className="pp-diff-dot"
+                                style={{ backgroundColor: '#d97706' }}
                                 aria-hidden="true"
                             />
-                            Medium: <strong>{difficultyCounts.medium}</strong>
+                            <span>
+                                Medium: <strong>{difficultyCounts.medium}</strong>
+                            </span>
                         </span>
-                        <span className="d-inline-flex align-items-center gap-1.5 text-dark">
+                        <span className="pp-diff-chip">
                             <span
-                                className="rounded-circle d-inline-block"
-                                style={{ width: 8, height: 8, backgroundColor: '#e11d48' }}
+                                className="pp-diff-dot"
+                                style={{ backgroundColor: '#e11d48' }}
                                 aria-hidden="true"
                             />
-                            Hard: <strong>{difficultyCounts.hard}</strong>
+                            <span>
+                                Hard: <strong>{difficultyCounts.hard}</strong>
+                            </span>
                         </span>
-                        <span className="d-inline-flex align-items-center gap-1.5 text-secondary">
+                        <span className="pp-diff-chip is-muted">
                             <span
-                                className="rounded-circle d-inline-block"
-                                style={{ width: 8, height: 8, backgroundColor: '#94a3b8' }}
+                                className="pp-diff-dot"
+                                style={{ backgroundColor: '#94a3b8' }}
                                 aria-hidden="true"
                             />
-                            Not predicted: <strong>{difficultyCounts.notPredicted}</strong>
+                            <span>
+                                Not predicted: <strong>{difficultyCounts.notPredicted}</strong>
+                            </span>
                         </span>
                     </div>
                 </div>

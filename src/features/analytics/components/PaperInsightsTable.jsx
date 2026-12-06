@@ -33,7 +33,7 @@ function renderMarksCell(topic, reliable, minimumPapersRequired) {
 
     const marks = topic.marks;
     if (!marks || marks.total == null) {
-        return <span className="text-muted text-xs">No marks</span>;
+        return <span className="text-muted" style={{ fontSize: '0.78125rem' }}>No marks</span>;
     }
 
     return (
@@ -182,19 +182,19 @@ export default function PaperInsightsTable({
 
             {/* Prominent Reliability Notice when < 2 ready papers */}
             {!reliable && (
-                <div className="d-flex flex-column gap-2 mb-3">
+                <div>
                     {totalReadyPapers === 0 ? (
                         <TopicFrequencyNotice courseId={courseId} />
                     ) : (
                         <div className="frequency-notice-panel" role="status">
-                            <div className="d-flex align-items-start gap-2.5 min-w-0">
+                            <div className="frequency-notice-panel__content">
                                 <i
                                     className="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"
                                     style={{ color: '#D97706', marginTop: 1 }}
                                     aria-hidden="true"
                                 />
-                                <div>
-                                    <div className="fw-bold mb-0.5" style={{ color: '#92400E' }}>
+                                <div className="min-w-0">
+                                    <div className="frequency-notice-panel__title">
                                         Limited Past-Paper Sample (&lt; {minimumPapersRequired} Ready Papers)
                                     </div>
                                     <p className="mb-0" style={{ color: '#92400E', lineHeight: 1.45 }}>
@@ -260,7 +260,7 @@ export default function PaperInsightsTable({
                                     {summaryStats.maxFreqTopic.topic_title}
                                 </span>
                                 <span className="paper-insights-metric-tile__sub">
-                                    {formatPercent(summaryStats.maxFreqTopic.frequency_percentage)}% recurrence
+                                    {formatPercent(summaryStats.maxFreqTopic.frequency_percentage)} recurrence
                                 </span>
                             </>
                         ) : (
@@ -369,16 +369,16 @@ export default function PaperInsightsTable({
                             </div>
                         ) : (
                             <>
-                                <div className="d-none d-lg-block">
+                                <div className="d-none d-lg-block table-responsive">
                                     <table className="table align-middle mb-0 paper-insights-table">
                                         <thead>
                                             <tr>
-                                                <th style={{ width: '28%' }}>TOPIC</th>
+                                                <th style={{ width: '27%' }}>TOPIC</th>
                                                 <th style={{ width: '10%' }} className="text-center">QUESTIONS</th>
-                                                <th style={{ width: '12%' }}>PAPER COUNT</th>
-                                                <th style={{ width: '13%' }}>YEARS ACTIVE</th>
+                                                <th style={{ width: '11%' }}>PAPER COUNT</th>
+                                                <th style={{ width: '12%' }}>YEARS ACTIVE</th>
                                                 <th style={{ width: '13%' }}>RECURRENCE %</th>
-                                                <th style={{ width: '14%' }}>MARKS DISTRIBUTION</th>
+                                                <th style={{ width: '17%' }}>MARKS DISTRIBUTION</th>
                                                 <th style={{ width: '10%' }} className="text-end">EVIDENCE</th>
                                             </tr>
                                         </thead>
@@ -427,7 +427,7 @@ export default function PaperInsightsTable({
                                                                     ))}
                                                                 </div>
                                                             ) : (
-                                                                <span className="text-muted text-xs">—</span>
+                                                                <span className="text-muted" style={{ fontSize: '0.78125rem' }}>—</span>
                                                             )}
                                                         </td>
                                                         <td>
@@ -440,7 +440,7 @@ export default function PaperInsightsTable({
                                                                         />
                                                                     </div>
                                                                     <span className="paper-insights-freq-pct">
-                                                                        {formatPercent(pct)}%
+                                                                        {formatPercent(pct)}
                                                                     </span>
                                                                 </div>
                                                             ) : (
@@ -504,7 +504,7 @@ export default function PaperInsightsTable({
                                                         <div className="text-muted text-xs mb-1">Recurrence %</div>
                                                         {reliable && pct != null ? (
                                                             <div className="fw-bold text-dark text-sm">
-                                                                {formatPercent(pct)}%
+                                                                {formatPercent(pct)}
                                                             </div>
                                                         ) : (
                                                             <span

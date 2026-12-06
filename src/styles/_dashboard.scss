@@ -10,6 +10,230 @@
         box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
     }
 
+    // AI Study Advisor panel (right dashboard column)
+    .dashboard-ai-advisor {
+        .advisor-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #eef0f6;
+        }
+
+        .advisor-header__icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #eef4ff;
+            color: #0058be;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.05rem;
+        }
+
+        .advisor-header__title {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: #11152d;
+            line-height: 1.25;
+            margin: 0;
+        }
+
+        .advisor-header__subtitle {
+            display: block;
+            font-size: 0.75rem;
+            color: #626a80;
+            line-height: 1.3;
+            margin-top: 2px;
+        }
+
+        .advisor-course-select {
+            max-width: 170px;
+            height: 32px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #11152d;
+            border-color: #e8eaf2;
+            border-radius: 8px;
+            padding: 4px 28px 4px 10px;
+        }
+
+        .advisor-course-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            background-color: #f7f8fc;
+            border: 1px solid #eef0f6;
+        }
+
+        .advisor-course-bar__name {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            font-size: 0.78125rem;
+            font-weight: 600;
+            color: #11152d;
+        }
+
+        .advisor-scope-pill {
+            flex-shrink: 0;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            background-color: #eef0f6;
+            color: #626a80;
+        }
+
+        .advisor-section {
+            margin-bottom: 16px;
+        }
+
+        .advisor-section__label {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #626a80;
+            margin-bottom: 8px;
+        }
+
+        .advisor-action-card {
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #dfe5f6;
+            background: linear-gradient(180deg, #fafbff 0%, #f4f7ff 100%);
+        }
+
+        .advisor-action-card__meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .advisor-focus-badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            background-color: #e4edff;
+            color: #0058be;
+        }
+
+        .advisor-utility-pill {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: #4f5770;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f6;
+        }
+
+        .advisor-action-card__topic {
+            font-size: 0.90625rem;
+            font-weight: 700;
+            color: #11152d;
+            line-height: 1.35;
+            margin-bottom: 6px;
+        }
+
+        .advisor-action-card__rationale {
+            font-size: 0.78125rem;
+            color: #626a80;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .advisor-empty-panel {
+            padding: 14px;
+            border-radius: 10px;
+            background-color: #f7f8fc;
+            border: 1px solid #e8eaf2;
+            text-align: center;
+        }
+
+        .advisor-empty-panel__text {
+            font-size: 0.78125rem;
+            color: #626a80;
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+
+        .advisor-plan-card {
+            padding: 13px 14px;
+            border-radius: 10px;
+            border: 1px solid #e8eaf2;
+            background-color: #ffffff;
+        }
+
+        .advisor-plan-card__top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .advisor-plan-card__title {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #11152d;
+        }
+
+        .advisor-plan-card__pct {
+            font-size: 0.78125rem;
+            font-weight: 700;
+            color: #0058be;
+        }
+
+        .advisor-plan-card__progress {
+            height: 7px;
+            border-radius: 999px;
+            background-color: #eef1f7;
+            margin-bottom: 10px;
+        }
+
+        .advisor-plan-card__footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.75rem;
+        }
+
+        .advisor-plan-card__count {
+            color: #626a80;
+        }
+
+        .advisor-plan-card__link {
+            color: #0058be;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+
+            &:hover {
+                color: #004699;
+                text-decoration: underline;
+            }
+        }
+    }
+
     // Quick Tool Launchpad (2-column horizontal tile grid)
     .dashboard-launchpad-grid {
         display: grid;
@@ -20,7 +244,7 @@
     .dashboard-launchpad-tile {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 9px;
         padding: 9px 11px;
         border-radius: 9px;
         border: 1px solid #e8eaf2;
@@ -30,12 +254,12 @@
         font-size: 12.5px;
         font-weight: 600;
         min-width: 0;
-        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 
         &:hover {
             background-color: #eff6ff;
             border-color: #bfdbfe;
-            color: #0077fe;
+            color: #0058be;
         }
 
         &:focus-visible {
@@ -44,14 +268,14 @@
         }
 
         .dashboard-launchpad-icon {
-            width: 26px;
-            height: 26px;
+            width: 28px;
+            height: 28px;
             border-radius: 7px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 0.85rem;
+            font-size: 0.875rem;
         }
     }
 
@@ -60,17 +284,19 @@
         color: #ffffff !important;
         border-radius: 8px;
         padding: 8px 14px;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
         gap: 6px;
         border: none;
+        box-shadow: 0 2px 6px rgba(0, 119, 254, 0.18);
         text-decoration: none;
-        transition: background-color 0.15s ease;
+        transition: background-color 0.15s ease, box-shadow 0.15s ease;
 
         &:hover {
             background-color: #0066dc;
+            box-shadow: 0 4px 10px rgba(0, 119, 254, 0.24);
             color: #ffffff !important;
         }
 

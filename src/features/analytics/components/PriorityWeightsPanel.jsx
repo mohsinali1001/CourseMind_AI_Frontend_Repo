@@ -336,7 +336,7 @@ export default function PriorityWeightsPanel({ courseId, onViewPriority }) {
                                         aria-hidden="true"
                                     />
                                     <span>
-                                        {factor.title} ({formatPercent(normPct[factor.key])}%)
+                                        {factor.title} ({formatPercent(normPct[factor.key])})
                                     </span>
                                 </span>
                             ))}
@@ -505,9 +505,9 @@ export default function PriorityWeightsPanel({ courseId, onViewPriority }) {
                     <p className="text-muted mb-0" style={{ fontSize: '0.8125rem', lineHeight: 1.5 }}>
                         Current calibration places highest emphasis on{' '}
                         <strong className="text-dark">{topFactor.title}</strong> (
-                        {formatPercent(normPct[topFactor.key])}% normalized share). Exam-facing weights account for{' '}
+                        {formatPercent(normPct[topFactor.key])} normalized share). Exam-facing weights account for{' '}
                         <strong className="text-dark">
-                            {formatPercent(normPct.frequency + normPct.marks)}%
+                            {formatPercent(normPct.frequency + normPct.marks)}
                         </strong>{' '}
                         of the composite score.
                     </p>

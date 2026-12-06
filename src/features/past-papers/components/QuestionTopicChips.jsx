@@ -35,7 +35,7 @@ export default function QuestionTopicChips({
         return (
             <button
                 type="button"
-                className="btn btn-ghost btn-sm text-xs py-1 px-2 text-muted d-inline-flex align-items-center gap-1.5 border border-dashed rounded-2"
+                className="pp-map-topic-btn"
                 onClick={onManageTopics}
                 title="Map syllabus topics"
             >

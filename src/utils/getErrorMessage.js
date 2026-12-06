@@ -11,9 +11,46 @@ const STATUS_MESSAGES = Object.freeze({
     503: 'A service is temporarily unavailable. Please try again shortly.',
 });
 
+/** Coerce an error message value into a readable string, or null if unusable. */
+export function coerceErrorMessage(value) {
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        return trimmed || null;
+    }
+
+    if (Array.isArray(value)) {
+        const parts = value
+            .map((item) => {
+                if (typeof item === 'string') return item.trim();
+                if (!item || typeof item !== 'object') return '';
+                const msg =
+                    typeof item.msg === 'string'
+                        ? item.msg.trim()
+                        : typeof item.message === 'string'
+                          ? item.message.trim()
+                          : '';
+                return msg;
+            })
+            .filter(Boolean);
+        return parts.length > 0 ? parts.join('; ') : null;
+    }
+
+    if (value && typeof value === 'object') {
+        const nested = value.message ?? value.msg;
+        if (typeof nested === 'string' && nested.trim()) return nested.trim();
+        return null;
+    }
+
+    if (typeof value === 'number' || typeof value === 'boolean') {
+        return String(value);
+    }
+
+    return null;
+}
+
 /** Human-readable message for any error thrown by the API client. */
 export function getErrorMessage(error, fallback = DEFAULT_MESSAGE) {
-    const apiMessage = error?.response?.data?.error?.message;
+    const apiMessage = coerceErrorMessage(error?.response?.data?.error?.message);
     if (apiMessage) return apiMessage;
 
     if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') {
@@ -26,7 +63,7 @@ export function getErrorMessage(error, fallback = DEFAULT_MESSAGE) {
     const status = error?.response?.status;
     if (status && STATUS_MESSAGES[status]) return STATUS_MESSAGES[status];
 
-    return fallback;
+    return coerceErrorMessage(fallback) ?? DEFAULT_MESSAGE;
 }
 
 /** Backend error code such as EMAIL_ALREADY_REGISTERED, or null. */

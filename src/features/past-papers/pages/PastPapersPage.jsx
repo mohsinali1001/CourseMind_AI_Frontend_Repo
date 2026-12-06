@@ -232,7 +232,7 @@ export default function PastPapersPage() {
     const totalQuestionsCourseWide = stats?.total ?? 0;
     if (totalQuestionsCourseWide === 0 && !hasActiveFilters && questions.length === 0) {
         return (
-            <>
+            <div className="past-papers-workspace">
                 <PastPaperHeader
                     onAddQuestion={() => setIsCreateOpen(true)}
                     onUploadPastPaper={() => navigate(courseDocumentsPath)}
@@ -271,7 +271,7 @@ export default function PastPapersPage() {
                     coursePathDocuments={courseDocumentsPath}
                     onSuccess={() => setPage(1)}
                 />
-            </>
+            </div>
         );
     }
 

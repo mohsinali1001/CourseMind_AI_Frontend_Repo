@@ -26,30 +26,30 @@ export default function PastPaperRow({
     return (
         <tr className="hover-row">
             {/* Q# */}
-            <td className="font-monospace fw-bold text-primary text-sm text-nowrap">
+            <td className="font-monospace pp-qnum">
                 {question.question_number || '—'}
             </td>
 
             {/* Prompt & Source citation */}
             <td>
-                <div className="d-flex flex-column gap-1.5 min-w-0">
+                <div className="pp-prompt-stack">
                     <p
-                        className="mb-0 text-dark text-sm fw-medium line-clamp-2"
-                        style={{ cursor: 'pointer', lineHeight: 1.45 }}
+                        className="pp-prompt-text line-clamp-2"
                         onClick={() => onViewDetail(question)}
                         title={question.question_text}
                     >
                         {question.question_text}
                     </p>
-                    <div className="d-flex align-items-center gap-2 flex-wrap text-xs text-muted">
+                    <div className="pp-prompt-meta">
                         <span
-                            className="badge badge-soft-neutral text-truncate"
-                            style={{ maxWidth: 200 }}
+                            className="badge badge-soft-neutral pp-source-pill text-truncate"
                             title={docTitle}
                         >
-                            <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
-                            {docTitle}
-                            {question.page_number ? ` • p. ${question.page_number}` : ''}
+                            <i className="bi bi-file-earmark-pdf flex-shrink-0" aria-hidden="true" />
+                            <span className="text-truncate">
+                                {docTitle}
+                                {question.page_number ? ` • p. ${question.page_number}` : ''}
+                            </span>
                         </span>
                         <ConfidenceBadge confidence={question.extraction_confidence} />
                     </div>
@@ -58,29 +58,29 @@ export default function PastPaperRow({
 
             {/* Type */}
             <td className="text-nowrap">
-                <span className={`badge ${typeConfig.badgeClass} text-xs`}>
+                <span className={`badge ${typeConfig.badgeClass} pp-type-badge`}>
                     {typeConfig.shortLabel}
                 </span>
             </td>
 
             {/* Marks (single line) */}
-            <td className="text-dark text-sm fw-semibold text-nowrap">
+            <td className="pp-marks-cell">
                 {question.marks !== null && question.marks !== undefined ? `${question.marks} pts` : '—'}
             </td>
 
             {/* Year */}
-            <td className="text-secondary text-sm text-nowrap">
+            <td className="pp-year-cell">
                 {question.paper_year || '—'}
             </td>
 
             {/* Review Status */}
             <td className="text-nowrap">
-                <span className={`badge ${statusConfig.badgeClass} d-inline-flex align-items-center gap-1`}>
+                <span className={`badge ${statusConfig.badgeClass} pp-status-badge`}>
                     <span
-                        className="rounded-circle d-inline-block"
+                        className="rounded-circle d-inline-block flex-shrink-0"
                         style={{ width: 6, height: 6, backgroundColor: statusConfig.dotColor }}
                     />
-                    {statusConfig.label}
+                    <span>{statusConfig.label}</span>
                 </span>
             </td>
 

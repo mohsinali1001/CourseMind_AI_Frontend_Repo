@@ -13,6 +13,22 @@
         justify-content: space-between;
         gap: 16px;
         margin-bottom: 20px;
+
+        &__title-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        &__subtitle {
+            font-size: 0.84375rem;
+            color: #626a80;
+            line-height: 1.5;
+            max-width: 38rem;
+            margin: 0;
+        }
     }
 
     .insights-ai-badge {
@@ -34,6 +50,14 @@
         background-color: #ffffff;
         border: 1px solid #e8eaf2;
         font-size: 13px;
+    }
+
+    .insights-exam-badge {
+        border-radius: 999px;
+        padding: 3px 8px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.15;
     }
 
     .insights-refresh-btn {
@@ -119,8 +143,8 @@
 
     // ── Data Sufficiency Notice Banner ────────────────────────────────────────
     .frequency-notice-panel {
-        margin-bottom: 16px;
-        padding: 12px 16px;
+        margin-bottom: 18px;
+        padding: 13px 16px;
         border-radius: 12px;
         border: 1px solid #fde68a;
         background-color: #fffbeb;
@@ -131,6 +155,20 @@
         gap: 12px;
         font-size: 13px;
         color: #92400e;
+
+        &__content {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            min-width: 0;
+            flex: 1 1 320px;
+        }
+
+        &__title {
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 2px;
+        }
     }
 
     // ── Table Card, Toolbar & Sub-Bar ─────────────────────────────────────────
@@ -1192,15 +1230,17 @@
     padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    justify-content: space-between;
+    gap: 6px;
     min-width: 0;
 
     &__label {
-        font-size: 0.6875rem;
+        font-size: 0.65625rem;
         font-weight: 600;
         color: #626A80;
         text-transform: uppercase;
         letter-spacing: 0.04em;
+        line-height: 1.3;
     }
 
     &__value {
@@ -1317,20 +1357,21 @@
 .paper-insights-table {
     table-layout: fixed;
     width: 100%;
+    min-width: 860px;
 
     thead th {
         font-size: 0.6875rem;
         font-weight: 700;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.05em;
         color: #626A80;
         background: #FAFBFD;
         border-bottom: 1px solid #E8EAF2;
-        padding: 13px 16px;
+        padding: 13px 14px;
         white-space: nowrap;
     }
 
     tbody td {
-        padding: 15px 16px;
+        padding: 15px 14px;
         border-bottom: 1px solid #EEF1F6;
         vertical-align: middle;
         word-wrap: break-word;
@@ -2350,6 +2391,12 @@
     margin-bottom: 18px;
     box-shadow: 0 1px 3px rgba(17, 21, 45, 0.04);
 
+    &__top {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
     &__title {
         font-size: 1.1875rem;
         font-weight: 700;
@@ -2361,6 +2408,7 @@
         font-size: 0.84375rem;
         color: #626A80;
         margin: 0;
+        line-height: 1.45;
     }
 }
 
@@ -2379,49 +2427,64 @@
     border-radius: 8px;
     background: #FAFBFD;
     border: 1px solid #E8EAF2;
-    font-size: 0.75rem;
+    font-size: 0.78125rem;
     font-weight: 600;
     color: #11152D;
+    white-space: nowrap;
 
     &.is-highlight {
         background: #EFF6FF;
         border-color: #D8E2FF;
-        color: #0077FE;
+        color: #0058BE;
         font-weight: 700;
     }
 }
 
 .kmap-toolbar {
-    padding-top: 12px;
-    margin-top: 12px;
+    padding-top: 14px;
+    margin-top: 14px;
     border-top: 1px solid #F1F4F9;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+
+    &__controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-left: auto;
+
+        @media (max-width: 767.98px) {
+            width: 100%;
+            margin-left: 0;
+        }
+    }
 }
 
 .kmap-filter-pills {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 .kmap-filter-pill {
-    height: 32px;
-    padding: 0 12px;
+    height: 34px;
+    padding: 0 13px;
     border-radius: 999px;
     border: 1px solid #E8EAF2;
     background: #FFFFFF;
     color: #475569;
-    font-size: 0.75rem;
+    font-size: 0.78125rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
+    cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
@@ -2438,8 +2501,12 @@
 
 .kmap-search-input {
     position: relative;
-    width: 240px;
-    max-width: 100%;
+    width: 210px;
+    flex: 0 0 auto;
+
+    @media (max-width: 575.98px) {
+        width: 100%;
+    }
 
     i {
         position: absolute;
@@ -2452,25 +2519,37 @@
     }
 
     input {
-        height: 38px;
+        height: 36px;
         border-radius: 8px;
         border: 1px solid #E8EAF2;
-        padding-left: 36px;
+        padding: 0 12px 0 36px;
         font-size: 0.8125rem;
+        line-height: 34px;
     }
 }
 
 .kmap-sort-select {
-    height: 38px;
+    width: auto;
+    min-width: 175px;
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 32px 0 12px;
+    line-height: 34px;
     border-radius: 8px;
     border-color: #E8EAF2;
-    min-width: 185px;
     font-size: 0.8125rem;
+    font-weight: 500;
+    color: #11152D;
+
+    @media (max-width: 575.98px) {
+        width: 100%;
+    }
 }
 
 .kmap-table {
     table-layout: fixed;
     width: 100%;
+    min-width: 880px;
 
     thead th {
         font-size: 0.6875rem;
@@ -2534,19 +2613,41 @@
 }
 
 .kmap-topic-title {
-    font-size: 0.875rem;
-    font-weight: 700;
+    font-size: 0.84375rem;
+    font-weight: 600;
     color: #11152D;
     line-height: 1.35;
+}
+
+.kmap-count-text {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #11152D;
+
+    &.is-zero {
+        font-weight: 500;
+        color: #626A80;
+    }
+}
+
+.kmap-subtext {
+    font-size: 0.72rem;
+    color: #626A80;
+    margin-top: 2px;
 }
 
 .kmap-grounding-empty {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.78125rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    font-size: 0.71875rem;
     font-weight: 600;
     color: #B45309;
+    white-space: nowrap;
 }
 
 .kmap-mastery-badge {

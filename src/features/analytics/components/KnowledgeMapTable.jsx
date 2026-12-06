@@ -39,7 +39,7 @@ function getMasteryMeta(mastery) {
         return {
             label: 'Strong',
             tone: 'strong',
-            pctText: `${formatPercent(num)}%`,
+            pctText: formatPercent(num),
             barWidth: Math.min(100, Math.max(0, num)),
         };
     }
@@ -47,14 +47,14 @@ function getMasteryMeta(mastery) {
         return {
             label: 'Developing',
             tone: 'developing',
-            pctText: `${formatPercent(num)}%`,
+            pctText: formatPercent(num),
             barWidth: Math.min(100, Math.max(0, num)),
         };
     }
     return {
         label: 'Weak',
         tone: 'weak',
-        pctText: `${formatPercent(num)}%`,
+        pctText: formatPercent(num),
         barWidth: Math.min(100, Math.max(0, num)),
     };
 }
@@ -202,7 +202,7 @@ export default function KnowledgeMapTable({
         <div>
             {/* A. Header & Aggregate Metric Ribbon */}
             <div className="kmap-header-card">
-                <div className="d-flex flex-column flex-lg-row lg:align-items-center justify-content-between gap-3">
+                <div className="kmap-header-card__top">
                     <div className="min-w-0">
                         <h2 className="kmap-header-card__title">
                             Course Curriculum Knowledge Map
@@ -234,7 +234,7 @@ export default function KnowledgeMapTable({
                             <span>
                                 Avg Mastery:{' '}
                                 {aggregates.avgMastery != null
-                                    ? `${formatPercent(aggregates.avgMastery)}%`
+                                    ? formatPercent(aggregates.avgMastery)
                                     : '—'}
                             </span>
                         </span>
@@ -270,7 +270,7 @@ export default function KnowledgeMapTable({
                         </button>
                     </div>
 
-                    <div className="d-flex flex-wrap align-items-center gap-2">
+                    <div className="kmap-toolbar__controls">
                         <div className="kmap-search-input">
                             <i className="bi bi-search" aria-hidden="true" />
                             <input
@@ -311,16 +311,16 @@ export default function KnowledgeMapTable({
                     </div>
                 ) : (
                     <>
-                        <div className="d-none d-lg-block">
+                        <div className="d-none d-lg-block table-responsive">
                             <table className="table align-middle mb-0 kmap-table">
                                 <thead>
                                     <tr>
-                                        <th style={{ width: '28%' }}>TOPIC</th>
-                                        <th style={{ width: '17%' }}>LECTURE GROUNDING</th>
-                                        <th style={{ width: '17%' }}>PAST-PAPER QUESTIONS</th>
+                                        <th style={{ width: '26%' }}>TOPIC</th>
+                                        <th style={{ width: '16%' }}>LECTURE GROUNDING</th>
+                                        <th style={{ width: '15%' }}>PAST-PAPER QUESTIONS</th>
                                         <th style={{ width: '15%' }}>PRACTICE DRILLS</th>
-                                        <th style={{ width: '14%' }}>MASTERY LEVEL</th>
-                                        <th style={{ width: '9%' }} className="text-end">ACTIONS</th>
+                                        <th style={{ width: '18%' }}>MASTERY LEVEL</th>
+                                        <th style={{ width: '10%' }} className="text-end">ACTIONS</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -338,7 +338,7 @@ export default function KnowledgeMapTable({
                                                 className={isSelected ? 'is-selected' : ''}
                                             >
                                                 <td>
-                                                    <div className="d-flex align-items-start gap-2.5 min-w-0">
+                                                    <div className="d-flex align-items-start gap-2 min-w-0">
                                                         <span className={`kmap-index-badge is-${masteryMeta.tone}`}>
                                                             {indexNum}
                                                         </span>
@@ -354,22 +354,22 @@ export default function KnowledgeMapTable({
                                                             <span>0 Passages Linked</span>
                                                         </span>
                                                     ) : (
-                                                        <span className="fw-semibold text-dark text-sm">
+                                                        <span className="kmap-count-text">
                                                             {passageCount} {passageCount === 1 ? 'Passage' : 'Passages'}
                                                         </span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    <span className="fw-semibold text-dark text-sm">
+                                                    <span className={`kmap-count-text ${pastCount === 0 ? 'is-zero' : ''}`}>
                                                         {pastCount} {pastCount === 1 ? 'Question' : 'Questions'}
                                                     </span>
                                                 </td>
                                                 <td>
                                                     <div className="d-flex flex-column">
-                                                        <span className="fw-semibold text-dark text-sm">
+                                                        <span className={`kmap-count-text ${practiceCount === 0 ? 'is-zero' : ''}`}>
                                                             {practiceCount} {practiceCount === 1 ? 'Question' : 'Questions'}
                                                         </span>
-                                                        <span className="text-muted" style={{ fontSize: '0.72rem' }}>
+                                                        <span className="kmap-subtext">
                                                             {masteryMeta.pctText !== '—'
                                                                 ? `${masteryMeta.pctText} accuracy`
                                                                 : 'Not yet practised'}
@@ -377,7 +377,7 @@ export default function KnowledgeMapTable({
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <div className="d-flex flex-column gap-1.5">
+                                                    <div className="d-flex flex-column gap-2">
                                                         <div className="d-flex align-items-center justify-content-between gap-2">
                                                             <span className={`kmap-mastery-badge is-${masteryMeta.tone}`}>
                                                                 {masteryMeta.label}
@@ -411,25 +411,27 @@ export default function KnowledgeMapTable({
                                 <tfoot>
                                     <tr className="kmap-totals-row">
                                         <td>
-                                            <div className="fw-bold text-dark text-sm">Total Corpus Distribution</div>
-                                            <div className="text-muted fw-normal" style={{ fontSize: '0.72rem' }}>
+                                            <div className="fw-bold text-dark" style={{ fontSize: '0.8125rem' }}>
+                                                Total Corpus Distribution
+                                            </div>
+                                            <div className="kmap-subtext fw-normal">
                                                 {aggregates.totalTopics} Syllabus Topics
                                             </div>
                                         </td>
-                                        <td className="fw-bold text-primary text-sm">
-                                            {aggregates.totalPassages} Passages
+                                        <td className="fw-bold text-primary" style={{ fontSize: '0.8125rem' }}>
+                                            {aggregates.totalPassages} {aggregates.totalPassages === 1 ? 'Passage' : 'Passages'}
                                         </td>
-                                        <td className="fw-bold text-dark text-sm">
+                                        <td className="fw-bold text-dark" style={{ fontSize: '0.8125rem' }}>
                                             {aggregates.totalPastQuestions} Past-Paper Qs
                                         </td>
-                                        <td className="fw-bold text-dark text-sm">
+                                        <td className="fw-bold text-dark" style={{ fontSize: '0.8125rem' }}>
                                             {aggregates.totalPracticeQuestions} Practice Qs
                                         </td>
                                         <td colSpan={2}>
-                                            <span className="fw-bold text-primary text-sm">
+                                            <span className="fw-bold text-primary" style={{ fontSize: '0.8125rem' }}>
                                                 Avg:{' '}
                                                 {aggregates.avgMastery != null
-                                                    ? `${formatPercent(aggregates.avgMastery)}%`
+                                                    ? formatPercent(aggregates.avgMastery)
                                                     : '—'}
                                             </span>
                                         </td>

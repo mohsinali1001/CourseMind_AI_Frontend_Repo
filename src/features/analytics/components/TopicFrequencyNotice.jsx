@@ -7,14 +7,14 @@ import { coursePath, COURSE_TAB } from '@/constants/routes';
 export default function TopicFrequencyNotice({ courseId }) {
     return (
         <div className="frequency-notice-panel" role="status">
-            <div className="d-flex align-items-start gap-2.5 min-w-0">
+            <div className="frequency-notice-panel__content">
                 <i
                     className="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"
                     style={{ color: '#D97706', marginTop: 1 }}
                     aria-hidden="true"
                 />
-                <div>
-                    <div className="fw-bold mb-0.5" style={{ color: '#92400E' }}>
+                <div className="min-w-0">
+                    <div className="frequency-notice-panel__title">
                         No past-paper data yet
                     </div>
                     <p className="mb-0" style={{ color: '#92400E', lineHeight: 1.45 }}>
@@ -25,7 +25,7 @@ export default function TopicFrequencyNotice({ courseId }) {
 
             <Link
                 to={coursePath(courseId, COURSE_TAB.PAST_PAPERS)}
-                className="btn btn-sm btn-white border border-warning-subtle text-dark fw-semibold text-xs shadow-2xs text-nowrap d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-3"
+                className="paper-insights-manage-link"
             >
                 <i className="bi bi-journal-bookmark-fill text-primary" aria-hidden="true" />
                 <span>Go to Past Papers</span>

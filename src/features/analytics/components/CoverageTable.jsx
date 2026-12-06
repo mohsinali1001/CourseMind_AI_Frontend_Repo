@@ -67,7 +67,7 @@ export default function CoverageTable({
             else if (topic.status === COVERAGE_LEVELS.ENOUGH) enough += 1;
         }
         const total = topics.length;
-        const pct = (n) => (total > 0 ? formatPercent((n / total) * 100) : '0');
+        const pct = (n) => (total > 0 ? formatPercent((n / total) * 100) : '0%');
         return {
             total,
             noMaterial,
@@ -165,15 +165,15 @@ export default function CoverageTable({
                     </span>
                     <span className="coverage-summary-chip is-no-material">
                         <span className="coverage-summary-dot" aria-hidden="true" />
-                        <span>No Material ({counts.noMaterial} &bull; {counts.noMaterialPct}%)</span>
+                        <span>No Material ({counts.noMaterial} &bull; {counts.noMaterialPct})</span>
                     </span>
                     <span className="coverage-summary-chip is-thin">
                         <span className="coverage-summary-dot" aria-hidden="true" />
-                        <span>Thin ({counts.thin} &bull; {counts.thinPct}%)</span>
+                        <span>Thin ({counts.thin} &bull; {counts.thinPct})</span>
                     </span>
                     <span className="coverage-summary-chip is-enough">
                         <span className="coverage-summary-dot" aria-hidden="true" />
-                        <span>Enough ({counts.enough} &bull; {counts.enoughPct}%)</span>
+                        <span>Enough ({counts.enough} &bull; {counts.enoughPct})</span>
                     </span>
                 </div>
             </div>

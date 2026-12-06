@@ -1,4 +1,5 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom';
+import RootLayout from '@/app/RootLayout';
 import RouteError from '@/app/RouteError';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import GuestRoute from '@/components/layout/GuestRoute';
@@ -44,6 +45,7 @@ const placeholderTabRoutes = COURSE_TABS.filter((tab) => !SHIPPED_TABS.includes(
 
 export const router = createBrowserRouter([
     {
+        element: <RootLayout />,
         errorElement: <RouteError />,
         HydrateFallback: () => null,
         children: [

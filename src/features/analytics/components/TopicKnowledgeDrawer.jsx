@@ -222,7 +222,7 @@ export default function TopicKnowledgeDrawer({ courseId, topicId, onClose }) {
                                                             </div>
                                                             {p.similarity != null && (
                                                                 <span className="insights-material-match-pill flex-shrink-0">
-                                                                    {formatPercent(Number(p.similarity) * 100)}%
+                                                                    {formatPercent(Number(p.similarity) * 100)}
                                                                 </span>
                                                             )}
                                                         </div>

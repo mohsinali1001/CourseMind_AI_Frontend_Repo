@@ -60,15 +60,15 @@ export default function PastPaperTable({
                 <table className="table table-hover align-middle pp-table">
                     <thead>
                         <tr>
-                            <th scope="col" style={{ width: 52 }}>Q#</th>
-                            <th scope="col">Question Text &amp; Prompt</th>
-                            <th scope="col" style={{ width: 68 }}>Type</th>
-                            <th scope="col" style={{ width: 72 }}>Marks</th>
+                            <th scope="col" style={{ width: 76 }}>Q#</th>
+                            <th scope="col" style={{ width: 250 }}>Question Text &amp; Prompt</th>
+                            <th scope="col" style={{ width: 82 }}>Type</th>
+                            <th scope="col" style={{ width: 68 }}>Marks</th>
                             <th scope="col" style={{ width: 60 }}>Year</th>
-                            <th scope="col" style={{ width: 96 }}>Status</th>
-                            <th scope="col" style={{ width: 158 }}>Predicted Difficulty</th>
-                            <th scope="col" style={{ width: '18%' }}>Mapped Topics</th>
-                            <th scope="col" className="text-end" style={{ width: 224 }}>Actions</th>
+                            <th scope="col" style={{ width: 100 }}>Status</th>
+                            <th scope="col" style={{ width: 196 }}>Predicted Difficulty</th>
+                            <th scope="col" style={{ width: 220 }}>Mapped Topics</th>
+                            <th scope="col" className="text-end" style={{ width: 248 }}>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -108,15 +108,16 @@ export default function PastPaperTable({
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
-                <div className="d-flex align-items-center justify-content-between p-3 border-top bg-light-subtle flex-wrap gap-2">
-                    <span className="text-xs text-secondary">
+                <div className="d-flex align-items-center justify-content-between p-3 border-top bg-light flex-wrap gap-2">
+                    <span className="text-secondary" style={{ fontSize: '0.8125rem' }}>
                         Page <strong>{page}</strong> of <strong>{totalPages}</strong>
                     </span>
 
-                    <div className="d-flex align-items-center gap-1.5">
+                    <div className="d-flex align-items-center gap-2">
                         <button
                             type="button"
-                            className="btn btn-white btn-sm py-1 px-2.5 text-xs rounded-2"
+                            className="btn btn-white btn-sm py-1 px-3 rounded-2"
+                            style={{ fontSize: '0.8125rem' }}
                             onClick={() => onPageChange(page - 1)}
                             disabled={!hasPrev || isFetching}
                             aria-label="Previous page"
@@ -127,7 +128,8 @@ export default function PastPaperTable({
 
                         <button
                             type="button"
-                            className="btn btn-white btn-sm py-1 px-2.5 text-xs rounded-2"
+                            className="btn btn-white btn-sm py-1 px-3 rounded-2"
+                            style={{ fontSize: '0.8125rem' }}
                             onClick={() => onPageChange(page + 1)}
                             disabled={!hasNext || isFetching}
                             aria-label="Next page"

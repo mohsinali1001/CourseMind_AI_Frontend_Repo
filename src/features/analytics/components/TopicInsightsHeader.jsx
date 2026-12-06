@@ -37,7 +37,7 @@ export default function TopicInsightsHeader({
     return (
         <div className="insights-header">
             <div>
-                <div className="d-flex align-items-center gap-2.5 mb-1.5 flex-wrap">
+                <div className="insights-header__title-row">
                     <h1 className="h4 fw-bold text-dark mb-0 letter-spacing-tight">
                         Topic Insights
                     </h1>
@@ -46,7 +46,7 @@ export default function TopicInsightsHeader({
                         <span>AI Analytics</span>
                     </span>
                 </div>
-                <p className="text-secondary text-xs mb-0" style={{ maxWidth: '38rem', lineHeight: 1.5 }}>
+                <p className="insights-header__subtitle">
                     Identify syllabus topics that are weak, appear most frequently in previous exams, or require practice before test day.
                 </p>
             </div>
@@ -57,7 +57,7 @@ export default function TopicInsightsHeader({
                         <i className="bi bi-calendar3 text-primary" aria-hidden="true" />
                         <span className="text-dark fw-semibold">{formattedDate}</span>
                         {examBadgeContent && (
-                            <span className={`badge badge-soft-${examBadgeContent.variant} rounded-pill px-2 py-0.5 text-2xs fw-semibold`}>
+                            <span className={`badge badge-soft-${examBadgeContent.variant} insights-exam-badge`}>
                                 {examBadgeContent.text}
                             </span>
                         )}

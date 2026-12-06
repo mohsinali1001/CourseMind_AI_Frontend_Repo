@@ -1,4 +1,9 @@
-import { getErrorMessage, getErrorCode, getErrorStatus } from './getErrorMessage.js';
+import {
+    coerceErrorMessage,
+    getErrorMessage,
+    getErrorCode,
+    getErrorStatus,
+} from './getErrorMessage.js';
 
 const AI_STATUS_MESSAGES = Object.freeze({
     429: "You've reached your daily AI request limit. Please try again tomorrow or later.",
@@ -24,7 +29,7 @@ export function getAiErrorMessage(error, fallbackMessage, options = {}) {
 
     const status = getErrorStatus(error);
     const code = getErrorCode(error);
-    const responseMessage = error?.response?.data?.error?.message;
+    const responseMessage = coerceErrorMessage(error?.response?.data?.error?.message);
 
     // Axios timeout errors
     if (

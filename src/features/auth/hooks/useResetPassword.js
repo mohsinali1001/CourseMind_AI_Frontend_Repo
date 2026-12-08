@@ -4,12 +4,12 @@ import { authService } from '../services/auth.service';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 
 /**
- * Mutation hook for updating user password with recovery token_hash.
+ * Mutation hook for updating user password using recovery credentials
+ * ({ token_hash, password } or { access_token, password }).
  */
 export function useResetPassword(options = {}) {
     return useMutation({
-        mutationFn: ({ token_hash, password }) =>
-            authService.resetPassword(token_hash, password),
+        mutationFn: (payload) => authService.resetPassword(payload),
         onSuccess: (data, variables, context) => {
             toast.success('Password updated. Please log in with your new password.');
             options.onSuccess?.(data, variables, context);

@@ -32,8 +32,18 @@ export const authService = {
     forgotPassword: (email) =>
         apiClient.post('/auth/forgot-password', { email }, NO_REFRESH).then(unwrap),
 
-    resetPassword: (token_hash, password) =>
-        apiClient.post('/auth/reset-password', { token_hash, password }, NO_REFRESH).then(unwrap),
+    resetPassword: (payloadOrTokenHash, maybePassword) => {
+        const payload =
+            typeof payloadOrTokenHash === 'object' && payloadOrTokenHash !== null
+                ? payloadOrTokenHash
+                : { token_hash: payloadOrTokenHash, password: maybePassword };
+
+        const body = payload.access_token
+            ? { access_token: payload.access_token, password: payload.password }
+            : { token_hash: payload.token_hash, password: payload.password };
+
+        return apiClient.post('/auth/reset-password', body, NO_REFRESH).then(unwrap);
+    },
 
     deleteAccount: () =>
         apiClient.delete('/auth/me').then(unwrap),

@@ -13,7 +13,13 @@ import { getErrorMessage, getFieldErrors } from '@/utils/getErrorMessage';
  * ResetPasswordForm
  * Implements Stitch design for "Create a New Password" form.
  */
-export default function ResetPasswordForm({ tokenHash, onTokenExpired, onResetSuccess }) {
+export default function ResetPasswordForm({
+    recoveryMode,
+    tokenHash,
+    accessToken,
+    onTokenExpired,
+    onResetSuccess,
+}) {
     const {
         register,
         handleSubmit,
@@ -47,6 +53,14 @@ export default function ResetPasswordForm({ tokenHash, onTokenExpired, onResetSu
     });
 
     const onSubmit = (values) => {
+        if (recoveryMode === 'access_token' || (!tokenHash && accessToken)) {
+            resetPassword({
+                access_token: accessToken,
+                password: values.password,
+            });
+            return;
+        }
+
         resetPassword({
             token_hash: tokenHash,
             password: values.password,

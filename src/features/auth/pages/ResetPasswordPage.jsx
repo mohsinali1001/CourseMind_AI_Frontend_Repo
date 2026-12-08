@@ -3,30 +3,33 @@ import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import AuthLayout from '@/components/layout/AuthLayout';
 import ResetPasswordForm from '../components/ResetPasswordForm';
 import { ROUTES } from '@/constants/routes';
-import { resolveResetLinkState } from '../utils/recoveryLink';
+import { parseRecoveryLink, RECOVERY_MODES } from '../utils/recoveryLink';
 
 /**
  * ResetPasswordPage
- * Handles password reset token verification, URL security token stripping,
- * old-format hash links, expired/invalid link state, and successful password update state.
+ * Captures password-recovery credentials (token_hash query or Supabase access_token hash)
+ * in React memory, strips sensitive parameters/hash fragments from the URL, and renders
+ * the reset form, expired/invalid state, or success state.
  */
 export default function ResetPasswordPage() {
     const location = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
 
-    // Capture initial query/hash link state before stripping URL params/hash.
-    const [initialLinkState] = useState(() =>
-        resolveResetLinkState(
+    // Capture initial query/hash recovery credentials in memory before stripping the URL.
+    const [recoveryState] = useState(() =>
+        parseRecoveryLink(
             location.search,
             location.hash || (typeof window !== 'undefined' ? window.location.hash : '')
         )
     );
-    const tokenHash = initialLinkState.tokenHash;
-    const isLegacyHash = initialLinkState.mode === 'legacy_hash';
-    const [isExpired, setIsExpired] = useState(() => initialLinkState.mode === 'expired');
+    const [isExpired, setIsExpired] = useState(
+        () =>
+            recoveryState.mode === RECOVERY_MODES.EXPIRED ||
+            recoveryState.mode === RECOVERY_MODES.UNSUPPORTED
+    );
     const [isSuccess, setIsSuccess] = useState(false);
 
-    // Strip sensitive token parameters and any hash fragments from the browser address bar immediately.
+    // Strip sensitive token parameters and hash fragments from the browser address bar immediately.
     useEffect(() => {
         if (typeof window !== 'undefined' && window.location.hash) {
             window.history.replaceState(
@@ -39,12 +42,18 @@ export default function ResetPasswordPage() {
         if (
             searchParams.has('token_hash') ||
             searchParams.has('token') ||
-            searchParams.has('type')
+            searchParams.has('type') ||
+            searchParams.has('error') ||
+            searchParams.has('error_code') ||
+            searchParams.has('error_description')
         ) {
             const nextParams = new URLSearchParams(searchParams);
             nextParams.delete('token_hash');
             nextParams.delete('token');
             nextParams.delete('type');
+            nextParams.delete('error');
+            nextParams.delete('error_code');
+            nextParams.delete('error_description');
             setSearchParams(nextParams, { replace: true });
         }
     }, [searchParams, setSearchParams]);
@@ -89,46 +98,14 @@ export default function ResetPasswordPage() {
         );
     }
 
-    // State 2: Old-format hash-based reset link
-    if (isLegacyHash) {
-        return (
-            <AuthLayout>
-                <div className="text-center py-3">
-                    <div
-                        className="badge-soft-warning mx-auto rounded-circle d-flex align-items-center justify-content-center mb-3.5"
-                        style={{ width: 64, height: 64 }}
-                    >
-                        <i className="bi bi-shield-exclamation fs-1 text-warning" aria-hidden="true" />
-                    </div>
+    const hasValidCredentials =
+        (recoveryState.mode === RECOVERY_MODES.TOKEN_HASH && Boolean(recoveryState.tokenHash)) ||
+        (recoveryState.mode === RECOVERY_MODES.ACCESS_TOKEN && Boolean(recoveryState.accessToken));
 
-                    <h2 className="h4 fw-bold text-dark mb-2">Old Reset Link Format</h2>
-                    <p className="text-secondary text-sm mb-4 mx-auto" style={{ maxWidth: '24rem', lineHeight: 1.6 }}>
-                        This reset link is an old format. Please request a new one
-                    </p>
+    // State 2: Missing, Unsupported, Expired, or Invalid Token Link (matches expired.html)
+    if (!hasValidCredentials || isExpired) {
+        const isUnsupported = recoveryState.mode === RECOVERY_MODES.UNSUPPORTED && !recoveryState.error;
 
-                    <div className="d-flex flex-column gap-2">
-                        <Link
-                            to={ROUTES.FORGOT_PASSWORD}
-                            className="btn btn-gradient w-100 py-3 rounded-3 shadow-sm font-semibold d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
-                        >
-                            <span>Request a New Link</span>
-                            <i className="bi bi-arrow-right" aria-hidden="true" />
-                        </Link>
-
-                        <Link
-                            to={ROUTES.LOGIN}
-                            className="text-xs text-primary fw-semibold text-decoration-none py-1 mt-1"
-                        >
-                            &larr; Return to Sign In
-                        </Link>
-                    </div>
-                </div>
-            </AuthLayout>
-        );
-    }
-
-    // State 3: Missing, Expired, or Invalid Token Link (matches expired.html)
-    if (!tokenHash || isExpired) {
         return (
             <AuthLayout>
                 <div className="text-center py-3">
@@ -141,8 +118,9 @@ export default function ResetPasswordPage() {
 
                     <h2 className="h4 fw-bold text-dark mb-2">Reset Link Expired or Invalid</h2>
                     <p className="text-secondary text-sm mb-4 mx-auto" style={{ maxWidth: '24rem', lineHeight: 1.6 }}>
-                        For your security, CourseMind AI password reset links expire after 15 minutes or become
-                        invalid once used.
+                        {isUnsupported
+                            ? 'This password reset link is missing verification credentials or is no longer valid. Please request a fresh reset link.'
+                            : 'For your security, CourseMind AI password reset links expire after 15 minutes or become invalid once used.'}
                     </p>
 
                     <div className="p-3 bg-light rounded-3 border border-light-subtle text-start mb-4">
@@ -183,7 +161,9 @@ export default function ResetPasswordPage() {
             subtitle="Choose a strong password to secure your CourseMind AI account."
         >
             <ResetPasswordForm
-                tokenHash={tokenHash}
+                recoveryMode={recoveryState.mode}
+                tokenHash={recoveryState.tokenHash}
+                accessToken={recoveryState.accessToken}
                 onTokenExpired={() => setIsExpired(true)}
                 onResetSuccess={() => setIsSuccess(true)}
             />
